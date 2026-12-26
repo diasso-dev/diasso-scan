@@ -171,6 +171,8 @@ More detail and a short FAQ: [docs/how-it-works.md](docs/how-it-works.md).
 
 If the scan gets a row wrong or misses a vendor, please [tell us which row](https://github.com/diasso-dev/diasso-scan/issues/new?template=wrong-row.yml) with the repo and commit. That's the report we use most. A new vendor is one entry in [`internal/scanner/rules.go`](internal/scanner/rules.go) plus a test. Manifests it doesn't read yet are fair game too, e.g. conda `environment.yml` ([#29](https://github.com/diasso-dev/diasso-scan/issues/29)). See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+Want a small first PR? The [good first issues](https://github.com/diasso-dev/diasso-scan/labels/good%20first%20issue) each have a snippet that reproduces the miss and name the entry to change.
+
 If this saved you some grepping, a star helps other people find it.
 
 Security issues: please report them privately, see [SECURITY.md](SECURITY.md).
