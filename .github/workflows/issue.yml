@@ -1,0 +1,30 @@
+# Maintainer-opened issues, posted as github-actions[bot].
+# Only people with write access can run workflow_dispatch.
+name: issue
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: Issue title
+        required: true
+      body:
+        description: Issue text
+        required: true
+      labels:
+        description: Comma-separated labels
+        required: true
+        default: detection
+permissions:
+  issues: write
+jobs:
+  issue:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ inputs.title }}
+          BODY: ${{ inputs.body }}
+          LABELS: ${{ inputs.labels }}
+        run: |
+          printf '%s' "$BODY" > body.md
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file body.md --label "$LABELS"
