@@ -1904,7 +1904,7 @@ func scanFile(rel, kind string, raw []string) (out []Finding, cut bool) {
 				id := sdk[line[m[2]:m[3]]]
 				w := window(lines, i, m[1]-1)
 				if redirectCtor[last] || vseen[id] || strings.Contains(strings.Join(vmatch, " "), line[m[2]:m[3]]) || (id == "google-gemini" && vertexRedirRe.MatchString(w)) || strings.Contains(chain, ".tools.") ||
-					errClassRe.MatchString(last) || localStore(id, w) || inText(line[:m[0]]) {
+					errClassRe.MatchString(last) || configObject(line[m[2]:m[3]], chain) || localStore(id, w) || inText(line[:m[0]]) {
 					if localStore(id, w) && !envRefRe.MatchString(w) { // an env URI with a Lite default may be cloud
 						localIDs[id] = true
 					}
@@ -3304,6 +3304,27 @@ func awsSageMaker(id, mod string, names ...string) string {
 		return "sagemaker"
 	}
 	return id
+}
+
+// configSegments are the SDK namespaces that hold configuration, type and
+// error objects: genai.types.GenerateContentConfig, types.HttpOptions,
+// errors.APIError. Building one sends nothing, so it is not a call to the
+// vendor (#44 excludes the same names when they are imported).
+var configSegments = map[string]bool{"types": true, "config": true, "errors": true}
+
+// configObject reports whether a call builds one of those objects. The
+// namespace is either the name the file binds (from google.genai import
+// types: types.GenerateContentConfig) or the first step of the chain (from
+// google import genai: genai.types.GenerateContentConfig).
+func configObject(name, chain string) bool {
+	if configSegments[name] {
+		return true
+	}
+	rest := strings.TrimPrefix(strings.TrimPrefix(chain, name), ".")
+	if i := strings.IndexByte(rest, '.'); i >= 0 {
+		rest = rest[:i]
+	}
+	return configSegments[rest]
 }
 
 func sdkNames(kind string, lines []string) map[string]string {

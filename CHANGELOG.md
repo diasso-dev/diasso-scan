@@ -2,6 +2,10 @@
 
 All notable changes to Diasso Scan, called ai-inventory before v0.4.0. Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+- Building a vendor SDK's configuration object is not a call. `genai.types.GenerateContentConfig(temperature=0.2)` sends nothing, but a file that only set request options reported the vendor as a subprocessor, which is the expensive direction to be wrong in for a compliance inventory. A call whose namespace is `types`, `config` or `errors` is now read as configuration, whether the namespace is the name the file binds (`from google.genai import types`) or the first step of the chain (`from google import genai` then `genai.types.…`). The same exclusion already applied when those names were imported (#44).
+
 ## v0.5.16 (2026-12-26)
 
 The AI SDK's evaluate call, base URL defaults read by name, `from google import genai`, and fewer calls read out of text. Rules are at version 22, so a diff against an older baseline prints a rules note.
