@@ -2,6 +2,10 @@
 
 All notable changes to Diasso Scan, called ai-inventory before v0.4.0. Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+- A vendor module imported one level down from its namespace now counts. The Google Gen AI SDK is imported as `from google import genai`, and Vertex as `from google.cloud import aiplatform`. Both lines name only the namespace, so a file that built a client and sent a request was reported as mentioning a model id, with no subprocessor row. On mem0 this adds `genai.Client()` and `generate_content` evidence to the Gemini row and `aiplatform.init()` to the Vertex row, and changes no other row. `import google.generativeai`, `import google.genai`, the `@google/genai` npm package and `from google.genai import types` were already read correctly.
+
 ## v0.5.15 (2026-12-26)
 
 Two new vendors, more Go SDKs, and fewer false endpoints. Rules are at version 21, so a diff against an older baseline prints a rules note.

@@ -1333,7 +1333,19 @@ func scanFile(rel, kind string, raw []string) (out []Finding, cut bool) {
 					if agentsFile && (mod == "agents" || strings.HasPrefix(mod, "agents.")) {
 						add(&out, f("import", "openai-agents", mod))
 					}
-					if id := longestPrefix(pyIndex, mod, '.'); id != "" {
+					id := longestPrefix(pyIndex, mod, '.')
+					if id == "" && m[1] != "" {
+						// from google import genai: the vendor module is one level down
+						// from the namespace the line names.
+						for _, name := range importedNames(line) {
+							if sid := pySubmodule(mod, name); sid != "" {
+								add(&out, f("import", sid, mod+"."+name))
+								break
+							}
+						}
+						continue
+					}
+					if id != "" {
 						add(&out, f("import", id, mod))
 						if byID[id].Kind == "framework" {
 							// from llama_index.llms import Replicate -> Replicate
@@ -3220,6 +3232,14 @@ var (
 	sdkHelperRe    = regexp.MustCompile(`_tool$|Context$`)
 )
 
+// pySubmodule resolves a vendor module imported one level down from the
+// namespace a line names. The Google Gen AI SDK is imported as
+// "from google import genai" and Vertex as "from google.cloud import
+// aiplatform": the namespace alone binds no vendor, so look up the pair.
+func pySubmodule(ns, name string) string {
+	return longestPrefix(pyIndex, ns+"."+name, '.')
+}
+
 func sdkNames(kind string, lines []string) map[string]string {
 	out := map[string]string{}
 	bind := func(name, id string) {
@@ -3241,8 +3261,9 @@ func sdkNames(kind string, lines []string) map[string]string {
 				continue
 			}
 			if m[1] != "" { // from mod import a, b as c
-				id := longestPrefix(pyIndex, m[1], '.')
-				if id == "" || strings.Contains(m[1], ".types") || strings.Contains(m[1], ".tools") || strings.Contains(m[1], "._") { // anthropic.tools.computer, anthropic._utils: helpers (#44)
+				ns := m[1]
+				id := longestPrefix(pyIndex, ns, '.')
+				if id != "" && (strings.Contains(ns, ".types") || strings.Contains(ns, ".tools") || strings.Contains(ns, "._")) { // anthropic.tools.computer, anthropic._utils: helpers (#44)
 					continue
 				}
 				_, rest, _ := strings.Cut(line, " import ")
@@ -3252,7 +3273,13 @@ func sdkNames(kind string, lines []string) map[string]string {
 						continue
 					}
 					cid := id
-					if kindOf(id) == "framework" {
+					if cid == "" {
+						cid = pySubmodule(ns, fs[0])
+					}
+					if cid == "" {
+						continue
+					}
+					if kindOf(cid) == "framework" {
 						cid = classProvider(fs[0])
 					}
 					bind(fs[len(fs)-1], cid)
