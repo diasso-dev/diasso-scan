@@ -5,7 +5,7 @@
   "files_scanned": 7,
   "code_files_analysed": 5,
   "files_skipped_by_type": 1,
-  "rules_version": 21,
+  "rules_version": 22,
   "providers": [
     {
       "id": "google-gemini",

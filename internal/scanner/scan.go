@@ -1275,6 +1275,20 @@ func scanFile(rel, kind string, raw []string) (out []Finding, cut bool) {
 			fileGC = append(fileGC, g)
 		}
 	}
+	// The AI SDK's experimental_evaluate (dub's link check). "evaluate" is a
+	// common name (Playwright's page.evaluate, mathjs), so only the name this
+	// file imports it under from "ai" counts, and never as a method call.
+	if kind == "js" && strings.Contains(joined, "experimental_evaluate") {
+		for _, l := range joinJSImports(lines) {
+			if m := aiEvaluateRe.FindStringSubmatch(l); m != nil {
+				name := "experimental_evaluate"
+				if m[1] != "" {
+					name = m[1]
+				}
+				fileGC = append(fileGC, genericCall{re: regexp.MustCompile(`(?:^|[^.\w$])` + regexp.QuoteMeta(name) + `\(`), purpose: "evaluation", aiSDK: true})
+			}
+		}
+	}
 	for i, line := range lines {
 		if len(out) >= maxPerFile || calls >= maxCallsPerFn {
 			cut = true
@@ -1345,7 +1359,7 @@ func scanFile(rel, kind string, raw []string) (out []Finding, cut bool) {
 						}
 						continue
 					}
-					if id != "" {
+					if id = awsSageMaker(id, mod, importedNames(line)...); id != "" {
 						add(&out, f("import", id, mod))
 						if byID[id].Kind == "framework" {
 							// from llama_index.llms import Replicate -> Replicate
@@ -1727,8 +1741,11 @@ func scanFile(rel, kind string, raw []string) (out []Finding, cut bool) {
 					continue // public record ElasticsearchVectorStore(...), function OpenAI(props) (Dub's SVG icon): the app declares its own type or function
 				}
 				m := line[loc[0]:loc[1]]
-				if jsonFile && strings.HasSuffix(m, "(") {
-					continue // a code call inside a JSON string is data (Cognee's conformance cases, young hunt 1219 #9)
+				if (jsonFile || code && inText(line[:loc[0]])) && strings.HasSuffix(m, "(") {
+					// A code call inside a JSON string is data (Cognee's conformance cases,
+					// young hunt 1219 #9); quoted in a string in code it is help or error
+					// text (browser-use). ponytail: per-line quote state (inText).
+					continue
 				}
 				vseen[vc.id] = true
 				vmatch = append(vmatch, m)
@@ -1794,7 +1811,7 @@ func scanFile(rel, kind string, raw []string) (out []Finding, cut bool) {
 		if code {
 			for _, loc := range carrierCtorRe.FindAllStringSubmatchIndex(carrierCtorRe.in(line, low), -1) {
 				name := line[loc[2]:loc[3]]
-				if own[name] || strings.HasSuffix(name, "Provider") && sdk[name] == "" || fnDeclRe.MatchString(line[:loc[0]]) {
+				if own[name] || strings.HasSuffix(name, "Provider") && sdk[name] == "" || fnDeclRe.MatchString(line[:loc[0]]) || inText(line[:loc[0]]) {
 					continue // import OpenAI from './models/openai', function OpenAI(props): the app's own class or function
 				}
 				w := window(lines, i, loc[1]-1)
@@ -1887,7 +1904,7 @@ func scanFile(rel, kind string, raw []string) (out []Finding, cut bool) {
 				id := sdk[line[m[2]:m[3]]]
 				w := window(lines, i, m[1]-1)
 				if redirectCtor[last] || vseen[id] || strings.Contains(strings.Join(vmatch, " "), line[m[2]:m[3]]) || (id == "google-gemini" && vertexRedirRe.MatchString(w)) || strings.Contains(chain, ".tools.") ||
-					errClassRe.MatchString(last) || localStore(id, w) {
+					errClassRe.MatchString(last) || localStore(id, w) || inText(line[:m[0]]) {
 					if localStore(id, w) && !envRefRe.MatchString(w) { // an env URI with a Lite default may be cloud
 						localIDs[id] = true
 					}
@@ -1953,8 +1970,11 @@ func scanFile(rel, kind string, raw []string) (out []Finding, cut bool) {
 				continue
 			}
 			loc := g.re.FindStringIndex(line)
-			if loc == nil || g.lite && liteDefRe.MatchString(line[:loc[1]]) { // def completion(...): the app's own function (#63)
+			if loc == nil || g.lite && liteDefRe.MatchString(line[:loc[1]]) || !g.sqlBack && inText(line[:loc[0]]) { // def completion(...): the app's own function (#63); a call quoted in a string is text
 				continue
+			}
+			if g.aiSDK && !isWordByte(line[loc[0]]) {
+				loc[0]++ // the character before an imported evaluate( is not part of the call
 			}
 			c := f("call", "", strings.TrimRight(strings.TrimLeft(line[loc[0]:loc[1]], "."), "( "))
 			c.Purpose, c.cands, c.fileOnly, c.lite = g.purpose, g.cands, g.fileOnly, g.lite
@@ -2468,6 +2488,14 @@ var (
 	// behind an env / config default (os.getenv("X", ...), process.env.X ||
 	// ..., x or ..., c ? a : ...). Never a comparison (==, !=, startswith).
 	baseKeyRe = regexp.MustCompile(`(?i)(?:^|[^\w$-])["']?[\w$-]*(?:base[_-]?ur[il]|api[_-]?base(?:[_-]?ur[il])?|[_-]base|endpoint|server[_-]?ur[il]|api[_-]?host)["']?\s*(?::\s*[\w\[\]., |&'<>]+?\s*=|:=|=>|=|:)\s*` + valueDefault + `$`)
+	// envKeyRe: the value is the default of a setting read by its quoted
+	// name through any helper: api_url("SERPER_BASE_URL", "https://...")
+	// (crewAI's tools), kwargs.pop("base_url", "https://..."). The name may
+	// stand on the line above. Like urlKeyRe it counts for a vendor host or an
+	// API-looking URL only: os.getenv('RP_ENDPOINT', 'https://reportportal...')
+	// is a test report server (jan). ponytail: the name only; what the helper
+	// does with the value is not read.
+	envKeyRe = regexp.MustCompile(`(?i)(?:^|[(\n])\s*["'][\w-]*(?:base[_-]?ur[il]|api[_-]?base(?:[_-]?ur[il])?|endpoint|server[_-]?ur[il]|api[_-]?host)["']\s*,\s*$`)
 	// urlKeyRe: a key or variable named url / uri. It is an address for a
 	// vendor API host, but for other hosts only when the URL looks like an API
 	// (provider_url, docsUrl, logo_uri name web pages).
@@ -2718,21 +2746,35 @@ func settingDefault(pre string) string {
 // inLiteral: pre (the code before a value) ends inside an open string
 // literal, so the value is part of a longer string, not a value of its own.
 // ponytail: per-line quote state, like stripComment.
-func inLiteral(pre string) bool {
+func inLiteral(pre string) bool { return openQuote(pre) >= 0 }
+
+// openQuote: where the string literal that pre ends inside opens (-1: none).
+func openQuote(pre string) int {
 	var q byte
+	at := -1
 	for i := 0; i < len(pre); i++ {
 		switch c := pre[i]; {
 		case q != 0 && c == '\\':
 			i++
 		case q != 0 && c == q:
-			q = 0
+			q, at = 0, -1
 		case q == 0 && c == '\'' && i > 0 && (pre[i-1] == '&' || pre[i-1] == '<'):
 			// a Rust lifetime (&'static str, <'a>), not a quote
 		case q == 0 && (c == '"' || c == '\'' || c == '`'):
-			q = c
+			q, at = c, i
 		}
 	}
-	return q != 0
+	return at
+}
+
+// inText: pre ends in the text of a string literal, so a call written after
+// it is quoted (help text, an error message), not made. Inside the braces of
+// an f-string or template literal it is code and runs
+// (f"{ls_utils.get_api_url(None)}/otel", langflow). ponytail: any open brace
+// in the string counts as code, so "use {client: OpenAI()}" still reads as a call.
+func inText(pre string) bool {
+	k := openQuote(pre)
+	return k >= 0 && strings.Count(pre[k:], "{") <= strings.Count(pre[k:], "}")
 }
 
 func ctxPrefix(lines []string, i int, pre string) string {
@@ -2754,7 +2796,7 @@ func ctxPrefix(lines []string, i int, pre string) string {
 }
 
 func sentPre(pre string, loose bool) bool {
-	if baseKeyRe.MatchString(pre) || loose && urlKeyRe.MatchString(pre) && !docKeyRe.MatchString(pre) {
+	if baseKeyRe.MatchString(pre) || loose && (envKeyRe.MatchString(pre) || urlKeyRe.MatchString(pre) && !docKeyRe.MatchString(pre)) {
 		return true
 	}
 	depth, nested := 0, false
@@ -3226,6 +3268,9 @@ func joinJSImports(lines []string) []string {
 	return out
 }
 
+// aiEvaluateRe: experimental_evaluate imported from "ai" (group 1: its alias).
+var aiEvaluateRe = regexp.MustCompile(`^\s*import\s+(?:\w+\s*,\s*)?\{[^}]*\bexperimental_evaluate(?:\s+as\s+([\w$]+))?\s*[,}].*?\bfrom\s*["']ai["']`)
+
 var (
 	jsOpenImportRe = regexp.MustCompile(`^\s*import\s+(?:\w+\s*,\s*)?\{[^}]*$`)
 	jsOpenDynRe    = regexp.MustCompile(`^\s*(?:const|let|var)\s+[^=]+=\s*await\s+(?:import|[\w.$]*(?:[lL]oad|[rR]equire|[iI]mport)[\w$]*)\(\s*$`) // await import( / loadPeer( / requireOptional(
@@ -3238,6 +3283,27 @@ var (
 // aiplatform": the namespace alone binds no vendor, so look up the pair.
 func pySubmodule(ns, name string) string {
 	return longestPrefix(pyIndex, ns+"."+name, '.')
+}
+
+// awsSageMaker: langchain_aws also ships SageMaker's client (SagemakerEndpoint,
+// langchain_aws.llms.sagemaker_endpoint). An import of only those names, or
+// of that module, is SageMaker's, not Bedrock's.
+func awsSageMaker(id, mod string, names ...string) string {
+	if id != "bedrock" {
+		return id
+	}
+	if strings.Contains(mod, "sagemaker") {
+		return "sagemaker"
+	}
+	for _, n := range names {
+		if !strings.HasPrefix(strings.ToLower(n), "sagemaker") {
+			return id
+		}
+	}
+	if len(names) > 0 {
+		return "sagemaker"
+	}
+	return id
 }
 
 func sdkNames(kind string, lines []string) map[string]string {
@@ -3272,7 +3338,7 @@ func sdkNames(kind string, lines []string) map[string]string {
 					if len(fs) == 0 {
 						continue
 					}
-					cid := id
+					cid := awsSageMaker(id, ns, fs[0])
 					if cid == "" {
 						cid = pySubmodule(ns, fs[0])
 					}
@@ -3875,7 +3941,7 @@ func classifyModel(lit string) (Finding, bool) {
 			}
 			return model, true
 		}
-		if id := routePrefix[pre]; id != "" && (bare || (pre == "accounts" && strings.HasPrefix(rest, "fireworks/models/")) || (pre != "accounts" && looksRouted(rest))) {
+		if id := routePrefix[pre]; id != "" && (bare || (pre == "accounts" && strings.HasPrefix(rest, "fireworks/models/")) || (pre != "accounts" && looksRouted(rest)) || (pre == "typesafe-ai" && jevRe.MatchString(rest))) {
 			model.Provider = id
 			return model, true
 		}

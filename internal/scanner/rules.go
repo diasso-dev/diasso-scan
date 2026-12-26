@@ -30,9 +30,9 @@ type provider struct {
 // 5 = v0.3.2,
 // 6 = v0.3.3, 7 = v0.3.4, 8 = v0.4.1, 9 = v0.4.2, 10 = v0.5.1, 11 = v0.5.2,
 // 12 = v0.5.3, 13 = v0.5.4, 14 = v0.5.7, 15 = v0.5.8, 16 = v0.5.10, 17 = v0.5.11,
-// 18 = v0.5.12, 19 = v0.5.13, 20 = v0.5.14, 21 = v0.5.15
+// 18 = v0.5.12, 19 = v0.5.13, 20 = v0.5.14, 21 = v0.5.15, 22 = v0.5.16
 // (inventories before v0.2.0 carry no version).
-const RulesVersion = 21
+const RulesVersion = 22
 
 // ponytail: a static table, not a plugin system. Adding a vendor = one entry
 // here (+ a model family below if it has proprietary model ids).
@@ -880,7 +880,16 @@ var routePrefix = map[string]string{
 	"groq": "groq", "together_ai": "together", "fireworks_ai": "fireworks", "openrouter": "openrouter", "replicate": "replicate",
 	"huggingface": "huggingface", "mistral": "mistral", "cohere": "cohere", "cohere_chat": "cohere", "gemini": "google-gemini",
 	"deepseek": "deepseek", "xai": "xai", "x-ai": "xai", "perplexity": "perplexity", "voyage": "voyage", "accounts": "fireworks",
+	"typesafe-ai": "typesafe-ai", // with a jev model only (jevRe)
 }
+
+// jevRe: TypeSafe AI's own evaluation models ("typesafe-ai/jev", dub's link
+// check): the id names the vendor that gets the data.
+// ponytail: counted only behind the "typesafe-ai/" prefix; a bare "jev"
+// string is too short to be a model id by itself. A string id goes through
+// the AI SDK's default provider (the Vercel AI Gateway unless the app sets
+// another) on its way to TypeSafe AI; the call is not put on the gateway's row.
+var jevRe = regexp.MustCompile(`^jev(?:-\d+(?:\.\d+)*)?$`)
 
 var vendorPrefixFamily = map[string]string{"openai": "openai", "anthropic": "anthropic", "google": "google"}
 

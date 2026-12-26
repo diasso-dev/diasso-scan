@@ -2,9 +2,22 @@
 
 All notable changes to Diasso Scan, called ai-inventory before v0.4.0. Versions follow [semantic versioning](https://semver.org).
 
-## Unreleased
+## v0.5.16 (2026-12-26)
 
-- A vendor module imported one level down from its namespace now counts. The Google Gen AI SDK is imported as `from google import genai`, and Vertex as `from google.cloud import aiplatform`. Both lines name only the namespace, so a file that built a client and sent a request was reported as mentioning a model id, with no subprocessor row. On mem0 this adds `genai.Client()` and `generate_content` evidence to the Gemini row and `aiplatform.init()` to the Vertex row, and changes no other row. `import google.generativeai`, `import google.genai`, the `@google/genai` npm package and `from google.genai import types` were already read correctly.
+The AI SDK's evaluate call, base URL defaults read by name, `from google import genai`, and fewer calls read out of text. Rules are at version 22, so a diff against an older baseline prints a rules note.
+
+```
+go install github.com/diasso-dev/diasso-scan@v0.5.16
+```
+
+- The AI SDK's `experimental_evaluate` is a call now. It counts under the name the file imports it by, so `import { experimental_evaluate as evaluate } from "ai"` and then `evaluate({ model: "typesafe-ai/jev", ... })` gives a TypeSafe AI row with the file and line of the call. A method call like Playwright's `page.evaluate(` does not count, and neither does an `evaluate` imported from another package.
+- A `typesafe-ai/jev` model id names TypeSafe AI in the other AI SDK calls too.
+- A URL that is the default of a base URL setting read by name is an endpoint. That covers `api_url("SERPER_BASE_URL", "https://google.serper.dev")`, `conf().get("linkai_api_base", "https://api.link-ai.tech")` and `os.environ.get("OPENAI_API_BASE", "https://api.openai.com/v1")` as a value in a dict. The name and the URL can sit on separate lines. Before, the host was only a mention unless the variable it was assigned to had base URL in its name. It counts for a vendor's host or a URL that looks like an API, so a test report server behind an `ENDPOINT` name gets no row.
+- A call quoted in a string is text. `"Check your LLM(model=...) configuration"` in an error message and `new OpenAI()` inside a usage string used to count as calls. Code inside the braces of an f-string or a template literal still counts.
+- A vendor module imported one level down from its namespace now counts. The Google Gen AI SDK is imported as `from google import genai`, and Vertex as `from google.cloud import aiplatform`. Both lines name only the namespace, so a file that built a client and sent a request was reported as mentioning a model id, with no subprocessor row. On mem0 this adds `genai.Client()` and `generate_content` evidence to the Gemini row and `aiplatform.init()` to the Vertex row, and changes no other row. `import google.generativeai`, `import google.genai`, the `@google/genai` npm package and `from google.genai import types` were already read correctly. @TurkishTM fixed this in #75. Thank you.
+- `from langchain_aws import SagemakerEndpoint` is SageMaker. It used to add Bedrock evidence as well, and a helper imported from `langchain_aws.llms.sagemaker_endpoint` made Bedrock a called row.
+
+We found the first three by reading two repos by hand that are not in our report. We reran the 104 pinned apps of our AI supply chain report with v0.5.15 and v0.5.16. 85 reports are the same apart from the version line. In 18 apps only the evidence changes, and the rows stay the same. One app changes a row. In DB-GPT the 01.AI (Yi) row goes from mentioned to called, because its config sets `https://api.lingyiwanwu.com/v1` as the default of `YI_API_BASE` for its Yi client.
 
 ## v0.5.15 (2026-12-26)
 

@@ -7,11 +7,11 @@
     "url": "https://github.com/diasso-dev/diasso-scan",
     "source": "github"
   },
-  "version": "0.5.15",
+  "version": "0.5.16",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/diasso-dev/diasso-scan/releases/download/v0.5.15/diasso-scan-0.5.15.mcpb",
+      "identifier": "https://github.com/diasso-dev/diasso-scan/releases/download/v0.5.16/diasso-scan-0.5.16.mcpb",
       "fileSha256": "0000000000000000000000000000000000000000000000000000000000000000",
       "transport": {
         "type": "stdio"

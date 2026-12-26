@@ -6,7 +6,7 @@ It's in the [GitLab CI/CD Catalog](https://gitlab.com/explore/catalog/diasso-dev
 
 ```yaml
 include:
-  - component: gitlab.com/diasso-dev1/diasso-scan-ci/diasso-scan@0.5.15
+  - component: gitlab.com/diasso-dev1/diasso-scan-ci/diasso-scan@0.5.16
     inputs:
       baseline: .gitlab/ai-subprocessors.json   # optional: a committed baseline
       fail-on-added: true                       # optional: fail an MR that adds a vendor
@@ -16,7 +16,7 @@ Self-managed GitLab can't see that catalog, so use `remote:` there. It pulls the
 
 ```yaml
 include:
-  - remote: https://raw.githubusercontent.com/diasso-dev/diasso-scan/v0.5.15/templates/diasso-scan.yml
+  - remote: https://raw.githubusercontent.com/diasso-dev/diasso-scan/v0.5.16/templates/diasso-scan.yml
     inputs:
       baseline: .gitlab/ai-subprocessors.json   # optional: a committed baseline
       fail-on-added: true                       # optional: fail an MR that adds a vendor
@@ -28,7 +28,7 @@ That gives you a `diasso-scan` job in the `test` stage. The URL's tag pins the j
 
 | Input | Default | What it does |
 |---|---|---|
-| `version` | `0.5.15` | diasso-scan release to run. |
+| `version` | `0.5.16` | diasso-scan release to run. |
 | `path` | `.` | Folder to scan, relative to the checkout. |
 | `baseline` | none | Repo path of a committed `ai-subprocessors.json`. |
 | `fail-on-added` | `false` | With `baseline`: fail the job when a vendor is added. |
