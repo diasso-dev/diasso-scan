@@ -1198,10 +1198,11 @@ func scanFile(rel, kind string, raw []string) (out []Finding, cut bool) {
 	var sdkCall, sdkDeco, sdkFactory, sdkRef *regexp.Regexp
 	var carrierAs map[string]string // alias -> the OpenAI / Anthropic client class it names (OpenAI as _VertexOpenAI)
 	var carrierAsRe *regexp.Regexp
-	liteFile, aiSDKFile, aiFile := false, false, false // imports litellm / crewai / dspy; the "ai" package; an AI-named module
-	bifrostFile := false                               // Go: imports Bifrost's provider constants (bench run 9 X16)
-	piFile := false                                    // JS: imports the pi-ai LLM library (young hunt 1219 #2)
-	agentsFile := kind == "py" && agentsPyFile(bind)   // uses the OpenAI Agents SDK
+	liteFile, aiSDKFile, aiFile := false, false, false   // imports litellm / crewai / dspy; the "ai" package; an AI-named module
+	bifrostFile := false                                 // Go: imports Bifrost's provider constants (bench run 9 X16)
+	piFile := false                                      // JS: imports the pi-ai LLM library (young hunt 1219 #2)
+	agentsFile := kind == "py" && agentsPyFile(bind)     // uses the OpenAI Agents SDK
+	parallelFile := kind == "py" && parallelPyFile(bind) // uses the Parallel Python SDK
 	rbLLMFile := kind == "rb" && rbLLMFileRe.MatchString(strings.Join(lines, "\n"))
 	var rsUses map[string]bool
 	if kind == "rs" {
@@ -1359,6 +1360,9 @@ func scanFile(rel, kind string, raw []string) (out []Finding, cut bool) {
 					mod = strings.TrimSpace(mod)
 					if agentsFile && (mod == "agents" || strings.HasPrefix(mod, "agents.")) {
 						add(&out, f("import", "openai-agents", mod))
+					}
+					if parallelFile && (mod == "parallel" || strings.HasPrefix(mod, "parallel.")) {
+						add(&out, f("import", "parallel", mod))
 					}
 					id := longestPrefix(pyIndex, mod, '.')
 					if id == "" && m[1] != "" {
@@ -1886,6 +1890,11 @@ func scanFile(rel, kind string, raw []string) (out []Finding, cut bool) {
 				host, port, set, _ := baseURL("base_url=" + line[loc[1]:])
 				if set {
 					add(&out, carrierCall(f, "openai.base_url", host, port, set))
+				}
+			}
+			if parallelFile {
+				if m := parallelPyCallRe.FindStringSubmatch(line); m != nil {
+					add(&out, f("vendor-call", "parallel", m[1]+"()"))
 				}
 			}
 			if agentsFile {
@@ -2667,6 +2676,25 @@ func agentsPyFile(lines []string) bool {
 	for _, l := range lines {
 		imp = imp || agentsPyImportRe.MatchString(l)
 		names = names || agentsPyNamesRe.MatchString(l)
+	}
+	return imp && names
+}
+
+// Parallel Python SDK ("parallel-web" on PyPI, imported as "parallel"). Because
+// "parallel" is a common module name (including an unrelated PyPI package and
+// local helpers), only count a file when it imports from parallel and names
+// Parallel or AsyncParallel.
+var (
+	parallelPyImportRe = regexp.MustCompile(`^\s*(?:from\s+parallel(?:\.[\w.]+)?\s+import\b|import\s+parallel\b)`)
+	parallelPyNamesRe  = regexp.MustCompile(`\b(?:Async)?Parallel\b`)
+	parallelPyCallRe   = regexp.MustCompile(`\b((?:parallel\.)?(?:Async)?Parallel)\(`)
+)
+
+func parallelPyFile(lines []string) bool {
+	imp, names := false, false
+	for _, l := range lines {
+		imp = imp || parallelPyImportRe.MatchString(l)
+		names = names || parallelPyNamesRe.MatchString(l)
 	}
 	return imp && names
 }
