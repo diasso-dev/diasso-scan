@@ -147,7 +147,7 @@ var providers = []provider{
 	{ID: "baichuan", Name: "Baichuan", Kind: "llm", Hosts: []string{`api\.baichuan-ai\.com`}},
 	{ID: "cerebras", Name: "Cerebras", Kind: "llm", Py: []string{"cerebras.cloud", "langchain_cerebras"}, NPM: []string{"@ai-sdk/cerebras", "@cerebras/cerebras_cloud_sdk"},
 		Env: []string{"CEREBRAS_API_KEY"}, Hosts: []string{`api\.cerebras\.ai`}, Calls: []string{`\bChatCerebras\(`}},
-	{ID: "sambanova", Name: "SambaNova Cloud", Kind: "llm", Py: []string{"langchain_sambanova"}, Env: []string{"SAMBANOVA_API_KEY"},
+	{ID: "sambanova", Name: "SambaNova Cloud", Kind: "llm", Py: []string{"sambanova", "langchain_sambanova"}, NPM: []string{"sambanova"}, Env: []string{"SAMBANOVA_API_KEY"},
 		Hosts: []string{`api\.sambanova\.ai`}, Calls: []string{`\bChatSambaNova\w*\(`}},
 	{ID: "deepinfra", Name: "DeepInfra", Kind: "llm", NPM: []string{"@ai-sdk/deepinfra"}, Env: []string{"DEEPINFRA_API_KEY", "DEEPINFRA_API_TOKEN"},
 		Hosts: []string{`api\.deepinfra\.com`}, Calls: []string{`\bChatDeepInfra\(`}},

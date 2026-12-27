@@ -5,6 +5,7 @@ All notable changes to Diasso Scan, called ai-inventory before v0.4.0. Versions 
 ## Unreleased
 
 - Building a vendor SDK's configuration object is not a call. `genai.types.GenerateContentConfig(temperature=0.2)` sends nothing, but a file that only set request options reported the vendor as a subprocessor, which is the expensive direction to be wrong in for a compliance inventory. A call whose namespace is `types`, `config` or `errors` is now read as configuration, whether the namespace is the name the file binds (`from google.genai import types`) or the first step of the chain (`from google import genai` then `genai.types.…`). The same exclusion already applied when those names were imported (#44).
+- SambaNova's own SDK is a call. `SambaNova(...)` from the `sambanova` package on PyPI or npm gives a SambaNova Cloud row at "called in code". Before, such an app had no AI provider row, only the key name under "not called in code". #79
 
 ## v0.5.16 (2026-12-26)
 
