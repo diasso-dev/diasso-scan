@@ -355,7 +355,7 @@ var providers = []provider{
 		NPM: []string{"@pinecone-database/pinecone", "@langchain/pinecone"}, Go: []string{"github.com/pinecone-io/go-pinecone"},
 		Env: []string{"PINECONE_API_KEY"}, Hosts: []string{`[a-z0-9.-]+\.pinecone\.io`}},
 	{ID: "weaviate", Name: "Weaviate", Kind: "vector-db",
-		Py: []string{"weaviate", "langchain_weaviate"}, Pip: []string{"weaviate-client"}, NPM: []string{"weaviate-client", "weaviate-ts-client"},
+		Py: []string{"weaviate", "langchain_weaviate"}, Pip: []string{"weaviate-client"}, NPM: []string{"weaviate-client", "weaviate-ts-client", "@weaviate/node"},
 		Go: []string{"github.com/weaviate/weaviate-go-client"}, Env: []string{"WEAVIATE_API_KEY"},
 		Hosts: []string{`[a-z0-9.-]+\.weaviate\.(?:network|cloud)`},
 		Note:  "Can be self-hosted: a subprocessor only if you use Weaviate Cloud."},

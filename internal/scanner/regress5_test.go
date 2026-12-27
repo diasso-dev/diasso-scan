@@ -193,3 +193,17 @@ func TestXaiOldOfficialSDK(t *testing.T) {
 	})
 	wantTiers(t, inv, map[string]string{"xai": TierCalled})
 }
+
+func TestWeaviateNodePackage(t *testing.T) {
+	inv, _ := scanTree(t, map[string]string{
+		"package.json": `{"dependencies":{"@weaviate/node":"latest"}}`,
+		"index.ts": "import weaviate, { WeaviateClient, ApiKey } from '@weaviate/node';\n" +
+			"const client: WeaviateClient = await weaviate.connectToWeaviateCloud(process.env.WEAVIATE_URL!, {\n" +
+			"  authCredentials: new ApiKey(process.env.WEAVIATE_API_KEY!),\n" +
+			"});\n" +
+			"const teas = client.collections.get('Tea');\n" +
+			"await teas.query.nearText('smoky black tea', { limit: 2 });\n" +
+			"await client.close();\n",
+	})
+	wantTiers(t, inv, map[string]string{"weaviate": TierCalled})
+}
