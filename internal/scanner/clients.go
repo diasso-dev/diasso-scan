@@ -21,6 +21,13 @@ var (
 	phpClientRe = regexp.MustCompile(`(?:^|[^\w\\])\\?OpenAI::(client\(|factory\(\)|(?:chat|responses|completions|embeddings|images|audio|moderations)\(\))`)
 	phpBaseRe   = regexp.MustCompile(`->withBaseUri\(\s*(?:["'](?:https?://)?([\w.-]+)[^"']*["'])?`)
 
+	csAnthUseRe  = regexp.MustCompile(`(?m)^\s*(?:global\s+)?using\s+Anthropic(?:\.\w+)*\s*;`)
+	csAnthRe     = csNewRe("AnthropicClient")
+	csGenaiUseRe = regexp.MustCompile(`(?m)^\s*(?:global\s+)?using\s+Google\.GenAI\s*;`)
+	csGenaiRe    = csNewRe("Client")
+	csVertexRe   = regexp.MustCompile(`\b(?:enterprise|vertexAI)\s*:\s*true\b`)
+	csLastArgRe  = regexp.MustCompile(`[(,]\s*(?:\w+\s*:\s*)?([A-Za-z_]\w*)\s*\)`)
+
 	strandsRe      = regexp.MustCompile(`(?m)^\s*from\s+strands(?:\.agent)?\s+import\b[^\n]*\bAgent\b`)
 	strandsModelRe = regexp.MustCompile(`(?m)^\s*from\s+strands\.models\.(\w+)\s+import\s+(\w+)`)
 	strandsVendor  = map[string]string{"openai": "openai", "openai_responses": "openai", "anthropic": "anthropic", "gemini": "google-gemini", "mistral": "mistral", "ollama": "ollama", "writer": "writer"}
@@ -34,16 +41,24 @@ var (
 	mem0Vendor     = map[string]string{"openai": "openai", "azure_openai": "azure-openai", "aws_bedrock": "bedrock", "anthropic": "anthropic", "groq": "groq", "gemini": "google-gemini", "together": "together", "deepseek": "deepseek", "xai": "xai", "ollama": "ollama", "vertexai": "google-vertex"}
 )
 
+// csNewRe: a C# client made with "new Name(", an object initializer, or a
+// target-typed "Name x = new(".
+func csNewRe(name string) *regexp.Regexp {
+	return regexp.MustCompile(`\bnew\s+` + name + `\s*(?:[({]|$)|\b` + name + `\??\s+\w+\s*(?:\{[^}]*\}\s*)?=\s*new\s*\(`)
+}
+
 // libClients: which of the rules below a file switches on.
 type libClients struct {
-	cs, php, phpLaravel, strands, adk, mem0, mem0Cfg bool
-	strandsCls                                       map[string]string // OpenAIModel -> openai
+	cs, csAnth, csGenai, php, phpLaravel, strands, adk, mem0, mem0Cfg bool
+	strandsCls                                                        map[string]string // OpenAIModel -> openai
 }
 
 func libClientsOf(rel, joined string) (c libClients) {
 	switch strings.ToLower(path.Ext(rel)) {
 	case ".cs":
 		c.cs = csUsingRe.MatchString(joined) && !csAzureRe.MatchString(joined)
+		c.csAnth = csAnthUseRe.MatchString(joined)
+		c.csGenai = csGenaiUseRe.MatchString(joined)
 	case ".php":
 		c.php = strings.Contains(joined, "OpenAI::")
 		c.phpLaravel = strings.Contains(joined, `OpenAI\Laravel\Facades\OpenAI`)
@@ -77,13 +92,8 @@ func (c libClients) find(line string, lines []string, i int, f func(kind, prov, 
 		if m := csClientRe.FindStringSubmatchIndex(line); m != nil {
 			name := line[max(m[2], m[4]):max(m[3], m[5])]
 			w := window(lines, i, m[1]-1)
-			if o := csOptArgRe.FindStringSubmatch(w); o != nil && !csEndpRe.MatchString(w) { // the options object is built elsewhere in the file
-				def := regexp.MustCompile(`\b` + o[1] + `\s*=\s*new\b|\b` + o[1] + `\.Endpoint\s*=`)
-				for j, l := range lines {
-					if loc := def.FindStringIndex(l); loc != nil {
-						w += "\n" + statement(lines, j)
-					}
-				}
+			if o := csOptArgRe.FindStringSubmatch(w); o != nil && !csEndpRe.MatchString(w) {
+				w += csOptions(lines, o[1], "Endpoint")
 			}
 			host, port, set := "", "", false
 			if e := csEndpRe.FindStringIndex(w); e != nil {
@@ -94,6 +104,29 @@ func (c libClients) find(line string, lines []string, i int, f func(kind, prov, 
 			}
 			if !inText(line[:m[0]]) {
 				out = append(out, carrierCall(f, "new "+name, host, port, set))
+			}
+		}
+	}
+	if c.csAnth {
+		if m := csAnthRe.FindStringIndex(line); m != nil && !inText(line[:m[0]]) {
+			w := csArgs(lines, i, m[0])
+			host, port, set, optional := baseURL(w)
+			if host == "" && (optional || ownBaseVarRe[true].MatchString(w)) {
+				set = false
+			}
+			out = append(out, carrierCall(f, "new AnthropicClient", host, port, set))
+		}
+	}
+	if c.csGenai {
+		if m := csGenaiRe.FindStringIndex(line); m != nil {
+			w := csArgs(lines, i, m[0])
+			if csVertexRe.MatchString(w) {
+				if v := emit(m[0], "google-vertex", "new Client() on Vertex AI (Google.GenAI)"); v != nil {
+					v.carrier = "google-gemini"
+				}
+			} else if v := emit(m[0], "google-gemini", "new Client() (Google.GenAI)"); v != nil {
+				v.defEP = "google-gemini" // GOOGLE_GENAI_USE_VERTEXAI moves it
+				sdkRedirect(v, w)
 			}
 		}
 	}
@@ -166,6 +199,28 @@ func awsClient(lines []string, i int, line string) string {
 		return `client("` + m[1] + m[2] + `"`
 	}
 	return ""
+}
+
+// csArgs: a C# client made at column at of line i, with its arguments, its
+// object initializer and the options object it is given by name.
+func csArgs(lines []string, i, at int) string {
+	w := statement(lines, i)
+	w, _, _ = strings.Cut(w[min(at, len(w)):], ";")
+	if o := csLastArgRe.FindStringSubmatch(w); o != nil && !baseArgRe.MatchString(w) {
+		w += csOptions(lines, o[1], "BaseUrl")
+	}
+	return w
+}
+
+// csOptions: the statements that build the C# options object name, or set prop on it.
+func csOptions(lines []string, name, prop string) (w string) {
+	def := regexp.MustCompile(`\b` + name + `\s*=\s*new\b|\b` + name + `\.` + prop + `\s*=`)
+	for j, l := range lines {
+		if def.MatchString(l) {
+			w += "\n" + statement(lines, j)
+		}
+	}
+	return w
 }
 
 // statement: line i up to the line that ends with ";", at most 15 lines.

@@ -3838,22 +3838,61 @@ func awsSageMaker(id, mod string, names ...string) string {
 // configSegments are the SDK namespaces that hold configuration, type and
 // error objects: genai.types.GenerateContentConfig, types.HttpOptions,
 // errors.APIError. Building one sends nothing, so it is not a call to the
-// vendor (#44 excludes the same names when they are imported).
+// vendor. Imports are filtered separately, by dataModule over dataSegments.
 var configSegments = map[string]bool{"types": true, "config": true, "errors": true}
+
+// dataSegments are the namespaces that hold an SDK's data classes, on top of
+// the configuration names above: qdrant_client.models.FieldCondition,
+// weaviate.classes.config.Property. A call through the name a file binds is
+// configuration, and a module imported from one of these binds data classes
+// rather than a client.
+//
+// It is a separate set from configSegments on purpose. The chain check in
+// configObject() must not learn "models": replicate.models.list() and
+// weaviate.schema.get() are requests, and the first step of those chains is
+// the data-class name.
+var dataSegments = map[string]bool{
+	"types": true, "config": true, "errors": true,
+	"models": true, "classes": true, "schema": true,
+}
+
+// dataModule reports whether a dotted module path is a data namespace: its
+// last segment is one of dataSegments, or any segment is "types", so that a
+// class imported from below a types namespace (openai.types.chat, or
+// anthropic.types.beta) is a data class too, not a client (#44).
+func dataModule(mod string) bool {
+	for _, seg := range strings.Split(mod, ".") {
+		if seg == "types" {
+			return true
+		}
+	}
+	if i := strings.LastIndexByte(mod, '.'); i >= 0 {
+		mod = mod[i+1:]
+	}
+	return dataSegments[mod]
+}
 
 // configObject reports whether a call builds one of those objects. The
 // namespace is either the name the file binds (from google.genai import
 // types: types.GenerateContentConfig) or the first step of the chain (from
 // google import genai: genai.types.GenerateContentConfig).
 func configObject(name, chain string) bool {
-	if configSegments[name] {
-		return true
-	}
 	rest := strings.TrimPrefix(strings.TrimPrefix(chain, name), ".")
-	if i := strings.IndexByte(rest, '.'); i >= 0 {
-		rest = rest[:i]
+	segs := strings.Split(rest, ".")
+	// The bound-name gate is load-bearing: client.models.list() must stay a
+	// request, and "client" is not a data namespace, so it never gets here.
+	if dataSegments[name] {
+		for _, seg := range segs {
+			// A data namespace anywhere below the bound name: classes.config,
+			// models.filters. Or a class name: models.FieldCondition,
+			// classes.batch.BatchObject. A request function is neither.
+			if dataSegments[seg] || (seg != "" && seg[0] >= 'A' && seg[0] <= 'Z') {
+				return true
+			}
+		}
+		return false
 	}
-	return configSegments[rest]
+	return configSegments[segs[0]]
 }
 
 // agentSDK: the Claude Agent SDK (pip claude-agent-sdk, npm
@@ -3907,7 +3946,7 @@ func sdkNames(kind string, lines []string) map[string]string {
 			if m[1] != "" { // from mod import a, b as c
 				ns := m[1]
 				id := longestPrefix(pyIndex, ns, '.')
-				if id != "" && (strings.Contains(ns, ".types") || strings.Contains(ns, ".tools") && !strings.HasPrefix(ns, "llama_index.tools.") || strings.Contains(ns, "._")) { // anthropic.tools.computer, anthropic._utils: helpers (#44)
+				if id != "" && (dataModule(ns) || strings.Contains(ns, ".tools") && !strings.HasPrefix(ns, "llama_index.tools.") || strings.Contains(ns, "._")) { // anthropic.tools.computer, anthropic._utils: helpers (#44)
 					continue
 				}
 				_, rest, _ := strings.Cut(line, " import ")
@@ -3938,6 +3977,9 @@ func sdkNames(kind string, lines []string) map[string]string {
 				fs := strings.Fields(part)
 				if len(fs) == 0 || (len(fs) == 1 && strings.Contains(fs[0], ".")) {
 					continue // "import google.cloud" binds "google": not the vendor
+				}
+				if dataModule(fs[0]) { // import qdrant_client.models as qm: data classes
+					continue
 				}
 				if bindNS(fs[0], fs[len(fs)-1], longestPrefix(pyIndex, fs[0], '.')) {
 					continue
