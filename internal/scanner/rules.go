@@ -437,6 +437,11 @@ var providers = []provider{
 		// OTLP ingestion path (any host: self-hosted or cloud), span processors.
 		Calls: []string{`/api/public/otel\b`, `\bLangfuseSpanProcessor\(`, `\bLangfuseExporter\(`},
 		Note:  "Tracing: receives prompts and outputs. Can be self-hosted: a subprocessor only on Langfuse Cloud."},
+	{ID: "langwatch", Name: "LangWatch", Kind: "observability",
+		Py: []string{"langwatch"}, NPM: []string{"langwatch"},
+		Env:   []string{"LANGWATCH_API_KEY"},
+		Calls: []string{`\blangwatch\.setup\(`},
+		Note:  "Tracing: receives prompts and outputs. Can be self-hosted: a subprocessor only on LangWatch Cloud."},
 	// Product analytics / error monitoring that also take prompts and outputs:
 	// only their AI features count (QA A2, T3), never the plain SDK.
 	{ID: "posthog-ai", Name: "PostHog (LLM analytics)", Kind: "observability", Go: []string{"github.com/posthog/posthog-go/otel"},
