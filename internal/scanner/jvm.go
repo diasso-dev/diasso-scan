@@ -9,7 +9,14 @@ import (
 // build.gradle(.kts) and version catalogs. Java code itself is not analysed;
 // a declared AI SDK is a "dependency" finding (Mentioned), like a Gemfile.
 // ponytail: artifact names only (no group, version or scope checks).
-var jvmArtifactRe = regexp.MustCompile(`\b(spring-ai-[\w.-]+|langchain4j-[\w.-]+|openai-java[\w-]*|anthropic-java[\w-]*|azure-ai-openai|google-genai|google-cloud-vertexai|bedrockruntime)\b`)
+var jvmArtifactRe = regexp.MustCompile(`\b(spring-ai-[\w.-]+|langchain4j-[\w.-]+|openai-java[\w-]*|anthropic-java[\w-]*|azure-ai-openai|google-genai|cohere-java|google-cloud-vertexai|bedrockruntime)\b`)
+
+// jvmImportRe / jvmSDKs: the AI SDKs known by a Java or Kotlin import, by
+// package: the vendor and the artifact that declares it.
+var (
+	jvmImportRe = regexp.MustCompile(`^\s*import\s+(?:static\s+)?(com\.google\.genai|com\.cohere\.api)\.`)
+	jvmSDKs     = map[string]struct{ id, artifact string }{"com.google.genai": {"google-gemini", "google-genai"}, "com.cohere.api": {"cohere", "cohere-java"}}
+)
 
 // jvmProvider maps an artifact name or a Spring / LangChain4j property path to
 // a provider. Order matters: azure-openai before openai, vertex before gemini.

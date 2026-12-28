@@ -1426,6 +1426,10 @@ func scanFile(ctx context.Context, rel, kind string, raw []string) (out []Findin
 			}
 		}
 	}
+	if libs.jvmCohere {
+		fileGC = append(fileGC, jvmCohereCalls(joined)...)
+	}
+	jvmSeen := map[string]bool{} // one import finding per package: a file imports a dozen types of it
 	for i, line := range lines {
 		if i%256 == 0 && ctx.Err() != nil {
 			return nil, false // the scan was cancelled: ScanContext drops everything
@@ -1560,6 +1564,10 @@ func scanFile(ctx context.Context, rel, kind string, raw []string) (out []Findin
 				if id := goVendor(m[1]); id != "" {
 					add(&out, f("import", id, m[1]))
 				}
+			}
+			if m := jvmImportRe.FindStringSubmatch(line); m != nil && !jvmSeen[m[1]] { // only .java and .kt files have such a line
+				jvmSeen[m[1]] = true
+				add(&out, f("import", jvmSDKs[m[1]].id, m[1]))
 			}
 			if bifrostFile {
 				for _, m := range bifrostProviderRe.FindAllStringSubmatch(line, -1) {
@@ -2366,6 +2374,9 @@ func scanFile(ctx context.Context, rel, kind string, raw []string) (out []Findin
 			if !g.lite && !g.aiSDK && g.cands != nil {
 				c.recv, c.traced = traceRecv(lines, line[:loc[0]], sdk, 0)
 				c.multi = len(g.cands) > 1
+				if c.recv == "" && libs.jvmGenai { // Client names no vendor to traceRecv: the client made in this file does
+					c.traced = false
+				}
 				if !c.traced {
 					c.factory = importedFactory(lines, line[:loc[0]])
 				}

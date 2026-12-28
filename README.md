@@ -166,7 +166,7 @@ Each vendor lands in one of four tiers:
 - Customer key means the vendor is only reached with a key your customer brings.
 - Mentioned covers a model id or env var, or code under `examples/` or `scripts/` (and `eval*/`). Confirm it or drop it.
 
-Python, JS/TS, Go, Ruby and Rust get a full read. So do notebooks and the script part of Svelte, Vue and Astro files. Java, Kotlin, C#, PHP and Swift get the line rules: vendor hosts and base URLs, env var names, model ids and known SDK client calls. Imports aren't tracked in those five, so expect more gaps. For Scala, Elixir, Dart and C++ it only reads build and config files. The vendor list is in [docs/vendors.md](docs/vendors.md).
+Python, JS/TS, Go, Ruby and Rust get a full read. So do notebooks and the script part of Svelte, Vue and Astro files. Java, Kotlin, C#, PHP and Swift get the line rules: vendor hosts and base URLs, env var names, model ids and known SDK client calls. Imports aren't tracked in those five, except the Google Gen AI and Cohere SDKs in Java and Kotlin, so expect more gaps. For Scala, Elixir, Dart and C++ it only reads build and config files. The vendor list is in [docs/vendors.md](docs/vendors.md).
 
 ## Limits
 

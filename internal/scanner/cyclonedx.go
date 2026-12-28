@@ -201,6 +201,9 @@ func cdxBuild(inv *Inventory) cdxBOM {
 			continue
 		}
 		name := f.Match
+		if s, ok := jvmSDKs[name]; ok { // a Java package joins the artifact that declares it
+			eco, name = "jvm", s.artifact
+		}
 		switch eco {
 		case "pypi":
 			name, _, _ = strings.Cut(name, ".")

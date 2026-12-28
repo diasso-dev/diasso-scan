@@ -6,10 +6,10 @@ import (
 	"strings"
 )
 
-// Clients the general rules do not see: C# and PHP have no import table, and
-// some agent frameworks send to a vendor their code never names (a Strands
-// Agent() runs on Amazon Bedrock, a mem0 Memory() on OpenAI). Each rule needs
-// the library's import in the same file.
+// Clients the general rules do not see: C#, PHP, Java and Kotlin have no import
+// table, and some agent frameworks send to a vendor their code never names (a
+// Strands Agent() runs on Amazon Bedrock, a mem0 Memory() on OpenAI). Each rule
+// needs the library's import in the same file.
 
 var (
 	csUsingRe   = regexp.MustCompile(`(?m)^\s*(?:global\s+)?using\s+OpenAI(?:\.\w+)*\s*;`)
@@ -27,6 +27,15 @@ var (
 	csGenaiRe    = csNewRe("Client")
 	csVertexRe   = regexp.MustCompile(`\b(?:enterprise|vertexAI)\s*:\s*true\b`)
 	csLastArgRe  = regexp.MustCompile(`[(,]\s*(?:\w+\s*:\s*)?([A-Za-z_]\w*)\s*\)`)
+
+	jvmGenaiUseRe    = regexp.MustCompile(`(?m)^\s*import\s+com\.google\.genai\.(?:Client|\*)\s*(?:;|$)`)
+	jvmGenaiRe       = regexp.MustCompile(`(?:^|[^\w.$@])(Client(?:\.builder)?)\(`)
+	jvmVertexRe      = regexp.MustCompile(`\.(?:enterprise|vertexAI)\(\s*true\s*\)`)
+	jvmOptionsRe     = regexp.MustCompile(`\.httpOptions\(\s*([A-Za-z_]\w*)\s*\)`)
+	jvmCohereUseRe   = regexp.MustCompile(`(?m)^\s*import\s+com\.cohere\.api\.(?:Cohere|AsyncCohere|\*)\s*(?:;|$)`)
+	jvmCohereRe      = regexp.MustCompile(`(?:^|[^\w.$])((?:Async)?Cohere\.builder)\(`)
+	jvmCohereBaseRe  = regexp.MustCompile(`\.url\(|\bEnvironment\.custom\(`)
+	jvmCohereNamesRe = regexp.MustCompile(`\b(?:Async)?Cohere[ \t]+(\w+)\s*[=;,)]|\b(\w+)\s*(?::\s*(?:Async)?Cohere\b|=\s*(?:Async)?Cohere\.builder\()`)
 
 	strandsRe      = regexp.MustCompile(`(?m)^\s*from\s+strands(?:\.agent)?\s+import\b[^\n]*\bAgent\b`)
 	strandsModelRe = regexp.MustCompile(`(?m)^\s*from\s+strands\.models\.(\w+)\s+import\s+(\w+)`)
@@ -50,6 +59,7 @@ func csNewRe(name string) *regexp.Regexp {
 // libClients: which of the rules below a file switches on.
 type libClients struct {
 	cs, csAnth, csGenai, php, phpLaravel, strands, adk, mem0, mem0Cfg bool
+	jvmGenai, jvmCohere                                               bool
 	strandsCls                                                        map[string]string // OpenAIModel -> openai
 }
 
@@ -59,6 +69,9 @@ func libClientsOf(rel, joined string) (c libClients) {
 		c.cs = csUsingRe.MatchString(joined) && !csAzureRe.MatchString(joined)
 		c.csAnth = csAnthUseRe.MatchString(joined)
 		c.csGenai = csGenaiUseRe.MatchString(joined)
+	case ".java", ".kt", ".kts":
+		c.jvmGenai = jvmGenaiUseRe.MatchString(joined)
+		c.jvmCohere = jvmCohereUseRe.MatchString(joined)
 	case ".php":
 		c.php = strings.Contains(joined, "OpenAI::")
 		c.phpLaravel = strings.Contains(joined, `OpenAI\Laravel\Facades\OpenAI`)
@@ -127,6 +140,46 @@ func (c libClients) find(line string, lines []string, i int, f func(kind, prov, 
 			} else if v := emit(m[0], "google-gemini", "new Client() (Google.GenAI)"); v != nil {
 				v.defEP = "google-gemini" // GOOGLE_GENAI_USE_VERTEXAI moves it
 				sdkRedirect(v, w)
+			}
+		}
+	}
+	if c.jvmGenai {
+		if m := jvmGenaiRe.FindStringSubmatchIndex(line); m != nil {
+			name, w := line[m[2]:m[3]]+"()", ""
+			if strings.HasSuffix(line[m[2]:m[3]], ".builder") { // new Client() takes no arguments
+				w = jvmChain(lines, i, m[2])
+			}
+			if o := jvmOptionsRe.FindStringSubmatch(w); o != nil { // the options object is built elsewhere in the file
+				def := regexp.MustCompile(`\b` + o[1] + `\s*=(?:[^=]|$)`)
+				for j, l := range lines {
+					if at := def.FindStringIndex(l); at != nil {
+						w += "\n" + jvmChain(lines, j, at[0])
+					}
+				}
+			}
+			id := "google-gemini"
+			if jvmVertexRe.MatchString(w) {
+				id, name = "google-vertex", name+" on Vertex AI"
+			}
+			if v := emit(m[2], id, name+" (com.google.genai)"); v != nil {
+				if id == "google-vertex" {
+					v.carrier = "google-gemini"
+				} else {
+					v.defEP = id // GOOGLE_GENAI_USE_VERTEXAI moves it
+				}
+				if b := baseURLCallRe.FindStringIndex(w); b != nil {
+					sdkRedirect(v, "baseUrl="+w[b[1]:])
+				}
+			}
+		}
+	}
+	if c.jvmCohere {
+		if m := jvmCohereRe.FindStringSubmatchIndex(line); m != nil {
+			if v := emit(m[2], "cohere", line[m[2]:m[3]]+"()"); v != nil {
+				w := jvmChain(lines, i, m[2])
+				if b := jvmCohereBaseRe.FindStringIndex(w); b != nil {
+					sdkRedirect(v, "baseUrl="+w[b[1]:])
+				}
 			}
 		}
 	}
@@ -221,6 +274,47 @@ func csOptions(lines []string, name, prop string) (w string) {
 		}
 	}
 	return w
+}
+
+// jvmChain: a Java or Kotlin builder chain from column at of line i, up to its
+// own .build() or the end of the statement, at most 30 lines. ponytail: a
+// parenthesis or semicolon inside a string counts.
+func jvmChain(lines []string, i, at int) string {
+	w, depth := strings.Join(lines[i:min(i+30, len(lines))], "\n"), 0
+	w = w[min(at, len(w)):]
+	for k := 0; k < len(w); k++ {
+		switch w[k] {
+		case '(':
+			depth++
+		case ')':
+			depth--
+			if depth < 0 || depth == 0 && strings.HasSuffix(w[:k], ".build(") {
+				return w[:k]
+			}
+		case ';':
+			if depth == 0 {
+				return w[:k]
+			}
+		}
+	}
+	return w
+}
+
+// jvmCohereCalls: the calls on the Cohere clients that a Java or Kotlin file
+// names, unless it points one at another host.
+func jvmCohereCalls(joined string) []genericCall {
+	var names []string
+	for _, m := range jvmCohereNamesRe.FindAllStringSubmatch(joined, -1) {
+		names = addU(names, m[1]+m[2])
+	}
+	if len(names) == 0 || jvmCohereBaseRe.MatchString(joined) {
+		return nil
+	}
+	call := `\b(?:` + strings.Join(names, "|") + `)(?:\.v2\(\))?\.`
+	return []genericCall{
+		{re: regexp.MustCompile(call + `(?:chat|chatStream|generate|generateStream)\(`), purpose: "chat / text generation", cands: []string{"cohere"}},
+		{re: regexp.MustCompile(call + `embed\(`), purpose: "embeddings", cands: []string{"cohere"}},
+	}
 }
 
 // statement: line i up to the line that ends with ";", at most 15 lines.
