@@ -62,7 +62,7 @@ var providers = []provider{
 		// Claude Code, which sends to Anthropic unless the environment routes it
 		// to a cloud (CLAUDE_CODE_USE_BEDROCK / _VERTEX / _FOUNDRY).
 		NPM:   []string{"@anthropic-ai/sdk", "@langchain/anthropic", "@ai-sdk/anthropic", "@anthropic-ai/claude-agent-sdk"},
-		Go:    []string{"github.com/anthropics/anthropic-sdk-go", "github.com/liushuangls/go-anthropic", "charm.land/fantasy/providers/anthropic"},
+		Go:    []string{"github.com/anthropics/anthropic-sdk-go", "github.com/liushuangls/go-anthropic", "github.com/tmc/langchaingo/llms/anthropic", "charm.land/fantasy/providers/anthropic"},
 		Env:   []string{"ANTHROPIC_API_KEY"},
 		Hosts: []string{`api\.anthropic\.com`}, Web: []string{`claude\.ai`}},
 	{ID: "google-gemini", Name: "Google Gemini API", Kind: "llm",
@@ -104,6 +104,7 @@ var providers = []provider{
 		Hosts: []string{`api\.cohere\.(?:ai|com)`}, Calls: []string{`\bChatCohere\(`, `\bCohereEmbeddings\(`, `\bCohere::Client\.new\b`}},
 	{ID: "mistral", Name: "Mistral AI", Kind: "llm",
 		Py: []string{"mistralai", "langchain_mistralai"}, NPM: []string{"@mistralai/mistralai", "@langchain/mistralai", "@ai-sdk/mistral"},
+		Go:  []string{"github.com/tmc/langchaingo/llms/mistral"},
 		Env: []string{"MISTRAL_API_KEY"}, Hosts: []string{`(?:api(?:\.(eu|us))?|codestral)\.mistral\.ai`}, Calls: []string{`\bChatMistralAI\(`, `\bMistral\.new\(`, skConnector("Mistral")}},
 	{ID: "groq", Name: "Groq", Kind: "llm",
 		Py: []string{"groq", "langchain_groq"}, NPM: []string{"groq-sdk", "@langchain/groq", "@ai-sdk/groq"},
