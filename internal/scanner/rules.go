@@ -44,7 +44,7 @@ const RulesVersion = 31
 var providers = []provider{
 	{ID: "openai", Name: "OpenAI", Kind: "llm",
 		Py:    []string{"openai", "langchain_openai", "llama_index.llms.openai", "llama_index.embeddings.openai"},
-		NPM:   []string{"openai", "@langchain/openai", "@ai-sdk/openai"},
+		NPM:   []string{"openai", "@langchain/openai", "@ai-sdk/openai", "@tanstack/ai-openai"},
 		Go:    []string{"github.com/openai/openai-go", "github.com/sashabaranov/go-openai", "github.com/tmc/langchaingo/llms/openai", "charm.land/fantasy/providers/openai"},
 		Env:   []string{"OPENAI_API_KEY", "OPENAI_ORG_ID", "OPENAI_ORGANIZATION", "OPENAI_PROJECT_ID"},
 		Hosts: []string{`(?:(eu|us)\.)?api\.openai\.com`}, Web: []string{`chat\.openai\.com`, `(?:gov\.)?chatgpt\.com`}, // constructors: carrierCtorRe (they may point elsewhere)
@@ -61,7 +61,7 @@ var providers = []provider{
 		// claude_agent_sdk / @anthropic-ai/claude-agent-sdk: the Claude Agent SDK runs
 		// Claude Code, which sends to Anthropic unless the environment routes it
 		// to a cloud (CLAUDE_CODE_USE_BEDROCK / _VERTEX / _FOUNDRY).
-		NPM:   []string{"@anthropic-ai/sdk", "@langchain/anthropic", "@ai-sdk/anthropic", "@anthropic-ai/claude-agent-sdk"},
+		NPM:   []string{"@anthropic-ai/sdk", "@langchain/anthropic", "@ai-sdk/anthropic", "@anthropic-ai/claude-agent-sdk", "@tanstack/ai-anthropic"},
 		Go:    []string{"github.com/anthropics/anthropic-sdk-go", "github.com/liushuangls/go-anthropic", "charm.land/fantasy/providers/anthropic"},
 		Env:   []string{"ANTHROPIC_API_KEY"},
 		Hosts: []string{`api\.anthropic\.com`}, Web: []string{`claude\.ai`}},
@@ -106,7 +106,7 @@ var providers = []provider{
 		Py: []string{"mistralai", "langchain_mistralai"}, NPM: []string{"@mistralai/mistralai", "@langchain/mistralai", "@ai-sdk/mistral"},
 		Env: []string{"MISTRAL_API_KEY"}, Hosts: []string{`(?:api(?:\.(eu|us))?|codestral)\.mistral\.ai`}, Calls: []string{`\bChatMistralAI\(`, `\bMistral\.new\(`, skConnector("Mistral")}},
 	{ID: "groq", Name: "Groq", Kind: "llm",
-		Py: []string{"groq", "langchain_groq"}, NPM: []string{"groq-sdk", "@langchain/groq", "@ai-sdk/groq"},
+		Py: []string{"groq", "langchain_groq"}, NPM: []string{"groq-sdk", "@langchain/groq", "@ai-sdk/groq", "@tanstack/ai-groq"},
 		Env: []string{"GROQ_API_KEY"}, Hosts: []string{`api\.groq\.com`}, Calls: []string{`\bChatGroq\(`, `\bGroq::Client\.new\b`}},
 	{ID: "together", Name: "Together AI", Kind: "llm",
 		Py: []string{"together", "langchain_together"}, NPM: []string{"together-ai", "@ai-sdk/togetherai", "@langchain/together-ai"},
