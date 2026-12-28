@@ -25,6 +25,18 @@ func TestLibraryClients(t *testing.T) {
 		"weaviate cloud":      {"a.py", "import weaviate\nc = weaviate.connect_to_weaviate_cloud(cluster_url=u, auth_credentials=k)\n", "weaviate", "openai"},
 		"mem0 default":        {"a.py", "from mem0 import Memory\nm = Memory()\nm.add(t, user_id=\"u\")\n", "openai", "bedrock"},
 		"mem0 config":         {"a.py", "from mem0 import Memory\ncfg = {\"llm\": {\"provider\": \"aws_bedrock\"}, \"vector_store\": {\"provider\": \"qdrant\"}}\nm = Memory.from_config(cfg)\n", "bedrock", "openai"},
+
+		"c# anthropic":                 {"A.cs", "using System;\nusing Anthropic;\nusing Anthropic.Models.Messages;\n\nAnthropicClient client = new(); // reads ANTHROPIC_API_KEY\nvar other = new Gateway { BaseUrl = config.Url };\nvar message = await client.Messages.Create(parameters);\n", "anthropic", "openai"},
+		"c# anthropic property":        {"A.cs", "using Anthropic;\npublic AnthropicClient Client { get; } = new();\n", "anthropic", "openai"},
+		"c# anthropic initializer":     {"A.cs", "using Anthropic;\nvar client = new AnthropicClient\n{\n    AuthToken = k,\n    BaseUrl = \"https://openrouter.ai/api\"\n};\n", "openrouter", "anthropic"},
+		"c# anthropic options object":  {"A.cs", "using Anthropic;\nusing Anthropic.Core;\nvar options = new ClientOptions\n{\n    BaseUrl = \"https://openrouter.ai/api\"\n};\nvar client = new AnthropicClient(options);\n", "openrouter", "anthropic"},
+		"c# anthropic own setting":     {"A.cs", "using Anthropic;\nvar client = new AnthropicClient { BaseUrl = config[\"ANTHROPIC_BASE_URL\"] };\n", "anthropic", "openai"},
+		"c# anthropic app's own class": {"A.cs", "using MyApp;\nvar client = new AnthropicClient();\n", "", "anthropic"},
+		"c# google":                    {"A.cs", "using System.Threading.Tasks;\nusing Google.GenAI;\nusing Google.GenAI.Types;\npublic class Ask {\n  public static async Task main() {\n    var client = new Client();\n    var response = await client.Models.GenerateContentAsync(model: \"gemini-3.8-flash\", contents: \"why is the sky blue?\");\n  }\n}\n", "google-gemini", "google-vertex"},
+		"c# google target-typed":       {"A.cs", "using Google.GenAI;\nprivate readonly Client _client = new(apiKey: k);\n", "google-gemini", "google-vertex"},
+		"c# google vertex":             {"A.cs", "using Google.GenAI;\nvar client = new Client(\n    project: project, location: location, enterprise: true\n);\n", "google-vertex", "google-gemini"},
+		"c# google base url":           {"A.cs", "using Google.GenAI;\nusing Google.GenAI.Types;\nvar options = new HttpOptions { BaseUrl = \"https://openrouter.ai/api\" };\nvar client = new Client(apiKey: k, httpOptions: options);\n", "openrouter", "google-gemini"},
+		"c# another Client":            {"A.cs", "using MyApp;\nusing Google.GenAI.Types;\nvar client = new Client();\n", "", "google-gemini"},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {

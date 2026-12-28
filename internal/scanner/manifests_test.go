@@ -14,10 +14,11 @@ func TestDirectManifestDependencies(t *testing.T) {
 <ItemGroup>
  <PackageReference Include="OpenAI" Version="2.1.0" />
  <PackageReference Include="ANTHROPIC.sdk"/>
+ <PackageReference Include="Google.GenAI" Version="2.7.0" />
  <!--
  <PackageReference Include="OllamaSharp" />
  -->
-</ItemGroup></Project>`, map[int]string{3: "openai", 4: "anthropic"}},
+</ItemGroup></Project>`, map[int]string{3: "openai", 4: "anthropic", 5: "google-gemini"}},
 		{"mix.exs", `defp deps do
  [
    {:openai_ex, "~> 0.9"},

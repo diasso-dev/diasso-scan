@@ -10,6 +10,7 @@ import (
 var nugetProviders = map[string]string{
 	"openai": "openai", "azure.ai.openai": "azure-openai", "anthropic": "anthropic",
 	"anthropic.sdk": "anthropic", "ollamasharp": "ollama", "qdrant.client": "qdrant",
+	"google.genai":                   "google-gemini",
 	"microsoft.extensions.ai.openai": "openai", "microsoft.extensions.ai.ollama": "ollama",
 }
 
