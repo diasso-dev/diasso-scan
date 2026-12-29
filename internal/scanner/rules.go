@@ -347,6 +347,9 @@ var providers = []provider{
 	{ID: "google-vision", Name: "Google Cloud Vision API", Kind: "llm", // bench run 8 X4: roboflow's OCR block
 		Py: []string{"google.cloud.vision"}, Pip: []string{"google-cloud-vision"}, NPM: []string{"@google-cloud/vision"}, Go: []string{"cloud.google.com/go/vision"},
 		Hosts: []string{`vision\.googleapis\.com`}, Calls: []string{`\bImageAnnotatorClient\(`}},
+	{ID: "google-speech", Name: "Google Cloud Speech-to-Text", Kind: "llm",
+		Py: []string{"google.cloud.speech"}, Pip: []string{"google-cloud-speech"}, NPM: []string{"@google-cloud/speech"},
+		Hosts: []string{`speech\.googleapis\.com`}, Calls: []string{`\bSpeechClient\(`}},
 	{ID: "chutes", Name: "Chutes", Kind: "llm", Env: []string{"CHUTES_API_KEY"}, Hosts: []string{`(?:llm|api)\.chutes\.ai`}},   // bench run 8 X4: NEAR AI's attested partner
 	{ID: "tinfoil", Name: "Tinfoil", Kind: "llm", Env: []string{"TINFOIL_API_KEY"}, Hosts: []string{`inference\.tinfoil\.sh`}}, // bench run 8 X4: NEAR AI's attested partner
 	// Bench run 9 X15: Cursor's Background Agents API (Sentry posts the issue
