@@ -273,6 +273,8 @@ var providers = []provider{
 		Env: []string{"RUNWAYML_API_SECRET"}, Hosts: []string{`api\.dev\.runwayml\.com`}, Calls: []string{`\b(?:Async)?RunwayML\(`}},
 	{ID: "writer", Name: "Writer", Kind: "llm", Py: []string{"writerai"}, Pip: []string{"writer-sdk"}, NPM: []string{"writer-sdk"},
 		Env: []string{"WRITER_API_KEY"}, Hosts: []string{`api\.writer\.com`}},
+	{ID: "sarvam", Name: "Sarvam AI", Kind: "llm", Py: []string{"sarvamai"}, NPM: []string{"sarvamai"},
+		Hosts: []string{`api\.sarvam\.ai`}, Calls: []string{`\b(?:Async)?SarvamAI(?:Client)?\(`}},
 	{ID: "elevenlabs", Name: "ElevenLabs", Kind: "llm", Go: []string{"github.com/elevenlabs/elevenlabs-go"}, Py: []string{"elevenlabs", "llama_index.tools.elevenlabs"}, NPM: []string{"elevenlabs", "@elevenlabs/elevenlabs-js", "@ai-sdk/elevenlabs", "@elevenlabs/client"},
 		Env: []string{"ELEVENLABS_API_KEY", "ELEVEN_API_KEY"}, Hosts: []string{`api\.(?:(eu|us)\.residency\.)?elevenlabs\.io`}, Calls: []string{`\b(?:Async)?ElevenLabs\(`}},
 	// Web search and page-reading APIs an AI feature calls as tools: they receive
@@ -455,6 +457,9 @@ var providers = []provider{
 		Calls: []string{`\b(?:Sentry\.)?(?:vercelAI|openAI|anthropicAI|googleGenAI|langChain|langGraph)Integration\(`,
 			`\b(?:OpenAI|Anthropic|Langchain|LangGraph|LiteLLM|OpenAIAgents|GoogleGenAI|HuggingFaceHub|PydanticAI)Integration\(`, `\bop\s*[:=]\s*["']gen_ai\.`},
 		Note: "AI spans: prompts and outputs are recorded by default from the Python SDK 3 and the JavaScript SDK 11 when tracing is on. Older versions need sendDefaultPii / send_default_pii, recordInputs or include_prompts."},
+	{ID: "logfire", Name: "Pydantic Logfire", Kind: "observability",
+		Calls: []string{`\blogfire\.instrument_(?:openai(?:_agents)?|anthropic|pydantic_ai|google_genai|mcp)\(`},
+		Note:  "Tracing: receives prompts and model outputs when AI integrations are instrumented."},
 	{ID: "arize-phoenix", Name: "Arize / Phoenix", Kind: "observability", Go: []string{"github.com/Arize-ai/arize-otel-go"}, Py: []string{"phoenix", "arize"}, Pip: []string{"arize-phoenix", "arize-phoenix-otel"},
 		NPM: []string{"@arizeai/phoenix-otel", "@arizeai/openinference-vercel"}, Env: []string{"PHOENIX_API_KEY", "ARIZE_API_KEY", "ARIZE_SPACE_ID"},
 		Hosts: []string{`app\.phoenix\.arize\.com`, `otlp\.arize\.com`}, Note: "Tracing: receives prompts and outputs. Phoenix can be self-hosted: a subprocessor only on Arize's cloud."},
