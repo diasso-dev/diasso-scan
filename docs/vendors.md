@@ -140,6 +140,7 @@ This table is generated from the rule table in `internal/scanner/rules.go`, and 
 | Volcengine Ark (ByteDance) | Model, speech and document APIs |
 | Voyage AI | Model, speech and document APIs |
 | Vultr Serverless Inference | Model, speech and document APIs |
+| WaveSpeedAI | Model, speech and document APIs |
 | Writer | Model, speech and document APIs |
 | x6.ai (gateway) | Model, speech and document APIs |
 | xAI | Model, speech and document APIs |

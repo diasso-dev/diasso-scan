@@ -126,6 +126,7 @@ var providers = []provider{
 		Go:  []string{"github.com/tmc/langchaingo/llms/mistral"},
 		Env: []string{"MISTRAL_API_KEY"}, Hosts: []string{`(?:api(?:\.(eu|us))?|codestral)\.mistral\.ai`}, Calls: []string{`\bChatMistralAI\(`, `\bMistral\.new\(`, skConnector("Mistral")}},
 	{ID: "supermemory", Name: "Supermemory", Kind: "llm", Py: []string{"supermemory"}, NPM: []string{"supermemory"}, Env: []string{"SUPERMEMORY_API_KEY"}, Hosts: []string{`api\.supermemory\.ai`}, Note: "Can be self-hosted: a subprocessor only if you use Supermemory's hosted API."},
+	{ID: "wavespeed", Name: "WaveSpeedAI", Kind: "llm", Py: []string{"wavespeed"}, NPM: []string{"wavespeed"}, Env: []string{"WAVESPEED_API_KEY"}, Hosts: []string{`api\.wavespeed\.ai`}},
 	{ID: "groq", Name: "Groq", Kind: "llm",
 		Py: []string{"groq", "langchain_groq"}, NPM: []string{"groq-sdk", "@langchain/groq", "@ai-sdk/groq", "@tanstack/ai-groq"},
 		Env: []string{"GROQ_API_KEY"}, Hosts: []string{`api\.groq\.com`}, Calls: []string{`\bChatGroq\(`, `\bGroq::Client\.new\b`}},
