@@ -222,7 +222,7 @@ func TestAzureSharedHost(t *testing.T) {
 		{"document intelligence, constant", one("a.py", docintel+"ENDPOINT = \""+host+"/\"\nclient = DocumentIntelligenceClient(endpoint=ENDPOINT, credential=cred)\n"), "azure-docintel"},
 		{"document intelligence, js", one("a.ts", "import DocumentIntelligence from \"@azure-rest/ai-document-intelligence\";\nconst endpoint = \""+host+"\";\nconst client = DocumentIntelligence(endpoint, cred);\n"), "azure-docintel"},
 		{"document intelligence, http", one("a.py", "requests.post(\""+host+"/formrecognizer/documentModels/prebuilt-read:analyze\", data=b)\n"), "azure-docintel"},
-		{"speech", one("a.py", "import azure.cognitiveservices.speech as speechsdk\ncfg = speechsdk.SpeechConfig(subscription=k, endpoint=\""+host+"\")\n"), ""},
+		{"speech", one("a.py", "import azure.cognitiveservices.speech as speechsdk\ncfg = speechsdk.SpeechConfig(subscription=k, endpoint=\""+host+"\")\n"), "azure-speech"},
 		{"vision, http", one("a.py", "requests.post(\""+host+"/vision/v3.2/read/analyze\", data=b)\n"), "azure-vision"},
 		{"speech, http", one("a.py", "requests.post(\""+host+"/speechtotext/transcriptions:transcribe\", data=b)\n"), ""},
 		{"no sign of which", one("deploy.yaml", "endpoint: "+host+"/\n"), ""},

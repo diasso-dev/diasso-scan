@@ -367,6 +367,8 @@ var providers = []provider{
 		Calls: []string{`\bDocument(?:Intelligence|Analysis)Client\(`}},
 	{ID: "azure-vision", Name: "Azure AI Vision", Kind: "llm",
 		Py: []string{"azure.ai.vision"}, Pip: []string{"azure-ai-vision-imageanalysis"}, NPM: []string{"@azure-rest/ai-vision-image-analysis"}, Calls: []string{`\bImageAnalysisClient\(`}},
+	{ID: "azure-speech", Name: "Azure AI Speech", Kind: "llm",
+		Py: []string{"azure.cognitiveservices.speech"}, Pip: []string{"azure-cognitiveservices-speech"}, NPM: []string{"microsoft-cognitiveservices-speech-sdk"}},
 	{ID: "google-vision", Name: "Google Cloud Vision API", Kind: "llm", // bench run 8 X4: roboflow's OCR block
 		Py: []string{"google.cloud.vision"}, Pip: []string{"google-cloud-vision"}, NPM: []string{"@google-cloud/vision"}, Go: []string{"cloud.google.com/go/vision"},
 		Hosts: []string{`vision\.googleapis\.com`}, Calls: []string{`\bImageAnnotatorClient\(`}},

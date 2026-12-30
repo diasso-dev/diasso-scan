@@ -24,6 +24,7 @@ This table is generated from the rule table in `internal/scanner/rules.go`, and 
 | Atlas Cloud | Model, speech and document APIs |
 | Avian | Model, speech and document APIs |
 | Azure AI Document Intelligence | Model, speech and document APIs |
+| Azure AI Speech | Model, speech and document APIs |
 | Azure AI Vision | Model, speech and document APIs |
 | Azure OpenAI / Azure AI Foundry | Model, speech and document APIs |
 | Azure Translator | Model, speech and document APIs |
