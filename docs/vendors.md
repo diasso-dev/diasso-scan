@@ -121,6 +121,7 @@ This table is generated from the rule table in `internal/scanner/rules.go`, and 
 | SiliconFlow | Model, speech and document APIs |
 | Snowflake Cortex AI | Model, speech and document APIs |
 | Soniox | Model, speech and document APIs |
+| Speechify | Model, speech and document APIs |
 | Speechmatics | Model, speech and document APIs |
 | Stability AI | Model, speech and document APIs |
 | StepFun | Model, speech and document APIs |

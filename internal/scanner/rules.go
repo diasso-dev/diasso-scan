@@ -309,6 +309,7 @@ var providers = []provider{
 	{ID: "retell", Name: "Retell AI", Kind: "llm", Py: []string{"retell"}, Pip: []string{"retell-sdk"}, NPM: []string{"retell-sdk"}, Env: []string{"RETELL_API_KEY"}, Hosts: []string{`api\.retellai\.com`}},
 	{ID: "elevenlabs", Name: "ElevenLabs", Kind: "llm", Go: []string{"github.com/elevenlabs/elevenlabs-go"}, Py: []string{"elevenlabs", "llama_index.tools.elevenlabs"}, NPM: []string{"elevenlabs", "@elevenlabs/elevenlabs-js", "@ai-sdk/elevenlabs", "@elevenlabs/client"},
 		Env: []string{"ELEVENLABS_API_KEY", "ELEVEN_API_KEY"}, Hosts: []string{`api\.(?:(eu|us)\.residency\.)?elevenlabs\.io`}, Calls: []string{`\b(?:Async)?ElevenLabs\(`}},
+	{ID: "speechify", Name: "Speechify", Kind: "llm", Py: []string{"speechify"}, Pip: []string{"speechify-api"}, NPM: []string{"@speechify/api"}, Env: []string{"SPEECHIFY_API_KEY"}, Hosts: []string{`api\.speechify\.ai`}},
 	// Web search and page-reading APIs an AI feature calls as tools: they receive
 	// model-written queries and page addresses (dry-run 2: Khoj research mode).
 	{ID: "serper", Name: "Serper (Google search API)", Kind: "web",
