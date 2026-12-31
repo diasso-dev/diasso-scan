@@ -306,6 +306,7 @@ var providers = []provider{
 		Env: []string{"CARTESIA_API_KEY"}, Hosts: []string{`api\.cartesia\.ai`}, Calls: []string{`\b(?:Async)?Cartesia\(`}},
 	{ID: "runway", Name: "Runway", Kind: "llm", Py: []string{"runwayml"}, NPM: []string{"@runwayml/sdk"},
 		Env: []string{"RUNWAYML_API_SECRET"}, Hosts: []string{`api\.dev\.runwayml\.com`}, Calls: []string{`\b(?:Async)?RunwayML\(`}},
+	{ID: "luma", Name: "Luma", Kind: "llm", Py: []string{"luma_agents", "lumaai"}, Pip: []string{"luma-agents"}, NPM: []string{"luma-agents", "lumaai", "@ai-sdk/luma"}, Env: []string{"LUMA_AGENTS_API_KEY", "LUMAAI_API_KEY"}, Hosts: []string{`(?:agents|api)\.lumalabs\.ai`}},
 	{ID: "writer", Name: "Writer", Kind: "llm", Py: []string{"writerai"}, Pip: []string{"writer-sdk"}, NPM: []string{"writer-sdk"},
 		Env: []string{"WRITER_API_KEY"}, Hosts: []string{`api\.writer\.com`}},
 	{ID: "sarvam", Name: "Sarvam AI", Kind: "llm", Py: []string{"sarvamai"}, NPM: []string{"sarvamai"},

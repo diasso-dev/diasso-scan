@@ -86,6 +86,7 @@ This table is generated from the rule table in `internal/scanner/rules.go`, and 
 | Letta | Model, speech and document APIs |
 | LinkAI | Model, speech and document APIs |
 | LlamaCloud (LlamaParse / LlamaExtract / LlamaCloud Index) | Model, speech and document APIs |
+| Luma | Model, speech and document APIs |
 | Mathpix (PDF and image OCR) | Model, speech and document APIs |
 | Mem0 Platform (agent memory) | Model, speech and document APIs |
 | Meta Llama API / Meta AI API | Model, speech and document APIs |
