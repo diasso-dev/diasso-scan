@@ -81,6 +81,7 @@ This table is generated from the rule table in `internal/scanner/rules.go`, and 
 | iFlytek Spark | Model, speech and document APIs |
 | Inception Labs | Model, speech and document APIs |
 | Kling AI | Model, speech and document APIs |
+| LandingAI | Model, speech and document APIs |
 | Leonardo.Ai (image generation) | Model, speech and document APIs |
 | LinkAI | Model, speech and document APIs |
 | LlamaCloud (LlamaParse / LlamaExtract / LlamaCloud Index) | Model, speech and document APIs |

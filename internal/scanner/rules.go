@@ -170,6 +170,7 @@ var providers = []provider{
 		Env: []string{"PERPLEXITY_API_KEY", "PPLX_API_KEY"}, Hosts: []string{`api\.perplexity\.ai`},
 		Calls: []string{`\bChatPerplexity\(`}},
 	{ID: "reducto", Name: "Reducto", Kind: "llm", Py: []string{"reducto"}, Pip: []string{"reductoai"}, NPM: []string{"reductoai"}, Env: []string{"REDUCTO_API_KEY"}, Hosts: []string{`platform\.reducto\.ai`}},
+	{ID: "landingai", Name: "LandingAI", Kind: "llm", Py: []string{"landingai_ade"}, Pip: []string{"landingai-ade"}, NPM: []string{"landingai-ade"}, Env: []string{"VISION_AGENT_API_KEY"}, Hosts: []string{`api\.(?:va|ade)\.(?:eu-west-1\.)?landing\.ai`}},
 	{ID: "voyage", Name: "Voyage AI", Kind: "llm",
 		Py: []string{"voyageai", "langchain_voyageai"}, NPM: []string{"voyageai", "@ai-sdk/voyage", "voyage-ai-provider"}, Env: []string{"VOYAGE_API_KEY"}, Hosts: []string{`api\.voyageai\.com`}},
 	// OpenAI-compatible hosts: an OpenAI / Anthropic SDK pointed at one of these
