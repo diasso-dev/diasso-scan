@@ -82,6 +82,7 @@ This table is generated from the rule table in `internal/scanner/rules.go`, and 
 | Inception Labs | Model, speech and document APIs |
 | Kling AI | Model, speech and document APIs |
 | Leonardo.Ai (image generation) | Model, speech and document APIs |
+| Letta | Model, speech and document APIs |
 | LinkAI | Model, speech and document APIs |
 | LlamaCloud (LlamaParse / LlamaExtract / LlamaCloud Index) | Model, speech and document APIs |
 | Mathpix (PDF and image OCR) | Model, speech and document APIs |

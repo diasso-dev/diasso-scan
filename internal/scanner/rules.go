@@ -226,6 +226,8 @@ var providers = []provider{
 		Note: "Hosted document parsing: receives the files you send. The open-source library runs locally."},
 	{ID: "zep", Name: "Zep Cloud (agent memory)", Kind: "llm", Go: []string{"github.com/getzep/zep-go"}, Py: []string{"zep_cloud"}, NPM: []string{"@getzep/zep-cloud"}, Env: []string{"ZEP_API_KEY"},
 		Hosts: []string{`api\.getzep\.com`}, Note: "Agent memory: stores conversations and facts extracted from them."},
+	{ID: "letta", Name: "Letta", Kind: "llm", Py: []string{"letta_client"}, NPM: []string{"@letta-ai/letta-client", "@letta-ai/letta-agent-sdk"},
+		Env: []string{"LETTA_API_KEY"}, Hosts: []string{`api\.letta\.com`}, Note: "Letta can be self-hosted. Only Letta Cloud is a subprocessor."},
 	// mem0's local Memory() runs on your own LLM and store; only the hosted MemoryClient sends data to Mem0.
 	{ID: "mem0", Name: "Mem0 Platform (agent memory)", Kind: "llm", NPM: []string{"mem0ai", "@mem0/vercel-ai-provider"}, Env: []string{"MEM0_API_KEY"},
 		Hosts: []string{`api\.mem0\.ai`}, Calls: []string{`\b(?:Async)?MemoryClient\(`, `\bMem0Memory\.from_client\(`}, Note: "Agent memory: stores conversations and facts extracted from them."},
