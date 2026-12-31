@@ -194,6 +194,7 @@ var providers = []provider{
 	{ID: "hyperbolic", Name: "Hyperbolic", Kind: "llm", Env: []string{"HYPERBOLIC_API_KEY"}, Hosts: []string{`api\.hyperbolic\.(?:xyz|ai)`}},
 	{ID: "baseten", Name: "Baseten", Kind: "llm", Env: []string{"BASETEN_API_KEY"}, Hosts: []string{`inference\.baseten\.co`}},
 	{ID: "upstage", Name: "Upstage", Kind: "llm", Env: []string{"UPSTAGE_API_KEY"}, Hosts: []string{`api\.upstage\.ai`}},
+	{ID: "extend", Name: "Extend", Kind: "llm", Py: []string{"extend_ai"}, Pip: []string{"extend-ai"}, NPM: []string{"extend-ai"}, Env: []string{"EXTEND_API_KEY"}, Hosts: []string{`api\.(?:eu1\.)?extend\.ai`, `api\.us2\.extend\.app`}},
 	{ID: "aimlapi", Name: "AI/ML API", Kind: "llm", Env: []string{"AIMLAPI_API_KEY"}, Hosts: []string{`api\.aimlapi\.com`}},
 	{ID: "atlascloud", Name: "Atlas Cloud", Kind: "llm", Env: []string{"ATLASCLOUD_API_KEY"}, Hosts: []string{`api\.atlascloud\.ai`}},
 	{ID: "avian", Name: "Avian", Kind: "llm", Env: []string{"AVIAN_API_KEY"}, Hosts: []string{`api\.avian\.io`}},

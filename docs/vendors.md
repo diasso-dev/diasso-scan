@@ -53,6 +53,7 @@ This table is generated from the rule table in `internal/scanner/rules.go`, and 
 | Doc2X (PDF parsing) | Model, speech and document APIs |
 | Eden AI (gateway) | Model, speech and document APIs |
 | ElevenLabs | Model, speech and document APIs |
+| Extend | Model, speech and document APIs |
 | fal.ai | Model, speech and document APIs |
 | FastGPT Cloud | Model, speech and document APIs |
 | Fireworks AI | Model, speech and document APIs |
