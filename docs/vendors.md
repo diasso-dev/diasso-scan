@@ -177,6 +177,7 @@ This table is generated from the rule table in `internal/scanner/rules.go`, and 
 | Outcrawl (search and scrape API) | Web search and scraping APIs |
 | Parallel (web search API) | Web search and scraping APIs |
 | Querit (search API) | Web search and scraping APIs |
+| ScrapingBee | Web search and scraping APIs |
 | SearchApi | Web search and scraping APIs |
 | SerpAPI (Google search API) | Web search and scraping APIs |
 | Serper (Google search API) | Web search and scraping APIs |

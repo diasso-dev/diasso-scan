@@ -334,6 +334,9 @@ var providers = []provider{
 		Py: []string{"firecrawl", "langchain_firecrawl"}, Pip: []string{"firecrawl-py"}, NPM: []string{"@mendable/firecrawl-js", "firecrawl", "firecrawl-aisdk"}, Go: []string{"github.com/mendableai/firecrawl-go", "github.com/firecrawl/firecrawl/apps/go-sdk"},
 		Env: []string{"FIRECRAWL_API_KEY"}, Hosts: []string{`api\.firecrawl\.dev`},
 		Calls: []string{`\b(?:Async)?Firecrawl(?:App)?\(`, `\bFireCrawlLoader\(`, `\bFirecrawl::(?:Client|App)\.new\b`, `\bFireCrawlWebReader\(`}},
+	{ID: "scrapingbee", Name: "ScrapingBee", Kind: "web",
+		Py: []string{"scrapingbee", "langchain_scrapingbee"}, Pip: []string{"scrapingbee"}, NPM: []string{"scrapingbee"},
+		Env: []string{"SCRAPINGBEE_API_KEY"}, Web: []string{`app\.scrapingbee\.com`}},
 	// Bench run 5 (BUGS.md 3): search, scrape and reader APIs builder apps ship
 	// one module each. They receive the end user's query or the pages to read.
 	{ID: "tavily", Name: "Tavily (search API)", Kind: "web", Py: []string{"tavily", "langchain_tavily", "llama_index.tools.tavily_research"}, Pip: []string{"tavily-python"},
