@@ -93,6 +93,7 @@ This table is generated from the rule table in `internal/scanner/rules.go`, and 
 | Mem0 Platform (agent memory) | Model, speech and document APIs |
 | Meta Llama API / Meta AI API | Model, speech and document APIs |
 | Microsoft Edge read-aloud TTS (edge-tts) | Model, speech and document APIs |
+| Mindee | Model, speech and document APIs |
 | MinerU cloud (PDF parsing) | Model, speech and document APIs |
 | MiniMax | Model, speech and document APIs |
 | Mistral AI | Model, speech and document APIs |
