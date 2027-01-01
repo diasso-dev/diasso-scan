@@ -2907,3 +2907,22 @@ rules:
     pattern-regex: '(?<![\w.-])(?:ollama\.com)(?![\w-])'
     metadata: {category: maintainability, confidence: MEDIUM, vendor: "Ollama Cloud (ollama.com)", kind: llm}
     paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-mindee-python
+    languages: [python]
+    severity: INFO
+    message: "Mindee package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:mindee)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Mindee", kind: llm}
+  - id: ai-vendor-mindee-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Mindee package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:mindee)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Mindee", kind: llm}
+  - id: ai-vendor-mindee-host
+    languages: [regex]
+    severity: INFO
+    message: "Mindee API address."
+    pattern-regex: '(?<![\w.-])(?:api\.mindee\.net|api-v2\.mindee\.net)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Mindee", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}

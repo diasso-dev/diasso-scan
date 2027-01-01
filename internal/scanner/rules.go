@@ -606,6 +606,13 @@ var providers = []provider{
 		Calls: []string{`\bSentenceTransformer\(`, `\bAuto\w*\.from_pretrained\(`, `\bpipeline\(\s*["']`}},
 	{ID: "local", Name: "Local / self-hosted OpenAI-compatible server", Kind: "self-hosted",
 		Note: "An OpenAI-compatible client pointed at localhost or a private host."},
+	// Mindee reads documents and returns the fields it found, so the file leaves
+	// the machine. The v2 SDK talks to api-v2.mindee.net and v1 to api.mindee.net,
+	// which is the default base URL of every official SDK. Both spellings of the
+	// key are in their samples.
+	{ID: "mindee", Name: "Mindee", Kind: "llm",
+		Py: []string{"mindee"}, NPM: []string{"mindee"}, Env: []string{"MINDEE_API_KEY", "MINDEE_V2_API_KEY"},
+		Hosts: []string{`api\.mindee\.net`, `api-v2\.mindee\.net`}},
 }
 
 var byID = map[string]*provider{}
