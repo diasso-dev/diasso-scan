@@ -47,6 +47,9 @@ func (l *lineScan) pyImports() {
 		if m[1] == "" {
 			mods = strings.Split(m[2], ",")
 		}
+		for _, id := range pluginImports(l.bind[l.i]) {
+			l.add(l.f("import", id, strings.TrimSpace(mods[0])))
+		}
 		for _, mod := range mods {
 			mod = strings.TrimSpace(mod)
 			if l.agentsFile && (mod == "agents" || strings.HasPrefix(mod, "agents.")) {
@@ -59,10 +62,11 @@ func (l *lineScan) pyImports() {
 			if id == "" && m[1] != "" {
 				// from google import genai: the vendor module is one level down
 				// from the namespace the line names.
+				seen := map[string]bool{}
 				for _, name := range importedNames(l.bind[l.i]) {
-					if sid := pySubmodule(mod, name); sid != "" {
+					if sid := pySubmodule(mod, name); sid != "" && !seen[sid] { // livekit.plugins: several vendors on one line
+						seen[sid] = true
 						l.add(l.f("import", sid, mod+"."+name))
-						break
 					}
 				}
 				continue

@@ -30,8 +30,7 @@ type shutdownRow struct {
 const shutdownsRead = "2027-01-01"
 
 // shutdownVendors is keyed by provider id: only calls to the vendor's own API. Azure OpenAI, Bedrock, Vertex AI and
-// the gateways set their own dates, so they have no entry. Together, Groq, Cerebras and Fireworks do have one: they host other makers' models. Ids are exactly the ones each page lists, less o1 and
-// o3 (too short to tell from any other string), OpenAI's and Mistral's agents, the "-completions" and "ft-" names, and those stopped before September 2024.
+// the gateways set their own dates, so they have no entry. Together, Groq, Cerebras and Fireworks do have one: they host other makers' models. Ids are exactly the ones each page lists, less OpenAI's and Mistral's agents, the "-completions" and "ft-" names, and those stopped before September 2024.
 // ponytail: a hand-kept table; read the four pages again before a release and move shutdownsRead.
 var shutdownVendors = map[string]struct {
 	company, api, source string
@@ -51,13 +50,13 @@ var shutdownVendors = map[string]struct {
 		{"2027-01-20", "", "gpt-4o-mini-transcribe-2025-03-20", false},
 		{"2027-01-14", "gpt-6-luna", "gpt-4o gpt-4o-2024-08-06 gpt-4o-2024-11-20 gpt-4o-mini gpt-4o-mini-2024-07-18 gpt-4.1 gpt-4.1-2025-04-14 gpt-4.1-mini gpt-4.1-mini-2025-04-14", false},
 		{"2027-01-06", "gpt-realtime-2.1-mini", "tts-1 tts-1-hd gpt-4o-mini-tts gpt-4o-mini-tts-2025-03-20 gpt-4o-mini-tts-2025-12-15", false},
-		{"2026-12-11", "gpt-6.2-sol", "gpt-5 gpt-5-2025-08-07 o3-2025-04-16", false},
+		{"2026-12-11", "gpt-6.2-sol", "gpt-5 gpt-5-2025-08-07 o3 o3-2025-04-16", false},
 		{"2026-12-11", "gpt-6.1-terra", "gpt-5-mini gpt-5-mini-2025-08-07", false},
 		{"2026-12-11", "gpt-6-luna", "gpt-5-nano gpt-5-nano-2025-08-07", false},
 		{"2026-12-11", "gpt-6.2-sol (reasoning.mode: pro) in the Responses API", "gpt-5-pro gpt-5-pro-2025-10-06 o3-pro o3-pro-2025-06-10", false},
 		{"2026-12-01", "gpt-image-2.6-sunburst or gpt-image-2.6-flare", "gpt-image-1-mini gpt-image-1.5 gpt-image-1.5-2025-12-16 chatgpt-image-latest", false},
 		{"2026-10-23", "gpt-5.6-terra", "gpt-3.5-turbo-0125 gpt-3.5-turbo o4-mini-2025-04-16 o4-mini", false},
-		{"2026-10-23", "gpt-5.6-sol", "gpt-4-0613 gpt-4 gpt-4-1106-preview gpt-4-turbo gpt-4-turbo-2024-04-09 gpt-4o-2024-05-13 o1-2024-12-17 o3-mini-2025-01-31 o3-mini", false},
+		{"2026-10-23", "gpt-5.6-sol", "gpt-4-0613 gpt-4 gpt-4-1106-preview gpt-4-turbo gpt-4-turbo-2024-04-09 gpt-4o-2024-05-13 o1 o1-2024-12-17 o3-mini-2025-01-31 o3-mini", false},
 		{"2026-10-23", "gpt-5.6-luna", "gpt-4.1-nano gpt-4.1-nano-2025-04-14", false},
 		{"2026-10-23", "gpt-image-2.5-sunburst or gpt-image-2.5-flare", "gpt-image-1", false},
 		{"2026-10-23", "gpt-5.6-sol (reasoning.mode: pro)", "o1-pro-2025-03-19 o1-pro", false},
@@ -85,6 +84,9 @@ var shutdownVendors = map[string]struct {
 		{"2025-06-06", "", "gpt-4-32k gpt-4-32k-0613 gpt-4-32k-0314", false},
 		{"2024-12-06", "", "gpt-4-vision-preview gpt-4-1106-vision-preview", false},
 		{"2024-09-13", "", "gpt-3.5-turbo-0613 gpt-3.5-turbo-16k-0613 gpt-3.5-turbo-0301", false},
+		{"2024-01-04", "", "text-davinci-003 text-davinci-002 text-davinci-001 text-curie-001 text-babbage-001 text-ada-001 davinci curie babbage ada code-davinci-002 text-davinci-edit-001 code-davinci-edit-001", false},
+		{"2024-01-04", "text-embedding-3-small", "text-similarity-ada-001 text-similarity-babbage-001 text-similarity-curie-001 text-similarity-davinci-001 text-search-ada-doc-001 text-search-ada-query-001 text-search-babbage-doc-001 text-search-babbage-query-001 text-search-curie-doc-001 text-search-curie-query-001 text-search-davinci-doc-001 text-search-davinci-query-001 code-search-ada-code-001 code-search-ada-text-001 code-search-babbage-code-001 code-search-babbage-text-001", false},
+		{"2023-03-23", "", "code-davinci-001 code-cushman-002 code-cushman-001", false},
 	}},
 	// The page lists the dated ids. Their aliases (-latest, -4-0, claude-opus-4-1) are in Anthropic's own SDKs with the same
 	// dates: DEPRECATED_MODELS in anthropic-sdk-python v0.115.0, and for claude-3-opus-latest message.go in anthropic-sdk-go
@@ -359,6 +361,15 @@ var shutdownVendors = map[string]struct {
 		{"2027-01-31", "music_v2_5", "music_v1", false},
 		{"2026-11-30", "scribe_v3", "scribe_v1 scribe_v1_base scribe_v1_turbo scribe_v1_experimental", true},
 	}},
+	// The "Tentative retirement date" column. A retired speech-to-text model is answered by its replacement. universal-3-5-pro
+	// has two days, the text has the second. Left out: u3-rt-pro (retired, no day on the page). Its Voice Agent API has no
+	// model in the call: assemblyai.go.
+	"assemblyai": {"AssemblyAI", "AssemblyAI API", "https://www.assemblyai.com/docs/getting-started/model-versions-and-deprecations", []shutdownRow{
+		{"2027-03-31", "assemblyai-stt-3-7-realtime", "whisper-rt", true},
+		{"2027-02-01", "assemblyai-stt-3-7-realtime", "universal-streaming-english universal-streaming-multilingual", true},
+		{"2027-02-01", "assemblyai-stt-3-7-realtime-agent", "universal-3-5-pro", true},
+		{"2027-02-01", "assemblyai-stt-3-7", "universal-3-pro", true},
+	}},
 }
 
 // rowSource: the page of a row, by its first model, when it isn't the vendor's main one.
@@ -439,7 +450,7 @@ var togetherIDs = func() map[string]string {
 // stoppingModels: every id in the table -> its model family, so the scanner reads the ones the patterns in families do not know.
 var stoppingModels = func() map[string]string {
 	m := map[string]string{}
-	for _, host := range append(slices.Clone(endedHosts), "elevenlabs") { // ElevenLabs' ids, like music_v1, could be anybody's: only next to its client
+	for _, host := range append(slices.Clone(endedHosts), "elevenlabs", "assemblyai") { // their ids, like music_v1 or whisper-rt, could be anybody's: only next to its client
 		for _, r := range shutdownVendors[host].rows {
 			for _, id := range strings.Fields(r.models) {
 				m[id] = host
@@ -449,6 +460,9 @@ var stoppingModels = func() map[string]string {
 	for _, fm := range families {
 		for _, r := range shutdownVendors[fm.def].rows {
 			for _, id := range strings.Fields(r.models) {
+				if shortNameRe.MatchString(id) {
+					continue // only as a model's value, see shortModel
+				}
 				m[id] = fm.name
 				if fm.def == "voyage" && strings.HasPrefix(id, "rerank-") {
 					m[id] = "voyage-rerank"
@@ -503,6 +517,8 @@ func shutdowns(provider string, models []string) []Shutdown {
 		announced := logged && !off || provider == "openai" && r.date >= "2026-12-11" || provider == "mistral" && r.date == "2026-12-31" || provider == "deepseek"
 		what, passed, early := strings.Join(s.Models, ", ")+" on the "+v.api, now().UTC().Format(time.DateOnly) > r.date, provider == "google-gemini" && !announced
 		switch {
+		case provider == "assemblyai":
+			s.Text = assemblyText(what, r, now().UTC().Format(time.DateOnly) > r.date)
 		case r.rerouted:
 			s.Text = fmt.Sprintf("From %s, %s answers calls to %s with %s.", r.date, v.company, what, r.replacement)
 		case provider == "fireworks" && fireworksNoted[r.date]:

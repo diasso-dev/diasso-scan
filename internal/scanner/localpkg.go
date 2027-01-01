@@ -38,6 +38,9 @@ func dropLocalPkgs(all []Finding, pkgs map[string]bool, setup string) []Finding 
 			kindOf(f.Provider) == "framework" || longestPrefix(pyIndex, f.Match, '.') != f.Provider {
 			continue // a framework sends nothing itself, and LiteLLM's own repo is not a copy of it
 		}
+		if strings.HasPrefix(f.Match, liveKitNS) || strings.HasPrefix(f.Match, pipecatNS) {
+			continue // the same: Pipecat's own plugin still sends to the vendor
+		}
 		mod, _, _ := strings.Cut(f.Match, ".")
 		for dir := path.Dir(f.File); ; dir = path.Dir(dir) {
 			if pkgs[path.Join(dir, mod)] && (dir == "." || !pkgs[dir]) {

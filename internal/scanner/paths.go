@@ -174,6 +174,8 @@ func devPath(rel string) bool {
 		return true
 	case exampleFileRe.MatchString(base) && !exampleVerbRe.MatchString(base): // claude-memory-simple-example.ts (field test 1219 #3)
 		return true
+	case base == "dev.exs" && elixirConfigRe.MatchString(strings.ToLower(rel)):
+		return true
 	case mockFileRe.MatchString(base): // airi src/libs/mock-db.ts (run 10 AA3)
 		return true
 	}
@@ -289,6 +291,8 @@ func fileKind(rel string) string {
 		return "nuget"
 	case low == "mix.exs":
 		return "mix"
+	case elixirConfigRe.MatchString(strings.ToLower(rel)): // settings; the code in .ex files is not read (otherLang)
+		return "config"
 	case low == "package.swift":
 		return "swiftpm"
 	case low == "pubspec.yaml":
@@ -350,6 +354,9 @@ func fileKind(rel string) string {
 	}
 	return ""
 }
+
+// elixirConfigRe: Elixir's settings, config/runtime.exs, not config/test.exs.
+var elixirConfigRe = regexp.MustCompile(`(?:^|/)config/(?:config|dev|prod|releases|runtime)\.exs$`)
 
 // otherLang: source languages the scanner does not analyse. They are counted
 // so the reports can say the result is incomplete.

@@ -50,6 +50,10 @@ func (l *lineScan) sdkCall(id string, m []int) {
 		l.liveKitCall(c)
 		return
 	}
+	if p, ok := l.plugins[c.root]; ok {
+		l.pluginCall(p, c)
+		return
+	}
 	if l.sdkHelper(c) || l.sdkCloud(c) || l.sdkModuleBase(c) || l.sdkElsewhere(c) {
 		return
 	}
@@ -238,7 +242,8 @@ func (l *lineScan) sdkClasses() {
 			last := b[strings.LastIndexByte(b, '.')+1:]
 			if id := l.sdk[root]; id != "" && !l.vseen[id] && identRe.MatchString(last) && last[0] >= 'A' && last[0] <= 'Z' &&
 				!redirectCtor[last] && !errClassRe.MatchString(last) && !strings.HasSuffix(last, "Warning") && last != "BaseModel" && !sdkDataBaseRe.MatchString(last) &&
-				root != "types" && !strings.Contains(b, ".types.") {
+				root != "types" && l.plugins[root].base(id, m[1]) &&
+				!strings.Contains(b, ".types.") {
 				l.vseen[id] = true
 				l.add(l.f("vendor-call", id, "class "+m[1]+"("+b+")"))
 			}

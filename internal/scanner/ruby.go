@@ -97,3 +97,30 @@ func rubyLLMBase(provider string, lines []string, i int) string {
 }
 
 var rbIfRe = regexp.MustCompile(`\s(?:if|unless)\s`)
+
+// rbBuiltRe: a URI built from an address and a path, URI("#{address}/chat/completions"), URI.join("#{@base_url}/", ...).
+var rbBuiltRe = regexp.MustCompile(`\bURI(?:\.(?:parse|join))?\s*\(\s*"#\{\s*(?:self\.|@)?(\w+)\s*\}/`)
+
+// rubyAddress: DEFAULT_ADDRESS = "https://api.openai.com/v1" in a class that builds URI("#{address}/chat/completions"),
+// where a module it includes sends the request (Dradis). address is the constant without its DEFAULT_, or the constant.
+// ponytail: that the URI is then requested is not followed, a class builds one for nothing else.
+func (s *fileScan) rubyAddress() {
+	built := map[string]bool{}
+	for _, l := range s.lines {
+		for _, m := range rbBuiltRe.FindAllStringSubmatch(l, -1) {
+			built[strings.ToLower(m[1])] = true
+		}
+	}
+	if len(built) == 0 {
+		return
+	}
+	for i := range s.out {
+		f := &s.out[i]
+		if f.Kind != "endpoint" || f.assign == "" || strings.HasPrefix(f.Provider, "endpoint:") || webHost(f.Match) {
+			continue
+		}
+		if name := strings.ToLower(f.assign); built[name] || built[strings.TrimPrefix(name, "default_")] {
+			f.assign = "" // settleSent: nothing left to ask
+		}
+	}
+}

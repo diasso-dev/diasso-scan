@@ -58,6 +58,7 @@ func runScanner(args []string, stdout io.Writer) error {
 	commit := fset.String("commit", "", "commit sha recorded in the reports")
 	diff := fset.String("diff", "", "previous ai-subprocessors.json: also write ai-subprocessors-changes.md listing added/removed providers")
 	cyclonedx := fset.Bool("cyclonedx", false, "also write "+scanner.CycloneDXName+", a CycloneDX 1.6 AI-BOM (vendors as services, models, AI packages, with file:line evidence)")
+	sarif := fset.Bool("sarif", false, "also write "+scanner.SARIFName+", the lines that call a model with an end date, for GitHub code scanning")
 	failOnAdded := fset.Bool("fail-on-added", false, "with --diff, exit 3 when a provider was added, as a subprocessor, unlisted endpoint or customer-key provider (CI change-notice gate)")
 	failOnEnding := fset.Int("fail-on-ending", -1, "exit 4 when product code calls a model that its vendor stops within this many `days`, or already stopped (0: only those past their date)")
 	fset.Usage = func() {
@@ -158,14 +159,23 @@ func runScanner(args []string, stdout io.Writer) error {
 	if err := scanner.WriteAll(abs, *out, inv); err != nil {
 		return err
 	}
-	if *cyclonedx {
-		if err := scanner.WriteFile(*out, scanner.CycloneDXName, func(w io.Writer) error { return scanner.WriteCycloneDX(w, inv) }); err != nil {
-			return err
-		}
-	} else if fi, err := os.Lstat(filepath.Join(*out, scanner.CycloneDXName)); err == nil && fi.Mode().IsRegular() {
-		// an AI-BOM from an earlier run would contradict this report
-		if err := os.Remove(filepath.Join(*out, scanner.CycloneDXName)); err != nil {
-			return err
+	for _, x := range []struct {
+		on    bool
+		name  string
+		write func(io.Writer) error
+	}{
+		{*cyclonedx, scanner.CycloneDXName, func(w io.Writer) error { return scanner.WriteCycloneDX(w, inv) }},
+		{*sarif, scanner.SARIFName, func(w io.Writer) error { return scanner.WriteSARIF(w, inv, inGitRepo(abs)) }},
+	} {
+		if x.on {
+			if err := scanner.WriteFile(*out, x.name, x.write); err != nil {
+				return err
+			}
+		} else if fi, err := os.Lstat(filepath.Join(*out, x.name)); err == nil && fi.Mode().IsRegular() {
+			// a file from an earlier run would contradict this report
+			if err := os.Remove(filepath.Join(*out, x.name)); err != nil {
+				return err
+			}
 		}
 	}
 	if onTerminal(stdout) { // people only: pipes, CI logs and the Action's parsed output stay as they were
@@ -269,7 +279,7 @@ var releaseVersion string
 // the checklist in scripts/build_scanner_export.sh). pre-commit builds the
 // hook from a tagless shallow clone, so Go stamps a pseudo-version
 // (v0.0.0-20261223075945-1b2c34060b76); the header shows this instead.
-const lastRelease = "v0.5.44"
+const lastRelease = "v0.5.45"
 
 // pseudoRe: a Go pseudo-version (vX.Y.Z-[pre.]yyyymmddhhmmss-<12 hex>).
 var pseudoRe = regexp.MustCompile(`^v\d+\.\d+\.\d+-(?:[\w.]+\.)?(?:0\.)?\d{14}-[0-9a-f]{12}(?:\+dirty)?$`)
@@ -374,4 +384,17 @@ func progress(w io.Writer, every time.Duration, files *atomic.Int64) (stop func(
 		}
 	}()
 	return func() { close(done); <-finished }
+}
+
+// inGitRepo is dir's path from the root of its git checkout, "" when it is the root or not in one.
+func inGitRepo(dir string) string {
+	for root := dir; ; root = filepath.Dir(root) {
+		if _, err := os.Stat(filepath.Join(root, ".git")); err == nil {
+			rel, _ := filepath.Rel(root, dir)
+			return filepath.ToSlash(rel)
+		}
+		if root == filepath.Dir(root) {
+			return ""
+		}
+	}
 }

@@ -37,7 +37,7 @@ func ScanContext(ctx context.Context, root string, ignore []string, files *atomi
 	if files == nil {
 		files = new(atomic.Int64)
 	}
-	w := &walker{ctx: ctx, root: root, ignore: ignore, files: files, jobs: make(chan *slot, 64), unanalysed: map[string]int{}}
+	w := &walker{ctx: ctx, root: root, ignore: ignore, files: files, jobs: make(chan *slot, 64), unanalysed: map[string]int{}, shipped: map[string]bool{}}
 	var wg sync.WaitGroup
 	for range runtime.GOMAXPROCS(0) {
 		wg.Add(1)
@@ -71,8 +71,9 @@ type walker struct {
 	files      *atomic.Int64
 	slots      []*slot // in walk order
 	jobs       chan *slot
-	skipped    int            // docs, images, unread formats
-	unanalysed map[string]int // language -> files the scanner cannot read
+	skipped    int             // docs, images, unread formats
+	unanalysed map[string]int  // language -> files the scanner cannot read
+	shipped    map[string]bool // folders named eval that are the product (shippedEval)
 }
 
 // slot is one file: what the walk knows about it, then what reading it gave.
@@ -81,6 +82,7 @@ type slot struct {
 	name, rel, p string
 	kind         string
 	isEnv, tmpl  bool // a .env* file; a template of one
+	dev          bool // devPath, for this repo (isDev)
 	nbook        bool
 
 	repo           *Finding // repoFileKind: added before the findings cap is checked
@@ -130,6 +132,9 @@ func (w *walker) visitDir(p, rel string, d fs.DirEntry) error {
 	if low := strings.ToLower(d.Name()); rel != "." && (skipDirs[d.Name()] || strings.Contains(low, "test") && skipDirs[low] || rootSkipDirs[d.Name()] && (path.Dir(rel) == "." || isPackageRoot(filepath.Dir(p)))) {
 		return filepath.SkipDir
 	}
+	if shippedEval(p) {
+		w.shipped[rel] = true
+	}
 	if d.Name() == "molecule" { // Ansible's test tool: molecule/<scenario>/molecule.yml
 		scenarios, _ := os.ReadDir(p)
 		for _, sc := range scenarios {
@@ -158,7 +163,7 @@ func (w *walker) visitFile(p, rel string, d fs.DirEntry) {
 	}
 	kind := fileKind(rel)
 	isEnv, tmpl := envFile(d.Name())
-	if lang := otherLang[strings.ToLower(path.Ext(d.Name()))]; lang != "" && kind != "jvm" && kind != "mix" && kind != "swiftpm" && d.Type().IsRegular() && !isTestFile(rel) && !devPath(rel) {
+	if lang := otherLang[strings.ToLower(path.Ext(d.Name()))]; lang != "" && kind != "jvm" && kind != "mix" && kind != "config" && kind != "swiftpm" && d.Type().IsRegular() && !isTestFile(rel) && !w.isDev(rel) {
 		w.unanalysed[lang]++
 	}
 	if (kind == "" && !isEnv) || isTestFile(rel) || !d.Type().IsRegular() {
@@ -187,6 +192,7 @@ func (w *walker) visitFile(p, rel string, d fs.DirEntry) {
 		return
 	}
 	sl.name, sl.rel, sl.p, sl.kind, sl.isEnv, sl.tmpl, sl.nbook = d.Name(), rel, p, kind, isEnv, tmpl, nbook
+	sl.dev = w.isDev(rel)
 	w.jobs <- sl
 }
 
@@ -237,7 +243,7 @@ func (sl *slot) read(ctx context.Context) {
 	// ponytail: a uv script at the repo root is the product (a single-file
 	// MCP server); one in a folder is tooling. A product script in a folder of
 	// a script-only repo reads as tooling; the upgrade is a repo-level check.
-	dev := devPath(rel) || kind == "py" && strings.Contains(rel, "/") && standaloneScriptRe.Match(data[:min(len(data), 2048)])
+	dev := sl.dev || kind == "py" && strings.Contains(rel, "/") && standaloneScriptRe.Match(data[:min(len(data), 2048)])
 	lsOff := langsmithOff(lines)
 	for i := range fs {
 		if n := fs[i].Line; at != nil && n > 0 {
@@ -261,7 +267,7 @@ func (w *walker) followHosts() {
 	var held, enums, forms, settings []*Finding
 	for _, sl := range w.slots {
 		if sl.code && !sl.nbook && !priceFile(sl.rel) { // a price file asks for prices there
-			src = append(src, srcFile{sl.p, sl.rel, sl.kind})
+			src = append(src, srcFile{sl.p, sl.rel, sl.kind, sl.dev})
 		}
 		for i := range sl.fs {
 			if f := &sl.fs[i]; f.setKey != "" && !f.Dev {

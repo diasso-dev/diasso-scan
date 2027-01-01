@@ -8,7 +8,10 @@ import (
 	"strings"
 )
 
-type srcFile struct{ p, rel, kind string }
+type srcFile struct {
+	p, rel, kind string
+	dev          bool
+}
 
 var (
 	jsNamedRe = regexp.MustCompile(`(?:\bimport\s+(?:[\w$]+\s*,\s*)?|\b(?:const|let|var)\s+)(?:\{([^{}]*)\}|\*\s+as\s+([\w$]+)|([\w$]+))\s*(?:\bfrom\s*|=\s*require\(\s*)["']([^"'\n]+)["']`)
@@ -26,7 +29,7 @@ func sentElsewhere(ctx context.Context, held []*Finding, src []srcFile) {
 		return
 	}
 	for _, s := range src {
-		if ctx.Err() != nil || devPath(s.rel) {
+		if ctx.Err() != nil || s.dev {
 			continue
 		}
 		var text string

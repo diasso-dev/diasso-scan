@@ -4,12 +4,31 @@ All notable changes to Diasso Scan, called ai-inventory before v0.4.0. Versions 
 
 ## Unreleased
 
+## v0.5.45 (2027-01-01)
+
+- If you look at the Security tab on GitHub, your ending models can be there too now. Use `sarif: "true"` in the Action, or `--sarif` if you run the scan on your own, and then upload the file. I added the whole job to the docs so you can just copy it.
+- Some old code still asks for `text-davinci-003`, or has `engine="davinci"`. OpenAI turned those off in January 2024 and we did not tell you. Now we do. It also works for the first embedding models and for Codex.
+- We told you that `o3` and `o1` had no end date. That was wrong. OpenAI turned o1 off on October 23, and o3 was due to go on December 11. `end-date` and the MCP server know it now.
+- If your code has `model="o3"` or `model="o1"`, the scan shows it. We used to skip both because the names are so short.
+- `https://api.anthropic.com${path}` is found now. We missed it because of the `${path}` at the end.
+- New addresses for Baseten, Azure speech, Stagehand, SageMaker and Claude on AWS. They were unlisted before.
+- If you build voice agents with LiveKit or Pipecat, the scan now finds the vendors behind the plugins. `deepgram.STT()` or `CartesiaTTSService()` gave you nothing before, or only a mention. It works for the vendors we have, so Rime, Gladia and a few others are still missing.
+- Your OpenAI model in a Pipecat bot gets its end date now. A `gpt-4o` there stops on January 14, and we didn't say so.
+- Pipecat's `OpenAITTSService()` without a model uses `gpt-4o-mini-tts`, and OpenAI turns that off on January 6. You can't find it by searching for the name, so the scan shows you the line.
+- When one import line names several LiveKit plugins, each vendor counts. We only took the first.
+- If your product is an eval tool, the scan reads it now. We take a folder named `evals` for test code, and that was wrong when the folder is the package you publish. OpenAI's own `evals` repo got "No AI vendor calls found". Your models get their end dates there too.
+- If a Ruby class of yours has the vendor's address and a shared module sends the request, the vendor counts as called. We only listed it as mentioned.
+- If you write Elixir, the scan reads your settings in `config/runtime.exs` and `config/config.exs`. A default model there gets its end date. Your `.ex` files are still not read.
+- If your code keeps a list of old model names to replace, like `RETIRED_MODELS` or `DEPRECATED_MODEL_UPGRADES`, those names no longer get an end date. You had already moved off them, and we still told you that they stop. The new name in such a list still counts.
+
 ## v0.5.44 (2027-01-01)
 
 - The GitHub Action can watch your models now. Put `watch: "true"` in a weekly job, and it opens an issue when a model you call gets an end date.
 - `--fail-on-ending 30` fails the build when you call a model that stops within 30 days. The Action has it as `fail-on-ending`.
 - `diasso-scan end-date gpt-4o` tells you when a model stops, and doesn't scan anything.
 - Your coding agent can check a model name before it writes it. The MCP server has a new tool for that, `model_end_date`.
+- AssemblyAI turns off its Voice Agent API on February 1, and the scan shows you the line that calls it. It also knows when `universal-3-pro`, `universal-3-5-pro`, the two `universal-streaming` models and `whisper-rt` retire. Those calls get a newer model, and for a voice agent it's not the one AssemblyAI recommends.
+- AssemblyAI counts as called now when you open its live audio address yourself, or use it through LiveKit or Pipecat. We missed all three.
 - If you use Semgrep, you can run our vendor list there now. It's in `semgrep/ai-vendors.yaml`, see [docs/semgrep.md](docs/semgrep.md).
 - We said OpenAI "stopped serving" gpt-5-mini and the others from December 11. But someone still got answers from it on December 20. So now it only says that the date has passed.
 - You now get the shutdown date for a model you only call from a script, a notebook or an example. Before, we only said it for your product code. But a script stops working on the same day. The note names the file, so you can see it's not your product.

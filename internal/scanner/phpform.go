@@ -41,7 +41,7 @@ func sentByForm(ctx context.Context, held []*Finding, src []srcFile) {
 		if ctx.Err() != nil {
 			return
 		}
-		if path.Ext(s.rel) != ".php" || devPath(s.rel) {
+		if path.Ext(s.rel) != ".php" || s.dev {
 			continue
 		}
 		var lines []string

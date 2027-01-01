@@ -17,7 +17,7 @@ func (l *lineScan) urls() {
 	}
 	tline, tlow := l.line, l.low
 	if tmplHostRe.in(l.line, l.low) != "" {
-		tline = tmplHostRe.ReplaceAllString(l.line, "x0tmpl")
+		tline = tmplLabels(l.line)
 		tlow = foldLine(tline)
 	}
 	for _, mi := range urlRe.FindAllStringSubmatchIndex(urlRe.in(tline, tlow), -1) {
@@ -274,7 +274,11 @@ func (l *lineScan) stringLiterals() {
 		if m := pydPrefixRe.FindStringSubmatch(lit); m != nil && l.kind == "py" && l.pydFile && pydPrefix[m[1]] != "" {
 			l.add(l.f("vendor-call", pydPrefix[m[1]], "Pydantic AI "+m[1]+":<model>"))
 		}
-		if mf, ok := classifyModel(lit); ok && l.readsModels() {
+		mf, ok := classifyModel(lit)
+		if !ok {
+			mf, ok = shortModel(lit, l.line[:litAt[li]])
+		}
+		if ok && l.readsModels() && !l.goneModel(litAt[li]) {
 			mf.File, mf.Line = l.rel, l.ln
 			// help or example text: "e.g. 'anthropic/claude-x'", placeholder="openai/gpt-4o-mini"
 			mf.text = l.code && (inLiteral(l.line[:litAt[li]]) || exampleKeyRe.MatchString(valuePrefix(l.line, litAt[li])))

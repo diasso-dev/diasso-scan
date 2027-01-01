@@ -182,7 +182,7 @@ func sentByEnum(ctx context.Context, held []*Finding, src []srcFile) {
 		if ctx.Err() != nil {
 			return
 		}
-		if !jvmFile(s.rel) || devPath(s.rel) {
+		if !jvmFile(s.rel) || s.dev {
 			continue
 		}
 		data, err := os.ReadFile(s.p)

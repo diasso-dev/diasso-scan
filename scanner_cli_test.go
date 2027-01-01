@@ -5,10 +5,12 @@ import (
 	"encoding/json"
 	"errors"
 	"flag"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -413,5 +415,63 @@ func TestFailOnEndingAndEndDate(t *testing.T) {
 	}
 	if err := runScanner([]string{"end-date"}, &b); err == nil {
 		t.Error("end-date without a model")
+	}
+}
+
+// --sarif: one result a line, with the path from the repository root even when a subfolder is scanned.
+func TestScannerSARIF(t *testing.T) {
+	t.Setenv("SOURCE_DATE_EPOCH", "1798848000") // 2027-01-02
+	root, out := t.TempDir(), t.TempDir()
+	for p, code := range map[string]string{
+		"api/my app.py":      "from openai import OpenAI\nc = OpenAI()\nc.chat.completions.create(model=\"gpt-4o\", messages=[])\nc.chat.completions.create(model=\"o1\", messages=[])\nc.chat.completions.create(model=\"gpt-6-luna\", messages=[])\n",
+		"api/scripts/try.py": "from openai import OpenAI\nOpenAI().chat.completions.create(model=\"gpt-4.1\", messages=[])\n",
+		"api/scripts/m.json": "{\"model\": \"gpt-4.1\"}\n", // a name, and no call in the file
+		".git/HEAD":          "ref: refs/heads/main\n",
+	} {
+		p = filepath.Join(root, filepath.FromSlash(p))
+		if err := errors.Join(os.MkdirAll(filepath.Dir(p), 0o755), os.WriteFile(p, []byte(code), 0o644)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := runScanner([]string{filepath.Join(root, "api"), "--out", out, "--sarif"}, io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(out, "ai-models.sarif"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Runs []struct {
+			Results []struct {
+				Level     string
+				Message   struct{ Text string }
+				Locations []struct {
+					PhysicalLocation struct {
+						ArtifactLocation struct{ URI string }
+						Region           struct{ StartLine int }
+					}
+				}
+			}
+		}
+	}
+	if err := json.Unmarshal(b, &doc); err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, r := range doc.Runs[0].Results {
+		l := r.Locations[0].PhysicalLocation
+		model, _, _ := strings.Cut(r.Message.Text, ":")
+		got = append(got, fmt.Sprintf("%s %s %s:%d", r.Level, model, l.ArtifactLocation.URI, l.Region.StartLine))
+	}
+	slices.Sort(got)
+	want := []string{"error o1 api/my%20app.py:4", "note gpt-4.1 api/scripts/try.py:2", "warning gpt-4o api/my%20app.py:3"}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %q\nwant %q", got, want)
+	}
+	if err := runScanner([]string{filepath.Join(root, "api"), "--out", out}, io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(out, "ai-models.sarif")); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("stale ai-models.sarif kept: %v", err)
 	}
 }

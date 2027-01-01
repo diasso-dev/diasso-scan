@@ -28,6 +28,9 @@ inputs:
   cyclonedx:
     description: "Also write ai-bom.cdx.json, a CycloneDX 1.6 AI-BOM, into the reports and the artifact."
     default: "false"
+  sarif:
+    description: "Also write ai-models.sarif, the lines that call a model with an end date. Upload it with github/codeql-action/upload-sarif and they show under Security > Code scanning."
+    default: "false"
   comment:
     description: "On pull requests: post one PR comment that lists the AI vendors the PR adds, with file:line, and edit it on later pushes. Needs `pull-requests: write`. A fork PR gets a read-only token, so there it just warns."
     default: "false"
@@ -53,6 +56,9 @@ outputs:
   cyclonedx:
     description: "Path of ai-bom.cdx.json when the `cyclonedx` input is true and the scan wrote it. Empty otherwise."
     value: ${{ steps.inv.outputs.cyclonedx }}
+  sarif:
+    description: "Path of ai-models.sarif when the `sarif` input is true and the scan wrote it. Empty otherwise."
+    value: ${{ steps.inv.outputs.sarif }}
 runs:
   using: composite
   steps:
@@ -75,6 +81,7 @@ runs:
         IN_REQUIRE: ${{ inputs.require-baseline }}
         IN_ENDING: ${{ inputs.fail-on-ending }}
         IN_CDX: ${{ inputs.cyclonedx }}
+        IN_SARIF: ${{ inputs.sarif }}
         IN_COMMENT: ${{ inputs.comment }}
         GH_TOKEN: ${{ github.token }}
       run: |
@@ -167,6 +174,7 @@ runs:
         if [ -n "$prev" ]; then args+=(--diff "$prev"); fi
         if [ "$IN_FAIL" = "true" ] && [ -n "$prev" ]; then args+=(--fail-on-added); fi
         if [ "$IN_CDX" = "true" ]; then args+=(--cyclonedx); fi
+        if [ "${IN_SARIF:-}" = "true" ]; then args+=(--sarif); fi
         if [ -n "${IN_ENDING:-}" ]; then
           case "$IN_ENDING" in *[!0-9]*) echo "::error::fail-on-ending must be a number of days, like 30."; exit 1 ;; esac
           args+=(--fail-on-ending "$IN_ENDING")
@@ -188,6 +196,7 @@ runs:
         if [ "$rc" = 0 ] || [ "$rc" = 3 ] || [ "$rc" = 4 ]; then
           echo "out=$out" >> "$GITHUB_OUTPUT"
           if [ "$IN_CDX" = "true" ] && [ -f "$out/ai-bom.cdx.json" ]; then echo "cyclonedx=$out/ai-bom.cdx.json" >> "$GITHUB_OUTPUT"; fi
+          if [ "${IN_SARIF:-}" = "true" ] && [ -f "$out/ai-models.sarif" ]; then echo "sarif=$out/ai-models.sarif" >> "$GITHUB_OUTPUT"; fi
           # The scan prints these to stderr, so the text above lacks them.
           ends="$(jq -r '.providers[]?.model_shutdowns[]?.text | "- " + .' "$out/ai-subprocessors.json" 2>/dev/null)" || ends=""
           if [ -n "$ends" ]; then { echo; echo "Models with an end date:"; echo; echo "$ends"; } >> "$GITHUB_STEP_SUMMARY"; fi

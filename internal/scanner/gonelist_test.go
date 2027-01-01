@@ -1,0 +1,55 @@
+package scanner
+
+import (
+	"slices"
+	"testing"
+)
+
+// endingModels: every model the OpenAI row gives an end date.
+func endingModels(t *testing.T, files map[string]string) (out []string) {
+	t.Helper()
+	inv, _ := scanTree(t, files)
+	for _, p := range inv.Providers {
+		for _, s := range p.Shutdowns {
+			out = append(out, s.Models...)
+		}
+	}
+	slices.Sort(out)
+	return slices.Compact(out)
+}
+
+// An app that moved off a model often keeps the old names in a list, to replace one a user saved long ago. Those are
+// not sent any more, so they get no end date.
+func TestModelsInARetiredListAreNotCalled(t *testing.T) {
+	const jsCall = "\nexport const say = (text) => openai.audio.speech.create({ model: pick(), input: text });\n"
+	const jsTop = "import OpenAI from 'openai';\nconst openai = new OpenAI();\n"
+	const pyTop = "from openai import OpenAI\nclient = OpenAI()\n"
+	const pyCall = "\ndef ask(m):\n    return client.chat.completions.create(model=pick(m), messages=[])\n"
+	for name, c := range map[string]struct {
+		file, src string
+		want      []string
+	}{
+		"js set":                                 {"src/speech.mjs", jsTop + "const RETIRED_MODELS = new Set([\n  'gpt-4o-mini-tts',\n  'tts-1',\n  'tts-1-hd',\n]);\n" + jsCall, nil},
+		"js set on one line":                     {"src/speech.mjs", jsTop + "const RETIRED_MODELS = new Set(['gpt-4o-mini-tts', 'tts-1']);\n" + jsCall, nil},
+		"ts table, old to new":                   {"src/models.ts", jsTop + "export const DEPRECATED_MODEL_UPGRADES: Record<string, string> = {\n  'gpt-4o': 'gpt-6-luna',\n  'gpt-4.1': 'gpt-6-luna',\n};\n" + jsCall, nil},
+		"ts table with a type that has brackets": {"src/models.ts", jsTop + "const REMOVED_MODELS: Record<string, { removed: readonly string[]; replacement: string }> = {\n  openai: {\n    removed: ['gpt-4o', 'gpt-4.1'],\n    replacement: 'gpt-6-luna',\n  },\n};\n" + jsCall, nil},
+		"python set":                             {"app/models.py", pyTop + "_DEPRECATED_MODELS = frozenset({\n    \"gpt-4o\",\n    \"gpt-4.1\",\n})\n" + pyCall, nil},
+		"python dict":                            {"app/models.py", pyTop + "RETIRED_MODELS: dict[str, str] = {\n    \"gpt-4o\": \"gpt-6-luna\",\n}\n" + pyCall, nil},
+		"go map":                                 {"llm/models.go", "package llm\n\nimport \"github.com/openai/openai-go\"\n\nvar client = openai.NewClient()\n\nvar retiredModels = map[string]string{\n\t\"gpt-4o\": \"gpt-6-luna\",\n}\n", nil},
+
+		// The new name is sent, so its own date still counts.
+		"replacement that stops too":  {"src/models.ts", jsTop + "const RETIRED_MODELS = {\n  'gpt-4o': 'gpt-4.1',\n};\n" + jsCall, []string{"gpt-4.1"}},
+		"old name still used below":   {"src/speech.mjs", jsTop + "const RETIRED_MODELS = new Set(['tts-1']);\nexport const say = (t) => openai.audio.speech.create({ model: 'tts-1', input: t });\n", []string{"tts-1"}},
+		"list after it":               {"src/models.ts", jsTop + "const RETIRED_MODELS = ['gpt-4o'];\nconst MODELS = ['gpt-4.1'];\n" + jsCall, []string{"gpt-4.1"}},
+		"never closed":                {"src/models.ts", jsTop + "const RETIRED_MODELS = ['gpt-4o',\nconst MODELS = ['gpt-4.1'];\n" + jsCall, []string{"gpt-4.1", "gpt-4o"}},
+		"not deprecated":              {"src/models.ts", jsTop + "const NON_DEPRECATED_MODELS = ['gpt-4o'];\n" + jsCall, []string{"gpt-4o"}},
+		"old parameters, live models": {"app/models.py", pyTop + "_DEPRECATED_PARAMS_BY_MODEL: dict[str, set[str]] = {\n    \"gpt-4o\": {\"temperature\"},\n}\n" + pyCall, []string{"gpt-4o"}},
+		"undeprecated":                {"src/models.ts", jsTop + "const undeprecatedModels = ['gpt-4o'];\n" + jsCall, []string{"gpt-4o"}},
+		"plain list":                  {"src/models.ts", jsTop + "const MODELS = ['gpt-4o'];\n" + jsCall, []string{"gpt-4o"}},
+		"a call, not a list":          {"src/models.ts", jsTop + "const retiredModel = await openai.responses.create({ model: 'gpt-4o', input: 'hi' });\n", []string{"gpt-4o"}},
+	} {
+		if got := endingModels(t, map[string]string{c.file: c.src}); !slices.Equal(got, c.want) {
+			t.Errorf("%s: models with an end date = %q, want %q", name, got, c.want)
+		}
+	}
+}

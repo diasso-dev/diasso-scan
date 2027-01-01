@@ -93,7 +93,7 @@ func baseURL(w string) (host, port string, set, optional bool) {
 	}
 	// A templated label (`https://bedrock-mantle.${region}.api.aws`) reads as "*";
 	// a fully templated host is from config.
-	if m := hostPortRe.FindStringSubmatch(tmplHostRe.ReplaceAllString(v, "x0tmpl")); m != nil {
+	if m := hostPortRe.FindStringSubmatch(tmplLabels(v)); m != nil {
 		if h := strings.ReplaceAll(strings.ToLower(m[1]), "x0tmpl", "*"); strings.Trim(h, "*.") != "" {
 			// A shared host whose path names the vendor keeps the path for
 			// hostTarget (opencode.ai/inference/go/..., #43).

@@ -27,7 +27,8 @@ type fileScan struct {
 	// where a host counts as sent (decideSendable)
 	jsonFile, canSend, jsonBase, camundaREST, locale, dataOnly bool
 
-	n8nLines map[int]bool // n8n workflow export: the lines where the line rules still read model ids (n8nNodes)
+	gone     map[int][2]int // lists of models the app no longer sends (goneModels)
+	n8nLines map[int]bool   // n8n workflow export: the lines where the line rules still read model ids (n8nNodes)
 
 	section string // pyproject.toml: only dependency tables/arrays count
 	inDeps  bool
@@ -53,13 +54,14 @@ type fileScan struct {
 	traces                                       traces
 	carrierAs                                    map[string]string // alias -> the OpenAI / Anthropic client class it names (OpenAI as _VertexOpenAI)
 	carrierAsRe                                  *regexp.Regexp
-	cloudAs                                      map[string]string   // alias -> cloud: AzureOpenAI as OpenAI
-	modBase                                      string              // the legacy openai module's address, set in this file
-	liveKit                                      map[string]bool     // names bound to LiveKit's OpenAI plugin
-	own                                          map[string]bool     // class names this file imports from the repo's own code
-	params                                       map[string][]string // positional parameters of the callees this file defines
-	localIDs                                     map[string]bool     // vector DBs built only as a local store in this file (Z1)
-	proxyModel                                   map[int]string      // line -> model id of a LiteLLM proxy config
+	cloudAs                                      map[string]string     // alias -> cloud: AzureOpenAI as OpenAI
+	modBase                                      string                // the legacy openai module's address, set in this file
+	liveKit                                      map[string]bool       // names bound to LiveKit's OpenAI plugin
+	plugins                                      map[string]pluginName // names bound to another plugin of LiveKit or to Pipecat's
+	own                                          map[string]bool       // class names this file imports from the repo's own code
+	params                                       map[string][]string   // positional parameters of the callees this file defines
+	localIDs                                     map[string]bool       // vector DBs built only as a local store in this file (Z1)
+	proxyModel                                   map[int]string        // line -> model id of a LiteLLM proxy config
 	sdkCallRe, sdkDecoRe, sdkFactoryRe, sdkRefRe *regexp.Regexp
 
 	// the rules worth trying in this file, and answers worked out once (pickRules)
@@ -85,6 +87,9 @@ func scanFile(ctx context.Context, rel, kind string, raw []string) (out []Findin
 	s.configKeys()
 	s.pickRules()
 	s.n8nNodes(ctx)
+	if s.code {
+		s.gone = goneModels(s.lines)
+	}
 	for i, line := range s.lines {
 		if i%256 == 0 && ctx.Err() != nil {
 			return nil, false // the scan was cancelled: ScanContext drops everything
@@ -117,6 +122,9 @@ func scanFile(ctx context.Context, rel, kind string, raw []string) (out []Findin
 	s.ghModels()
 	s.entryModels()
 	s.markTranslations()
+	if s.kind == "rb" {
+		s.rubyAddress()
+	}
 	out = settleSent(s.out, s.lines)
 	if s.code && priceFile(rel) {
 		if out = talksToModel(out, s.lines); out == nil {
@@ -308,6 +316,7 @@ func (s *fileScan) readSDKNames() {
 		s.cloudAs = cloudAliases(s.kind, imports, s.sdk)
 		if s.kind == "py" {
 			s.liveKit = liveKitNames(s.bind)
+			s.bindPlugins()
 		}
 		if s.kind == "py" && s.sdk["openai"] == "openai" {
 			s.modBase = moduleBase(s.lines)

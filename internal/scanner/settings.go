@@ -157,7 +157,7 @@ func readSettings(ctx context.Context, held []*Finding, src []srcFile) {
 		if ctx.Err() != nil {
 			return
 		}
-		if s.kind != "js" || devPath(s.rel) {
+		if s.kind != "js" || s.dev {
 			continue
 		}
 		data, err := os.ReadFile(s.p)

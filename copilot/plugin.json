@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "diasso-scan",
   "displayName": "Diasso Scan",
-  "version": "0.5.44",
+  "version": "0.5.45",
   "description": "Checks when a vendor shuts an AI model down before you write its name in code, and finds the AI models and vendors a repo already calls, with file and line.",
   "author": {
     "name": "Diasso",

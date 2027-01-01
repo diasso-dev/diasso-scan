@@ -53,9 +53,10 @@ type provider struct {
 // 46 = v0.5.41,
 // 47 = v0.5.42,
 // 48 = v0.5.43,
-// 49 = v0.5.44
+// 49 = v0.5.44,
+// 50 = v0.5.45
 // (inventories before v0.2.0 carry no version).
-const RulesVersion = 49
+const RulesVersion = 50
 
 // ponytail: a static table, not a plugin system. Adding a vendor = one entry
 // here (+ a model family below if it has proprietary model ids).
@@ -86,7 +87,7 @@ var providers = []provider{
 		NPM:   []string{"@anthropic-ai/sdk", "@langchain/anthropic", "@ai-sdk/anthropic", "@anthropic-ai/claude-agent-sdk", "@tanstack/ai-anthropic"},
 		Go:    []string{"github.com/anthropics/anthropic-sdk-go", "github.com/liushuangls/go-anthropic", "github.com/tmc/langchaingo/llms/anthropic", "charm.land/fantasy/providers/anthropic"},
 		Env:   []string{"ANTHROPIC_API_KEY"},
-		Hosts: []string{`api\.anthropic\.com`}, Web: []string{`claude\.ai`}},
+		Hosts: []string{`api\.anthropic\.com`, `aws-external-anthropic\.(?:([a-z]{2}(?:-[a-z]+)+-\d)|x0tmpl)\.api\.aws`}, Web: []string{`claude\.ai`}},
 	{ID: "google-gemini", Name: "Google Gemini API", Kind: "llm",
 		Py:    []string{"google.genai", "google.generativeai", "langchain_google_genai", "llama_index.llms.gemini", "llama_index.llms.google_genai"},
 		NPM:   []string{"@google/genai", "@google/generative-ai", "@langchain/google-genai", "@ai-sdk/google", "@langchain/google"},
@@ -112,7 +113,7 @@ var providers = []provider{
 	{ID: "sagemaker", Name: "Amazon SageMaker AI endpoints", Kind: "llm", Py: []string{"sagemaker.serve", "sagemaker.predictor"},
 		NPM:   []string{"@aws-sdk/client-sagemaker-runtime"},
 		Go:    []string{"github.com/aws/aws-sdk-go-v2/service/sagemakerruntime", "github.com/aws/aws-sdk-go/service/sagemakerruntime"},
-		Hosts: []string{`runtime\.sagemaker\.(?:([a-z]{2}(?:-[a-z]+)+-\d)|x0tmpl)\.amazonaws\.com`},
+		Hosts: []string{`runtime\.sagemaker`, `runtime\.sagemaker\.(?:([a-z]{2}(?:-[a-z]+)+-\d)|x0tmpl)\.amazonaws\.com`},
 		Calls: []string{`\bclient\(\s*(?:service_name\s*=\s*)?["']sagemaker-runtime["']`, `\bSagemakerEndpoint(?:Embeddings)?\(`, `\bSageMakerRuntime(?:Async)?Client(?:\(|\.(?:builder|create)\()`, `\bAws::SageMakerRuntime::Client\.new\b`},
 		Note:  "Runs a model you deployed to a SageMaker endpoint in your AWS account; AWS processes the requests."},
 	{ID: "oci-genai", Name: "OCI Generative AI (Oracle Cloud)", Kind: "llm",
@@ -177,7 +178,7 @@ var providers = []provider{
 		Py: []string{"voyageai", "langchain_voyageai"}, NPM: []string{"voyageai", "@ai-sdk/voyage", "voyage-ai-provider"}, Env: []string{"VOYAGE_API_KEY"}, Hosts: []string{`api\.voyageai\.com`}},
 	// OpenAI-compatible hosts: an OpenAI / Anthropic SDK pointed at one of these
 	// sends data to that vendor, not to OpenAI (see carrierCtorRe).
-	{ID: "moonshot", Name: "Moonshot AI (Kimi)", Kind: "llm", NPM: []string{"@ai-sdk/moonshotai"}, Env: []string{"KIMI_API_KEY", "MOONSHOT_API_KEY"}, Hosts: []string{`api\.moonshot\.(?:ai|cn)`}, Web: []string{`kimi\.moonshot\.cn`, `(?:www\.)?kimi\.com`}},
+	{ID: "moonshot", Name: "Moonshot AI (Kimi)", Kind: "llm", NPM: []string{"@ai-sdk/moonshotai"}, Env: []string{"KIMI_API_KEY", "MOONSHOT_API_KEY"}, Hosts: []string{`api\.moonshot\.(?:ai|cn)`}, Web: []string{`kimi\.moonshot\.cn`, `(?:(?:www|auth)\.)?kimi\.(?:com|ai)`}},
 	{ID: "dashscope", Name: "Alibaba Cloud Model Studio (DashScope / Qwen)", Kind: "llm",
 		Py: []string{"dashscope"}, NPM: []string{"@ai-sdk/alibaba"}, Env: []string{"DASHSCOPE_API_KEY"}, Hosts: []string{`(?:[a-z0-9-]+\.)?dashscope(?:-intl|-us)?\.aliyuncs\.com`, `[a-z0-9-]+\.([a-z]+-[a-z]+-\d)\.maas\.aliyuncs\.com`}, Calls: []string{`\bChatTongyi\(`}},
 	{ID: "minimax", Name: "MiniMax", Kind: "llm", NPM: []string{"@ai-sdk/minimax"}, Env: []string{"MINIMAX_API_KEY"}, Hosts: []string{`api\.minimaxi?\.(?:io|com|chat|cn)`}},
@@ -193,7 +194,7 @@ var providers = []provider{
 		Hosts: []string{`api\.deepinfra\.com`}, Calls: []string{`\bChatDeepInfra\(`}},
 	{ID: "novita", Name: "Novita AI", Kind: "llm", Calls: []string{`\bChatNovitaAI\(`}, Env: []string{"NOVITA_API_KEY"}, Hosts: []string{`api\.novita\.ai`}},
 	{ID: "hyperbolic", Name: "Hyperbolic", Kind: "llm", Env: []string{"HYPERBOLIC_API_KEY"}, Hosts: []string{`api\.hyperbolic\.(?:xyz|ai)`}},
-	{ID: "baseten", Name: "Baseten", Kind: "llm", Env: []string{"BASETEN_API_KEY"}, Hosts: []string{`inference\.baseten\.co`}},
+	{ID: "baseten", Name: "Baseten", Kind: "llm", Env: []string{"BASETEN_API_KEY"}, Hosts: []string{`inference\.baseten\.co`, `(?:model|chain)-[a-z0-9]+\.api\.baseten\.co`}},
 	{ID: "upstage", Name: "Upstage", Kind: "llm", Env: []string{"UPSTAGE_API_KEY"}, Hosts: []string{`api\.upstage\.ai`}},
 	{ID: "extend", Name: "Extend", Kind: "llm", Py: []string{"extend_ai"}, Pip: []string{"extend-ai"}, NPM: []string{"extend-ai"}, Env: []string{"EXTEND_API_KEY"}, Hosts: []string{`api\.(?:eu1\.)?extend\.ai`, `api\.us2\.extend\.app`}},
 	{ID: "aimlapi", Name: "AI/ML API", Kind: "llm", Env: []string{"AIMLAPI_API_KEY"}, Hosts: []string{`api\.aimlapi\.com`}},
@@ -219,8 +220,10 @@ var providers = []provider{
 	// Speech, document parsing and agent memory services: they receive audio,
 	// documents or conversations.
 	{ID: "soniox", Name: "Soniox", Kind: "llm", Py: []string{"soniox"}, NPM: []string{"@soniox/node"}, Env: []string{"SONIOX_API_KEY"}, Hosts: []string{`(?:api|stt-rt|tts-rt|interactions-rt)(?:\.(?:eu|jp|in))?\.soniox\.com`}},
-	{ID: "assemblyai", Name: "AssemblyAI", Kind: "llm", Calls: []string{`\bAssemblyAIAudioTranscriptLoader\(`, `\bAudioTranscriptLoader\(`}, Go: []string{"github.com/AssemblyAI/assemblyai-go-sdk"}, Py: []string{"assemblyai", "assemblyai_haystack", "llama_index.readers.assemblyai"}, NPM: []string{"assemblyai", "@ai-sdk/assemblyai"}, Env: []string{"ASSEMBLYAI_API_KEY"},
-		Hosts: []string{`api\.(?:(eu)\.)?assemblyai\.com`, `(?:llmgw|tts)\.(us|eu)\.assemblyai\.com`}},
+	{ID: "assemblyai", Name: "AssemblyAI", Kind: "llm", Calls: []string{`\bAssemblyAIAudioTranscriptLoader\(`, `\bAudioTranscriptLoader\(`,
+		`\bassemblyai\.(?:STT|TTS)\(`, `\bAssemblyAI(?:STT|TTS)Service\(`}, Go: []string{"github.com/AssemblyAI/assemblyai-go-sdk"}, Py: []string{"assemblyai", "assemblyai_haystack", "llama_index.readers.assemblyai", "livekit.plugins.assemblyai", "pipecat.services.assemblyai"}, NPM: []string{"assemblyai", "@ai-sdk/assemblyai"}, Env: []string{"ASSEMBLYAI_API_KEY"},
+		Hosts: []string{`api\.(?:(eu)\.)?assemblyai\.com`, `(eu)\.assemblyai\.com`, `(?:llmgw|tts)\.(us|eu)\.assemblyai\.com`,
+			`(?:streaming|agents|sync|dictation|diarization)\.(?:(us|eu)\.)?assemblyai\.com`}},
 	{ID: "deepgram", Name: "Deepgram", Kind: "llm", Go: []string{"github.com/deepgram/deepgram-go-sdk"}, Py: []string{"deepgram"}, Pip: []string{"deepgram-sdk"}, NPM: []string{"@deepgram/sdk", "@ai-sdk/deepgram"},
 		Env: []string{"DEEPGRAM_API_KEY"}, Hosts: []string{`api\.(?:(eu)\.)?deepgram\.com`}},
 	{ID: "speechmatics", Name: "Speechmatics", Kind: "llm", Py: []string{"speechmatics"}, Pip: []string{"speechmatics-batch", "speechmatics-rt"},
@@ -353,13 +356,13 @@ var providers = []provider{
 	{ID: "searchapi", Name: "SearchApi", Kind: "web", Env: []string{"SEARCHAPI_API_KEY"}, Hosts: []string{`(?:www\.)?searchapi\.io`},
 		Calls: []string{`\bSearchApiAPIWrapper\(`}},
 	{ID: "jina", Name: "Jina AI (Reader / Search / Embeddings)", Kind: "web", Env: []string{"JINA_API_KEY"},
-		Hosts: []string{`(?:r|s|api|deepsearch|eu-s|eu-r)\.jina\.ai`}, Calls: []string{`\bJinaEmbeddings\(`}},
+		Hosts: []string{`(?:r|s|api|deepsearch|eu-s|eu-r)\.jina\.ai`, `[rs]\.jinaai\.cn`}, Calls: []string{`\bJinaEmbeddings\(`}},
 	{ID: "kagi", Name: "Kagi Search API", Kind: "web", Go: []string{"github.com/kagisearch/kagi-openapi-golang"}, Py: []string{"kagiapi"}, Env: []string{"KAGI_API_KEY"}, Hosts: []string{`kagi\.com`}},
 	{ID: "linkup", Name: "Linkup (search API)", Kind: "web", Py: []string{"linkup", "langchain_linkup", "llama_index.tools.linkup_research"}, Pip: []string{"linkup-sdk"}, NPM: []string{"linkup-sdk", "linkup-ai-sdk"},
 		Env: []string{"LINKUP_API_KEY"}, Hosts: []string{`api\.linkup\.so`}},
 	{ID: "steel", Name: "Steel", Kind: "web", Py: []string{"steel.Steel", "steel.AsyncSteel"}, Pip: []string{"steel-sdk"}, NPM: []string{"steel-sdk"}, Env: []string{"STEEL_API_KEY"}, Hosts: []string{`api\.steel\.dev`}, Calls: []string{`\bsteel\.(?:Async)?Steel\(`}},
 	{ID: "browser-use", Name: "Browser Use Cloud", Kind: "llm", Py: []string{"browser_use_sdk"}, NPM: []string{"browser-use-sdk"}, Env: []string{"BROWSER_USE_API_KEY"}, Hosts: []string{`api(?:\.eu)?\.browser-use\.com`}},
-	{ID: "browserbase", Name: "Browserbase", Kind: "web", NPM: []string{"@browserbasehq/sdk"}, Py: []string{"browserbase"}, Env: []string{"BROWSERBASE_API_KEY"}, Hosts: []string{`api\.browserbase\.com`, `connect\.browserbase\.com`}},
+	{ID: "browserbase", Name: "Browserbase", Kind: "web", NPM: []string{"@browserbasehq/sdk"}, Py: []string{"browserbase"}, Env: []string{"BROWSERBASE_API_KEY"}, Hosts: []string{`api\.browserbase\.com`, `connect\.browserbase\.com`, `api\.stagehand\.browserbase\.com`}},
 	{ID: "parallel", Name: "Parallel (web search API)", Kind: "web", Pip: []string{"parallel-web"}, Py: []string{"langchain_parallel"}, NPM: []string{"@ai-sdk/parallel", "parallel-web", "@parallel-web/ai-sdk-tools", "@parallel-web/langchain"}, Env: []string{"PARALLEL_API_KEY"}, Hosts: []string{`(?:api|mcp)\.parallel\.ai`}},
 	{ID: "you", Name: "You.com Search API", Kind: "web", NPM: []string{"@youdotcom-oss/ai-sdk-plugin"}, Py: []string{"youdotcom", "llama_index.retrievers.you"}, Env: []string{"YDC_API_KEY"}, Hosts: []string{`(?:api\.)?ydc-index\.io`, `(?:chat-)?api\.you\.com`},
 		Calls: []string{`\bYouSearch(?:APIWrapper|Tool)\(`}},
@@ -395,7 +398,8 @@ var providers = []provider{
 	{ID: "azure-vision", Name: "Azure AI Vision", Kind: "llm",
 		Py: []string{"azure.ai.vision"}, Pip: []string{"azure-ai-vision-imageanalysis"}, NPM: []string{"@azure-rest/ai-vision-image-analysis"}, Calls: []string{`\bImageAnalysisClient\(`}},
 	{ID: "azure-speech", Name: "Azure AI Speech", Kind: "llm",
-		Py: []string{"azure.cognitiveservices.speech"}, Pip: []string{"azure-cognitiveservices-speech"}, NPM: []string{"microsoft-cognitiveservices-speech-sdk"}},
+		Py: []string{"azure.cognitiveservices.speech"}, Pip: []string{"azure-cognitiveservices-speech"}, NPM: []string{"microsoft-cognitiveservices-speech-sdk"},
+		Hosts: []string{`(?:x0tmpl|([a-z0-9]+))\.(?:tts|stt)\.speech\.microsoft\.com`}},
 	{ID: "google-vision", Name: "Google Cloud Vision API", Kind: "llm", // bench run 8 X4: roboflow's OCR block
 		Py: []string{"google.cloud.vision"}, Pip: []string{"google-cloud-vision"}, NPM: []string{"@google-cloud/vision"}, Go: []string{"cloud.google.com/go/vision"},
 		Hosts: []string{`vision\.googleapis\.com`}, Calls: []string{`\bImageAnnotatorClient\(`}},
@@ -545,7 +549,7 @@ var providers = []provider{
 	{ID: "laminar", Name: "Laminar", Kind: "observability", Py: []string{"lmnr"}, NPM: []string{"@lmnr-ai/lmnr"}, Env: []string{"LMNR_PROJECT_API_KEY"},
 		Hosts: []string{`api\.lmnr\.ai`}, Note: "Tracing: receives prompts and outputs."},
 	{ID: "agentops", Name: "AgentOps", Kind: "observability", Py: []string{"agentops"}, NPM: []string{"agentops"}, Env: []string{"AGENTOPS_API_KEY"},
-		Hosts: []string{`api\.agentops\.ai`}, Note: "Tracing: receives prompts and outputs."},
+		Hosts: []string{`api\.agentops\.ai`, `otlp\.agentops\.(?:ai|cloud)`}, Note: "Tracing: receives prompts and outputs."},
 	{ID: "lunary", Name: "Lunary", Kind: "observability", Py: []string{"lunary"}, NPM: []string{"lunary"}, Env: []string{"LUNARY_PUBLIC_KEY", "LUNARY_PRIVATE_KEY"},
 		Hosts: []string{`api\.lunary\.ai`}, Note: "Tracing: receives prompts and outputs."},
 	{ID: "datadog-llmobs", Name: "Datadog LLM Observability", Kind: "observability", Go: []string{"github.com/DataDog/dd-trace-go/v2/llmobs"}, Py: []string{"ddtrace.llmobs"},
@@ -825,6 +829,16 @@ func init() {
 	for mod, id := range pydanticAIMods { // longer than "pydantic_ai": the vendor wins (longestPrefix)
 		pyIndex["pydantic_ai.models."+mod], pyIndex["pydantic_ai.providers."+mod] = id, id
 	}
+	for mod, id := range liveKitMods {
+		if id != "" { // "": one module for several services, the call decides
+			pyIndex[liveKitNS+mod], pipIndex[pipNorm(liveKitNS+mod)] = id, id
+		}
+	}
+	for mod, id := range pipecatMods {
+		if id != "" {
+			pyIndex[pipecatNS+mod] = id
+		}
+	}
 	for pkg, id := range llamaindexTS {
 		npmIndex["@llamaindex/"+pkg] = id
 	}
@@ -1010,6 +1024,7 @@ var families = []family{
 	{regexp.MustCompile(`^cerebras/$`), "cerebras", []string{"cerebras"}, ""},         // and for Cerebras'
 	{regexp.MustCompile(`^voyage/rerank-$`), "voyage-rerank", []string{"voyage"}, ""}, // and for Voyage's rerankers: "rerank-2" alone names nobody
 	{regexp.MustCompile(`^elevenlabs/$`), "elevenlabs", []string{"elevenlabs"}, ""},   // and for ElevenLabs' list
+	{regexp.MustCompile(`^assemblyai/$`), "assemblyai", []string{"assemblyai"}, ""},   // and for AssemblyAI's
 	{regexp.MustCompile(`^mistral/glm-$`), "mistral-glm", []string{"mistral"}, ""},    // and for the GLM models Mistral hosted
 }
 

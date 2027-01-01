@@ -203,6 +203,9 @@ func summarize(fs []Finding) []Provider {
 		if id == "openai" {
 			p.Shutdowns = append(p.Shutdowns, translationsEnded(p, fs)...)
 		}
+		if id == "assemblyai" {
+			p.Shutdowns = append(p.Shutdowns, voiceAgentEnded(p, fs)...)
+		}
 		if id == "github-models" {
 			p.Shutdowns = append(p.Shutdowns, ghEnded(p, fs)...)
 		}

@@ -5,7 +5,18 @@ import (
 	"strings"
 )
 
-func nonAIHost(h string) bool { return nonAIHostRe.MatchString(h) }
+func nonAIHost(h string) bool { return nonAIHostRe.MatchString(h) || noHostRe.MatchString(h) }
+
+// noHostRe: no company's address: only a template and an ending (f"https://{provider}.com"), or an ending nobody can register.
+var noHostRe = regexp.MustCompile(`^(?:\*\.)+[a-z]{2,}$|\.(?:invalid|test|example)$`)
+
+// tmplLabels puts x0tmpl in for each template. One right behind the host is the path:
+// `https://api.openai.com${path}` is api.openai.com and not "api.openai.comx0tmpl".
+func tmplLabels(s string) string {
+	return tmplPathRe.ReplaceAllString(tmplHostRe.ReplaceAllString(s, "x0tmpl"), "$1/x0tmpl$2")
+}
+
+var tmplPathRe = regexp.MustCompile(`(?i)(://(?:[a-z0-9-]+\.)+[a-z]{2,})x0tmpl($|[^a-z0-9_.:-])`)
 
 // vendorDomains: registrable domain -> vendor, from the table's API hosts
 // (api\.openai\.com -> openai.com). Shared clouds and companies with many
@@ -145,6 +156,7 @@ var pathVendors = []struct {
 	{regexp.MustCompile(`(?i)^api\.cloudflare\.com/client/v4/accounts/[^/]+/ai/`), "cloudflare-ai"},
 	{regexp.MustCompile(`(?i)^[a-z0-9*.-]+\.snowflakecomputing\.com/api/v2/cortex(?:/|$)`), "snowflake-cortex"}, // no slash: the base URL Snowflake gives for the Anthropic SDK
 	{regexp.MustCompile(`(?i)^api\.(?:[a-z0-9]+\.)?(?:datadoghq\.(?:com|eu)|ddog-gov\.com)/api/intake/llm-obs/`), "datadog-llmobs"},
+	{regexp.MustCompile(`(?i)^www\.comet\.com/opik(?:/|$)`), "opik"},
 	{regexp.MustCompile(`(?i)^api\.github\.com/copilot_internal/`), "github-copilot"},
 	{regexp.MustCompile(`(?i)^opencode\.ai/(?:zen|inference)(?:/|$)`), "opencode-zen"}, // inference/go: OpenCode Go, same vendor and key (#43)
 }

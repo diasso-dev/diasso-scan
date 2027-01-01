@@ -73,7 +73,7 @@ rules:
     languages: [regex]
     severity: INFO
     message: "Anthropic API address."
-    pattern-regex: '(?<![\w.-])(?:api\.anthropic\.com)(?![\w-])'
+    pattern-regex: '(?<![\w.-])(?:api\.anthropic\.com|aws-external-anthropic\.(?:([a-z]{2}(?:-[a-z]+)+-\d)|x0tmpl)\.api\.aws)(?![\w-])'
     metadata: {category: maintainability, confidence: MEDIUM, vendor: "Anthropic", kind: llm}
     paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
   - id: ai-vendor-google-gemini-python
@@ -149,7 +149,7 @@ rules:
     languages: [regex]
     severity: INFO
     message: "Amazon SageMaker AI endpoints API address."
-    pattern-regex: '(?<![\w.-])(?:runtime\.sagemaker\.(?:([a-z]{2}(?:-[a-z]+)+-\d)|x0tmpl)\.amazonaws\.com)(?![\w-])'
+    pattern-regex: '(?<![\w.-])(?:runtime\.sagemaker|runtime\.sagemaker\.(?:([a-z]{2}(?:-[a-z]+)+-\d)|x0tmpl)\.amazonaws\.com)(?![\w-])'
     metadata: {category: maintainability, confidence: MEDIUM, vendor: "Amazon SageMaker AI endpoints", kind: llm}
     paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
   - id: ai-vendor-oci-genai-python
@@ -698,7 +698,7 @@ rules:
     languages: [regex]
     severity: INFO
     message: "Baseten API address."
-    pattern-regex: '(?<![\w.-])(?:inference\.baseten\.co)(?![\w-])'
+    pattern-regex: '(?<![\w.-])(?:inference\.baseten\.co|(?:model|chain)-[a-z0-9]+\.api\.baseten\.co)(?![\w-])'
     metadata: {category: maintainability, confidence: MEDIUM, vendor: "Baseten", kind: llm}
     paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
   - id: ai-vendor-upstage-host
@@ -876,7 +876,7 @@ rules:
     languages: [python]
     severity: INFO
     message: "AssemblyAI package. If the client gets another base URL, the data goes to that company."
-    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:assemblyai|assemblyai_haystack|llama_index\.readers\.assemblyai)(?![\w])'
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:assemblyai|assemblyai_haystack|llama_index\.readers\.assemblyai|livekit\.plugins\.assemblyai|pipecat\.services\.assemblyai)(?![\w])'
     metadata: {category: maintainability, confidence: MEDIUM, vendor: "AssemblyAI", kind: llm}
   - id: ai-vendor-assemblyai-js
     languages: [js, ts]
@@ -888,7 +888,7 @@ rules:
     languages: [regex]
     severity: INFO
     message: "AssemblyAI API address."
-    pattern-regex: '(?<![\w.-])(?:api\.(?:(eu)\.)?assemblyai\.com|(?:llmgw|tts)\.(us|eu)\.assemblyai\.com)(?![\w-])'
+    pattern-regex: '(?<![\w.-])(?:api\.(?:(eu)\.)?assemblyai\.com|(eu)\.assemblyai\.com|(?:llmgw|tts)\.(us|eu)\.assemblyai\.com|(?:streaming|agents|sync|dictation|diarization)\.(?:(us|eu)\.)?assemblyai\.com)(?![\w-])'
     metadata: {category: maintainability, confidence: MEDIUM, vendor: "AssemblyAI", kind: llm}
     paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
   - id: ai-vendor-deepgram-python
@@ -1843,7 +1843,7 @@ rules:
     languages: [regex]
     severity: INFO
     message: "Jina AI (Reader / Search / Embeddings) API address."
-    pattern-regex: '(?<![\w.-])(?:(?:r|s|api|deepsearch|eu-s|eu-r)\.jina\.ai)(?![\w-])'
+    pattern-regex: '(?<![\w.-])(?:(?:r|s|api|deepsearch|eu-s|eu-r)\.jina\.ai|[rs]\.jinaai\.cn)(?![\w-])'
     metadata: {category: maintainability, confidence: MEDIUM, vendor: "Jina AI (Reader / Search / Embeddings)", kind: web}
     paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
   - id: ai-vendor-kagi-python
@@ -1932,7 +1932,7 @@ rules:
     languages: [regex]
     severity: INFO
     message: "Browserbase API address."
-    pattern-regex: '(?<![\w.-])(?:api\.browserbase\.com|connect\.browserbase\.com)(?![\w-])'
+    pattern-regex: '(?<![\w.-])(?:api\.browserbase\.com|connect\.browserbase\.com|api\.stagehand\.browserbase\.com)(?![\w-])'
     metadata: {category: maintainability, confidence: MEDIUM, vendor: "Browserbase", kind: web}
     paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
   - id: ai-vendor-parallel-python
@@ -2204,6 +2204,13 @@ rules:
     message: "Azure AI Speech package. If the client gets another base URL, the data goes to that company."
     pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:microsoft-cognitiveservices-speech-sdk)(?:/[^"'']*)?["'']'
     metadata: {category: maintainability, confidence: MEDIUM, vendor: "Azure AI Speech", kind: llm}
+  - id: ai-vendor-azure-speech-host
+    languages: [regex]
+    severity: INFO
+    message: "Azure AI Speech API address."
+    pattern-regex: '(?<![\w.-])(?:(?:x0tmpl|([a-z0-9]+))\.(?:tts|stt)\.speech\.microsoft\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Azure AI Speech", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
   - id: ai-vendor-google-vision-python
     languages: [python]
     severity: INFO
@@ -2852,7 +2859,7 @@ rules:
     languages: [regex]
     severity: INFO
     message: "AgentOps API address."
-    pattern-regex: '(?<![\w.-])(?:api\.agentops\.ai)(?![\w-])'
+    pattern-regex: '(?<![\w.-])(?:api\.agentops\.ai|otlp\.agentops\.(?:ai|cloud))(?![\w-])'
     metadata: {category: maintainability, confidence: MEDIUM, vendor: "AgentOps", kind: observability}
     paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
   - id: ai-vendor-lunary-python

@@ -350,14 +350,26 @@ func (r *resolver) reseller(file string, fm family) string {
 	return ""
 }
 
+// firstLLMIn: the first AI vendor of a file. One that only hears or speaks comes last: a voice agent names it first,
+// and the prompt goes to the model.
 func firstLLMIn(set map[string][]string, file string) string {
+	voice := ""
 	for _, id := range set[file] {
-		if kindOf(id) == "llm" {
+		if kindOf(id) != "llm" {
+			continue
+		}
+		if !voiceOnly[id] {
 			return id
 		}
+		if voice == "" {
+			voice = id
+		}
 	}
-	return ""
+	return voice
 }
+
+var voiceOnly = map[string]bool{"assemblyai": true, "azure-speech": true, "cartesia": true, "deepgram": true, "elevenlabs": true, "fishaudio": true,
+	"google-speech": true, "google-tts": true, "heygen": true, "simli": true, "soniox": true, "speechify": true, "speechmatics": true, "transcribe": true}
 
 // redirected: an OpenAI / Anthropic-shaped call in a file whose client
 // points at another vendor (repo-wide fallback: redirectedRepo).
@@ -521,6 +533,9 @@ func (r *resolver) placeModel(f *Finding) {
 	}
 	if f.Provider == "" {
 		f.Provider = r.resolveModel(f.File, f.family, r.repoAny)
+		if f.Provider == "bedrock" && strings.HasPrefix(f.Match, famByName[f.family].def+"/") {
+			f.Provider = "" // anthropic/claude-...: a reseller's id, Bedrock writes anthropic.claude-...
+		}
 		// The same "openai/gpt-4o-mini" in a settings file: the maker's own API does not take the id with its name in front.
 		if id := r.resold[f.Match]; id != "" && f.Provider == famByName[f.family].def && !contains(r.fileSet[f.File], f.Provider) {
 			f.Provider = id

@@ -1,7 +1,7 @@
 # Usage
 
 ```
-diasso-scan [PATH] [--out DIR] [--repo NAME] [--commit SHA] [--ignore GLOB] [--cyclonedx]
+diasso-scan [PATH] [--out DIR] [--repo NAME] [--commit SHA] [--ignore GLOB] [--cyclonedx] [--sarif]
              [--diff previous/ai-subprocessors.json [--fail-on-added]]
 diasso-scan end-date MODEL...
 diasso-scan mcp [DIR...]
@@ -18,6 +18,7 @@ PATH is a local checkout (default: the current directory), not a URL. Flags may 
 | `--ignore GLOB` | none | Skip repo-relative paths matching a shell glob (`path.Match`; a matching folder skips its subtree). Repeatable and comma-separated. Paths use `/`; a `\` is read as `/`, so `app\api\*` works too. |
 | `--diff FILE` | none | A previous `ai-subprocessors.json`. Also writes `ai-subprocessors-changes.md`. |
 | `--cyclonedx` | off | Also write `ai-bom.cdx.json`, a CycloneDX 1.6 AI-BOM (see below). A run without the flag deletes an old one from `--out`. |
+| `--sarif` | off | Also write `ai-models.sarif`: each line that calls a model with an end date, for [GitHub code scanning](github-action.md#see-them-in-the-security-tab). A run without the flag deletes an old one from `--out`. |
 | `--fail-on-added` | off | With `--diff`: exit 3 when a vendor was added (as a subprocessor, unlisted endpoint or customer-key provider). |
 | `--fail-on-ending DAYS` | off | Exit 4 when product code calls a model that its vendor stops within DAYS, or already stopped. `0` is only the ones past their date. Old names that the vendor answers with a newer model don't count. |
 | `--version` | | Print the version and exit. |

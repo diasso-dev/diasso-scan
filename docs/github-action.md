@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: diasso-dev/diasso-scan@v0.5.44
+      - uses: diasso-dev/diasso-scan@v0.5.45
         with:
           fail-on-added: "true"   # optional: fail a PR that adds a vendor
 ```
@@ -34,6 +34,7 @@ jobs:
 | `require-baseline` | `false` | With `previous`: fail when the baseline file doesn't exist yet. |
 | `artifact-name` | `ai-subprocessors` | Name of the uploaded artifact. |
 | `cyclonedx` | `false` | Also write `ai-bom.cdx.json`, a CycloneDX 1.6 AI-BOM. It goes into the artifact with the other reports. |
+| `sarif` | `false` | Also write `ai-models.sarif` for GitHub code scanning. See [Security tab](#see-them-in-the-security-tab). |
 | `comment` | `false` | On a pull request: post one comment that lists each vendor the PR adds, with file and line. Later pushes edit it. Needs `pull-requests: write`. See [PR comment](#pr-comment). |
 | `watch` | `false` | On a schedule or a push: keep one issue with the models you call that have an end date. Needs `issues: write`. See [Watch your models](#watch-your-models). |
 | `drata-token` | none | Drata API key from a secret. When set, the Action sends the results to a Drata Custom Connection after the scan. See [drata.md](drata.md). |
@@ -47,6 +48,7 @@ jobs:
 |---|---|
 | `badge` | Markdown for a README badge with the number of AI vendors called in code. Empty when the scan wrote no report. |
 | `cyclonedx` | Path of `ai-bom.cdx.json` when `cyclonedx` is `true`. Empty otherwise. |
+| `sarif` | Path of `ai-models.sarif` when `sarif` is `true`. Empty otherwise. |
 
 ## What it does
 
@@ -69,6 +71,38 @@ It reads the model name from your code. If the name comes from a database or a s
 
 GitHub turns off scheduled jobs in a public repo after 60 days without a commit.
 
+## See them in the Security tab
+
+You can also see the lines in the Security tab on GitHub. Set `sarif: "true"`, and then upload the file in the next step. This is the whole job:
+
+```yaml
+name: ai-models
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1"
+jobs:
+  ai-models:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # only for a private repo
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: diasso-dev/diasso-scan@v0.5.45
+        id: scan
+        with:
+          sarif: "true"
+      - uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: ${{ steps.scan.outputs.sarif }}
+          category: diasso-scan
+```
+
+A model past its date is an error and a coming date is a warning. Scripts and examples only get a note. When you change the line, GitHub closes the alert on the next run. In a private repo you need GitHub Code Security for this.
+
 ## PR comment
 
 Set `comment: "true"` and the Action also puts the new vendors in a PR comment. Reviewers see them right next to the code. It needs the `pull-requests: write` permission. This came in v0.5.7.
@@ -81,7 +115,7 @@ Set `comment: "true"` and the Action also puts the new vendors in a PR comment. 
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: diasso-dev/diasso-scan@v0.5.44
+      - uses: diasso-dev/diasso-scan@v0.5.45
         with:
           comment: "true"
 ```

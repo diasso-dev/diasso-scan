@@ -86,6 +86,9 @@ func (l *lineScan) callModel(g genericCall, c *Finding, w string) {
 			break
 		}
 	}
+	if m := shortInCallRe.FindStringSubmatch(w); m != nil && c.Model == "" {
+		c.Model, c.family = m[1], "openai"
+	}
 	if g.aiSDK && gatewayModelRe.MatchString(w) && !l.vseen["vercel-ai-gateway"] {
 		// A plain "provider/model" string goes to Vercel's AI Gateway (AI SDK 5
 		// on), not to the maker. ponytail: an app that sets its own global

@@ -5,6 +5,22 @@ import (
 	"strings"
 )
 
+// OpenAI's o1 and o3 are too short to tell from any other string, and its first models have everyday names (ada, curie).
+// They count as the value of something named model or engine: model="o3", "modelId": "o1", .model("o3"), engine="davinci".
+var (
+	shortNameRe   = regexp.MustCompile(`^(?:o[13]|ada|babbage|curie|davinci)$`)
+	shortModelRe  = regexp.MustCompile("(?i)(?:model(?:_?(?:id|name))?|\\bengine)[\"']?\\s*[:=(]\\s*[\"'`]?$")
+	shortInCallRe = regexp.MustCompile("(?i)\\b(?:model(?:_?(?:id|name))?|engine)[\"']?\\s*[:=(]\\s*[\"'`](o[13]|ada|babbage|curie|davinci)[\"'`]")
+)
+
+// shortModel: lit is one of those names and before, the line up to it, ends in a model setting.
+func shortModel(lit, before string) (Finding, bool) {
+	if !shortNameRe.MatchString(lit) || !shortModelRe.MatchString(before) {
+		return Finding{}, false
+	}
+	return Finding{Kind: "model", Match: lit, Model: lit, family: "openai"}, true
+}
+
 // modelFamily: the family of a bare model id ("gpt-4o" -> "openai"), or "".
 func modelFamily(id string) string {
 	fam, _ := classifyBare(id)
@@ -130,6 +146,9 @@ var keptModelRe = regexp.MustCompile(`(?i)\bclaude-(?:opus-5[.-]6|fable-5|mythos
 func keptModel(id string) bool { return keptModelRe.MatchString(id) }
 
 func classifyBare(s string) (string, bool) {
+	if strings.HasSuffix(s, "/") { // a prefix, like the placeholders in families
+		return "", false
+	}
 	low := foldLine(s)
 	for i, fm := range families {
 		if familyHints[i].may(s, low) && fm.re.MatchString(s) {
