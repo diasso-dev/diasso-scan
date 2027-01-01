@@ -282,6 +282,7 @@ var providers = []provider{
 	// Media, speech and document services.
 	{ID: "heygen", Name: "HeyGen", Kind: "llm", NPM: []string{"@ai-sdk/heygen", "@heygen/streaming-avatar", "@heygen/liveavatar-web-sdk"}, Env: []string{"HEYGEN_API_KEY"}, Hosts: []string{`(?:api|api2|upload)\.heygen\.com`}},
 	{ID: "fishaudio", Name: "Fish Audio", Kind: "llm", NPM: []string{"@ai-sdk/fish-audio"}, Env: []string{"FISH_AUDIO_API_KEY"}, Hosts: []string{`api\.fish\.audio`}},
+	{ID: "simli", Name: "Simli", Kind: "llm", Py: []string{"simli"}, Pip: []string{"simli-ai"}, NPM: []string{"simli-client"}, Env: []string{"SIMLI_API_KEY"}, Hosts: []string{`api\.simli\.ai`}},
 	{ID: "higgsfield", Name: "Higgsfield", Kind: "llm", Env: []string{"HIGGSFIELD_API_KEY"}, Hosts: []string{`platform\.higgsfield\.ai`}},
 	{ID: "kling", Name: "Kling AI", Kind: "llm", NPM: []string{"@ai-sdk/klingai"}, Env: []string{"KLING_API_KEY"}, Hosts: []string{`api(?:-(singapore|beijing))?\.klingai\.com`}},
 	{ID: "twelvelabs", Name: "TwelveLabs", Kind: "llm", Py: []string{"twelvelabs"}, NPM: []string{"twelvelabs-js"}, Env: []string{"TWELVELABS_API_KEY"}, Hosts: []string{`api\.twelvelabs\.io`}},

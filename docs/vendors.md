@@ -124,6 +124,7 @@ This table is generated from the rule table in `internal/scanner/rules.go`, and 
 | SambaNova Cloud | Model, speech and document APIs |
 | Sarvam AI | Model, speech and document APIs |
 | SiliconFlow | Model, speech and document APIs |
+| Simli | Model, speech and document APIs |
 | Snowflake Cortex AI | Model, speech and document APIs |
 | Soniox | Model, speech and document APIs |
 | Speechify | Model, speech and document APIs |
