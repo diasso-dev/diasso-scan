@@ -109,7 +109,7 @@ func (l *lineScan) envFile() {
 	if m := heliconeRe.FindString(l.line); m != "" && sdkBaseRe.MatchString(l.line) {
 		l.add(l.f("endpoint", "helicone", m)) // a fixed host, no part of the value
 	}
-	for _, m := range envRe.FindAllString(name, -1) {
+	for _, m := range envNamesIn(name) {
 		l.add(l.f("env", envIndex[m], m))
 	}
 	for _, sig := range appSignals {
@@ -135,7 +135,7 @@ func (l *lineScan) envNames() {
 	if envUpperUnderscore && !upperUnderscore(l.line) {
 		envLine = "" // no NAME_ shape on the line: no table env name (perf, field test 1219 #13)
 	}
-	for _, m := range envRe.FindAllString(envLine, -1) {
+	for _, m := range envNamesIn(envLine) {
 		e := l.f("env", envIndex[m], m)
 		e.envRead = l.code && envRefRe.MatchString(l.line)
 		// "NAME=..." in a string: code writing an env file (a dev stack's
@@ -165,7 +165,7 @@ func (l *lineScan) signals() {
 		}
 		text, lowText := l.line, l.low
 		if sig.kind == "llm-key-store" { // an identifier, never prose in a string
-			text = literalRe.ReplaceAllString(l.line, `""`)
+			text = replaceLiterals(l.line, `""`)
 			lowText = foldLine(text)
 		}
 		if !appSignalHints[k].may(text, lowText) {

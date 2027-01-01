@@ -21,6 +21,9 @@ import (
 // errNewSubprocessor is returned by --fail-on-added when the diff adds a provider.
 var errNewSubprocessor = errors.New("new AI subprocessor added since the previous inventory")
 
+// errEnding is returned by --fail-on-ending when product code calls a model that stops in that time.
+var errEnding = errors.New("the code calls a model that its vendor stops")
+
 // githubURLRe: a GitHub repo address given where a folder is expected (owner, repo).
 var githubURLRe = regexp.MustCompile(`^(?i:(?:https?://|git@|ssh://git@)?(?:www\.)?github\.com)[/:]([\w.-]+)/([\w.-]+?)(?:\.git)?(?:[/?#].*)?$`)
 
@@ -38,6 +41,16 @@ func runScanner(args []string, stdout io.Writer) error {
 	if len(args) > 0 && args[0] == "push" {
 		return runPush(args[1:], stdout, os.Stderr)
 	}
+	// `end-date gpt-4o` looks up model ids and scans nothing; a folder of that name is ./end-date.
+	if len(args) > 0 && args[0] == "end-date" {
+		if len(args) == 1 || strings.HasPrefix(args[1], "-") {
+			return errors.New("usage: end-date MODEL... (for example: end-date gpt-4o claude-sonnet-4-5)")
+		}
+		for _, m := range args[1:] {
+			fmt.Fprintln(stdout, scanner.EndDate(m))
+		}
+		return nil
+	}
 	fset := flag.NewFlagSet("diasso-scan", flag.ContinueOnError)
 	version := fset.Bool("version", false, "print the version and exit")
 	out := fset.String("out", "diasso-scan", "directory to write the reports into")
@@ -46,8 +59,9 @@ func runScanner(args []string, stdout io.Writer) error {
 	diff := fset.String("diff", "", "previous ai-subprocessors.json: also write ai-subprocessors-changes.md listing added/removed providers")
 	cyclonedx := fset.Bool("cyclonedx", false, "also write "+scanner.CycloneDXName+", a CycloneDX 1.6 AI-BOM (vendors as services, models, AI packages, with file:line evidence)")
 	failOnAdded := fset.Bool("fail-on-added", false, "with --diff, exit 3 when a provider was added, as a subprocessor, unlisted endpoint or customer-key provider (CI change-notice gate)")
+	failOnEnding := fset.Int("fail-on-ending", -1, "exit 4 when product code calls a model that its vendor stops within this many `days`, or already stopped (0: only those past their date)")
 	fset.Usage = func() {
-		fmt.Fprintf(fset.Output(), "Usage: diasso-scan [PATH] [flags]\n\nScans PATH (default: the current directory) and writes the reports into --out.\nSubcommands: mcp (MCP server), push drata (send the report to Drata; see push drata -h).\n\nFlags:\n")
+		fmt.Fprintf(fset.Output(), "Usage: diasso-scan [PATH] [flags]\n\nScans PATH (default: the current directory) and writes the reports into --out.\nSubcommands: end-date MODEL... (when a vendor stops a model), mcp (MCP server), push drata (send the report to Drata; see push drata -h).\n\nFlags:\n")
 		fset.PrintDefaults()
 	}
 	var ignore globList
@@ -71,6 +85,9 @@ func runScanner(args []string, stdout io.Writer) error {
 	}
 	if *failOnAdded && *diff == "" {
 		return errors.New("--fail-on-added needs --diff PREVIOUS.json")
+	}
+	if *failOnEnding < -1 {
+		return errors.New("--fail-on-ending needs a number of days, 0 or more")
 	}
 	if len(pos) > 1 {
 		return fmt.Errorf("one path at most, got %d", len(pos))
@@ -199,6 +216,13 @@ func runScanner(args []string, stdout io.Writer) error {
 			fmt.Fprintf(os.Stderr, "diasso-scan: note: %s\n", s.Text)
 		}
 	}
+	var ending error
+	if *failOnEnding >= 0 {
+		for _, text := range scanner.Ending(inv, *failOnEnding) {
+			fmt.Fprintf(stdout, "ending: %s\n", text)
+			ending = errEnding
+		}
+	}
 	starHint(os.Stderr, subs)
 	if inv.SizeLimited > 0 {
 		fmt.Fprintf(os.Stderr, "diasso-scan: warning: %d file(s) over the size limits were skipped or cut short, so AI use in them may be missing: %s (see truncated in ai-subprocessors.json)\n", inv.SizeLimited, strings.ReplaceAll(strings.Join(scanner.SizeSkipped(inv, 3), ", "), "`", ""))
@@ -213,7 +237,7 @@ func runScanner(args []string, stdout io.Writer) error {
 				return err
 			}
 		}
-		return nil
+		return ending
 	}
 	if n := scanner.VersionNote(prev, inv); n != "" {
 		fmt.Fprintf(os.Stderr, "diasso-scan: note: %s\n", n)
@@ -233,7 +257,7 @@ func runScanner(args []string, stdout io.Writer) error {
 	if added && *failOnAdded {
 		return errNewSubprocessor
 	}
-	return nil
+	return ending
 }
 
 // releaseVersion overrides the stamped version: scripts/regen_examples.sh
@@ -245,7 +269,7 @@ var releaseVersion string
 // the checklist in scripts/build_scanner_export.sh). pre-commit builds the
 // hook from a tagless shallow clone, so Go stamps a pseudo-version
 // (v0.0.0-20261223075945-1b2c34060b76); the header shows this instead.
-const lastRelease = "v0.5.43"
+const lastRelease = "v0.5.44"
 
 // pseudoRe: a Go pseudo-version (vX.Y.Z-[pre.]yyyymmddhhmmss-<12 hex>).
 var pseudoRe = regexp.MustCompile(`^v\d+\.\d+\.\d+-(?:[\w.]+\.)?(?:0\.)?\d{14}-[0-9a-f]{12}(?:\+dirty)?$`)
@@ -275,7 +299,7 @@ func stampedVersion(v string) string {
 func runMCP(dirs []string, stdin io.Reader, stdout io.Writer) error {
 	for _, d := range dirs {
 		if strings.HasPrefix(d, "-") {
-			fmt.Fprintf(os.Stderr, "Usage: diasso-scan mcp [DIR...]\n\nRuns an MCP server on stdio for coding agents (Claude Code, Cursor, VS Code).\nTools: scan_ai_vendors, ai_subprocessor_table, ai_questionnaire_draft.\nDIR: directories the tools may scan (default: the current directory). Read-only.\n")
+			fmt.Fprintf(os.Stderr, "Usage: diasso-scan mcp [DIR...]\n\nRuns an MCP server on stdio for coding agents (Claude Code, Cursor, VS Code).\nTools: scan_ai_vendors, ai_subprocessor_table, ai_questionnaire_draft, ai_bom, model_end_date.\nDIR: directories the tools may scan (default: the current directory). Read-only.\n")
 			if d == "-h" || d == "-help" || d == "--help" {
 				return nil
 			}

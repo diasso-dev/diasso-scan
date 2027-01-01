@@ -32,7 +32,7 @@ var mcpVersions = []string{"2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05
 // mcpMaxText caps one tool answer (Claude Code warns above ~25k tokens).
 const mcpMaxText = 80_000
 
-const mcpInstructions = "Diasso Scan reads a code repository on this machine and lists the AI vendors and models it uses, with the file and line for each. It covers LLM APIs (OpenAI, Anthropic, Amazon Bedrock, Google Gemini, Vertex AI, Azure OpenAI, Mistral, Cohere and others), embeddings, speech, vector databases, web search APIs, LLM tracing and agent sandboxes. Use it for questions such as which AI vendors and models a repo uses, where the code calls an LLM, which model ids are in it, and which outside AI services get prompts or user data. It also shows the shutdown date for models whose vendor has published one. It can draft an AI subprocessor list and answers to the AI section of a security questionnaire, and return a CycloneDX 1.6 AI-BOM. The command line version (uvx diasso-scan) can also fail a CI job when a change adds an AI vendor (--diff with --fail-on-added). The scan reads files only. It shows what the code sends. It can't show contract terms or account settings, so treat the results as a draft. What each vendor keeps from API calls is at https://diasso.dev/providers/, with links to the vendor's own pages."
+const mcpInstructions = "Diasso Scan reads a code repository on this machine and lists the AI vendors and models it uses, with the file and line for each. It covers LLM APIs (OpenAI, Anthropic, Amazon Bedrock, Google Gemini, Vertex AI, Azure OpenAI, Mistral, Cohere and others), embeddings, speech, vector databases, web search APIs, LLM tracing and agent sandboxes. Use it for questions such as which AI vendors and models a repo uses, where the code calls an LLM, which model ids are in it, and which outside AI services get prompts or user data. It also shows the shutdown date for models whose vendor has published one, and model_end_date checks a model id before you write it in code. It can draft an AI subprocessor list and answers to the AI section of a security questionnaire, and return a CycloneDX 1.6 AI-BOM. The command line version (uvx diasso-scan) can also fail a CI job when a change adds an AI vendor (--diff with --fail-on-added). The scan reads files only. It shows what the code sends. It can't show contract terms or account settings, so treat the results as a draft. What each vendor keeps from API calls is at https://diasso.dev/providers/, with links to the vendor's own pages."
 
 type mcpTool struct {
 	name, desc string
@@ -49,6 +49,11 @@ var mcpTools = []mcpTool{
 	{"ai_bom", "Returns an AI bill of materials for the repository as CycloneDX 1.6 JSON: the AI vendors the code uses as services, each model id as a machine-learning-model component, and the AI packages, with the file and line for each. Use it for questions such as 'make an AI-BOM' and 'which models are in this repo, in SBOM format'. Reads files only and writes nothing to disk.",
 		func(inv *Inventory) (string, error) { return mcpBOM(inv) }},
 }
+
+// endDateTool needs no repository, so it is not in mcpTools.
+const endDateTool = "model_end_date"
+
+const endDateDesc = "Says when the vendor stops a model, before you put its name in code. Use it each time you write, suggest or change a model id, such as gpt-4o, claude-sonnet-4-5 or gemini-2.5-pro: your own training data may have a model that is off by now. Also for 'is gpt-4o deprecated' and 'what replaces this model'. Give one or more model ids. For each you get the date, the replacement the vendor names and the vendor's page, or that no end date is known. Covers the vendors' own APIs, and not Azure OpenAI, Amazon Bedrock or Vertex AI. The dates come with this version of the tool, so nothing is looked up online."
 
 type mcpMsg struct {
 	JSONRPC string          `json:"jsonrpc"`
@@ -221,6 +226,18 @@ func (s *MCPServer) handle(m mcpMsg) {
 				"annotations": map[string]any{"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false},
 			})
 		}
+		tools = append(tools, map[string]any{
+			"name":        endDateTool,
+			"description": endDateDesc,
+			"inputSchema": map[string]any{
+				"type":     "object",
+				"required": []string{"models"},
+				"properties": map[string]any{
+					"models": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Model ids as written in code, e.g. [\"gpt-4o\", \"claude-sonnet-4-5\"]."},
+				},
+			},
+			"annotations": map[string]any{"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false},
+		})
 		s.send(m.ID, map[string]any{"tools": tools}, nil)
 	case "tools/call":
 		var p struct {
@@ -228,10 +245,25 @@ func (s *MCPServer) handle(m mcpMsg) {
 			Arguments struct {
 				Path   string   `json:"path"`
 				Ignore []string `json:"ignore"`
+				Models []string `json:"models"`
 			} `json:"arguments"`
 		}
 		if err := json.Unmarshal(m.Params, &p); err != nil {
 			s.send(m.ID, nil, &rpcError{-32602, "invalid params"})
+			return
+		}
+		if p.Name == endDateTool {
+			var lines []string
+			for _, id := range p.Arguments.Models[:min(len(p.Arguments.Models), 50)] {
+				if id = strings.TrimSpace(id); id != "" && len(id) <= 200 {
+					lines = append(lines, EndDate(id))
+				}
+			}
+			res := map[string]any{"content": []any{map[string]any{"type": "text", "text": strings.Join(lines, "\n")}}}
+			if lines == nil {
+				res = map[string]any{"content": []any{map[string]any{"type": "text", "text": "diasso-scan: give at least one model id in models"}}, "isError": true}
+			}
+			s.send(m.ID, res, nil)
 			return
 		}
 		for _, t := range mcpTools {

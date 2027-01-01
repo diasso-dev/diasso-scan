@@ -20,7 +20,7 @@ func isAnchor(f Finding) bool {
 	case "vendor-call", "endpoint", "call":
 		return true
 	case "model":
-		return f.liteRoute || f.lcRoute || f.pydRoute || f.msRoute
+		return f.liteRoute || f.lcRoute || f.pydRoute || f.msRoute || f.setRoute
 	case "env":
 		return kindOf(f.Provider) == "observability" && !f.tmpl
 	}
@@ -72,7 +72,31 @@ func summarize(fs []Finding) []Provider {
 			ownUse[f.Provider] = true
 		}
 	}
+	// Models called outside the product (scripts, notebooks, examples): a call there stops working on the same day.
+	// Only a file with a client call of the same vendor counts, not a list of names.
+	devCall, devModels := map[string]bool{}, map[string]map[string]string{}
+	for _, f := range fs {
+		if f.Dev && (f.Kind == "vendor-call" || f.Kind == "call" || f.Kind == "endpoint") {
+			devCall[f.Provider+" "+f.File] = true
+		}
+	}
+	for _, f := range fs {
+		m := f.Model
+		if f.Kind == "model" {
+			m = f.Match
+		}
+		if !f.Dev || m == "" || f.Provider == "" || !devCall[f.Provider+" "+f.File] {
+			continue
+		}
+		if devModels[f.Provider] == nil {
+			devModels[f.Provider] = map[string]string{}
+		}
+		if devModels[f.Provider][m] == "" {
+			devModels[f.Provider][m] = f.File
+		}
+	}
 	devFile := map[string]bool{}
+	springOnly := map[string]bool{} // all stated purposes come from Spring AI's voice models: what the model names say counts too
 	for _, f := range fs {
 		if f.Provider == "" {
 			continue
@@ -91,9 +115,15 @@ func summarize(fs []Finding) []Provider {
 		}
 		if f.Purpose != "" {
 			p.Purposes = addU(p.Purposes, f.Purpose)
+			if only, seen := springOnly[f.Provider]; !seen || only {
+				springOnly[f.Provider] = f.spring != ""
+			}
 		}
 		if f.Kind == "model" {
 			p.Models = addU(p.Models, f.Match)
+			if f.libNote != "" && !strings.Contains(p.Note, "It uses its default there, "+f.Match) {
+				p.Note = strings.TrimSpace(p.Note + " " + f.libNote)
+			}
 			if f.lcDefault && !strings.Contains(p.Note, lcOpenAIModel) {
 				p.Note = strings.TrimSpace(p.Note + " LangChain's OpenAI() is called without a model at " + f.File + ":" + strconv.Itoa(f.Line) + ". It uses its default there, " + lcOpenAIModel + ".")
 			}
@@ -150,6 +180,12 @@ func summarize(fs []Finding) []Provider {
 		}
 		if len(p.Purposes) == 0 {
 			p.Purposes = []string{defaultPurpose(p)}
+		} else if springOnly[id] {
+			rest := *p
+			rest.Models = slices.DeleteFunc(slices.Clone(p.Models), func(m string) bool { return springVoiceRange[m] != "" })
+			if d := defaultPurpose(&rest); !strings.Contains(d, "not determined") {
+				p.Purposes = addU(p.Purposes, d)
+			}
 		}
 		for _, s := range []*[]string{&p.Purposes, &p.Models, &p.Regions, &p.Endpoints, &p.DataCategories, &p.Flags, &p.Files} {
 			if *s == nil {
@@ -159,6 +195,16 @@ func summarize(fs []Finding) []Provider {
 		}
 		if p.Subprocessor {
 			p.Shutdowns = shutdowns(id, p.Models)
+			for _, m := range p.Models { // said once, about the product
+				delete(devModels[id], m)
+			}
+		}
+		p.Shutdowns = append(p.Shutdowns, devShutdowns(id, devModels[id])...)
+		if id == "openai" {
+			p.Shutdowns = append(p.Shutdowns, translationsEnded(p, fs)...)
+		}
+		if id == "github-models" {
+			p.Shutdowns = append(p.Shutdowns, ghEnded(p, fs)...)
 		}
 		sort.SliceStable(p.Files, func(a, b int) bool { return !devFile[p.Files[a]] && devFile[p.Files[b]] }) // product files first (#46)
 		out = append(out, *p)

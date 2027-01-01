@@ -10,8 +10,8 @@
   "truncated": [
     "scripts/pattern_descriptions/pattern_extracts.json: skipped, data file larger than 256 KB"
   ],
-  "tool_version": "v0.5.43",
-  "rules_version": 48,
+  "tool_version": "v0.5.44",
+  "rules_version": 49,
   "providers": [
     {
       "id": "aimlapi",
@@ -144,7 +144,7 @@
           "date": "2027-01-22",
           "replacement": "claude-opus-5-6 or claude-opus-5-5",
           "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-          "text": "Anthropic stops serving claude-opus-4-5 on the Claude API on 2027-01-22. Anthropic names claude-opus-5-6 or claude-opus-5-5 as the replacement. Source: https://platform.claude.com/docs/en/about-claude/model-deprecations (read 2026-12-30)."
+          "text": "Anthropic stops serving claude-opus-4-5 on the Claude API on 2027-01-22. Anthropic names claude-opus-5-6 or claude-opus-5-5 as the replacement. Source: https://platform.claude.com/docs/en/about-claude/model-deprecations (read 2027-01-01)."
         },
         {
           "models": [
@@ -153,7 +153,7 @@
           "date": "2026-11-30",
           "replacement": "claude-sonnet-5-6",
           "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-          "text": "Anthropic stopped serving claude-sonnet-4-5 on the Claude API on 2026-11-30. Anthropic names claude-sonnet-5-6 as the replacement. Source: https://platform.claude.com/docs/en/about-claude/model-deprecations (read 2026-12-30)."
+          "text": "Anthropic stopped serving claude-sonnet-4-5 on the Claude API on 2026-11-30. Anthropic names claude-sonnet-5-6 as the replacement. Source: https://platform.claude.com/docs/en/about-claude/model-deprecations (read 2027-01-01)."
         },
         {
           "models": [
@@ -162,7 +162,7 @@
           "date": "2026-08-05",
           "replacement": "claude-opus-4-8",
           "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-          "text": "Anthropic stopped serving claude-opus-4-1 on the Claude API on 2026-08-05. Anthropic names claude-opus-4-8 as the replacement. Source: https://platform.claude.com/docs/en/about-claude/model-deprecations (read 2026-12-30)."
+          "text": "Anthropic stopped serving claude-opus-4-1 on the Claude API on 2026-08-05. Anthropic names claude-opus-4-8 as the replacement. Source: https://platform.claude.com/docs/en/about-claude/model-deprecations (read 2027-01-01)."
         },
         {
           "models": [
@@ -171,7 +171,7 @@
           "date": "2026-06-15",
           "replacement": "claude-sonnet-5-5",
           "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-          "text": "Anthropic stopped serving claude-sonnet-4-0 on the Claude API on 2026-06-15. Anthropic names claude-sonnet-5-5 as the replacement. Source: https://platform.claude.com/docs/en/about-claude/model-deprecations (read 2026-12-30)."
+          "text": "Anthropic stopped serving claude-sonnet-4-0 on the Claude API on 2026-06-15. Anthropic names claude-sonnet-5-5 as the replacement. Source: https://platform.claude.com/docs/en/about-claude/model-deprecations (read 2027-01-01)."
         },
         {
           "models": [
@@ -180,7 +180,7 @@
           "date": "2026-06-15",
           "replacement": "claude-opus-4-8",
           "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-          "text": "Anthropic stopped serving claude-opus-4-0 on the Claude API on 2026-06-15. Anthropic names claude-opus-4-8 as the replacement. Source: https://platform.claude.com/docs/en/about-claude/model-deprecations (read 2026-12-30)."
+          "text": "Anthropic stopped serving claude-opus-4-0 on the Claude API on 2026-06-15. Anthropic names claude-opus-4-8 as the replacement. Source: https://platform.claude.com/docs/en/about-claude/model-deprecations (read 2027-01-01)."
         }
       ],
       "regions": [],
@@ -396,12 +396,22 @@
       "model_shutdowns": [
         {
           "models": [
+            "gemini-3.5-flash"
+          ],
+          "date": "2026-10-08",
+          "replacement": "gemini-3.6-flash",
+          "source": "https://ai.google.dev/gemini-api/docs/changelog",
+          "text": "From 2026-10-08, Google answers calls to gemini-3.5-flash on the Gemini API with gemini-3.6-flash. Source: https://ai.google.dev/gemini-api/docs/changelog (read 2027-01-01).",
+          "rerouted": true
+        },
+        {
+          "models": [
             "gemini-3-pro-preview"
           ],
           "date": "2026-03-09",
           "replacement": "gemini-3.1-pro-preview",
           "source": "https://ai.google.dev/gemini-api/docs/deprecations",
-          "text": "Google stopped serving gemini-3-pro-preview on the Gemini API on 2026-03-09. Google names gemini-3.1-pro-preview as the replacement. Source: https://ai.google.dev/gemini-api/docs/deprecations (read 2026-12-30)."
+          "text": "Google stopped serving gemini-3-pro-preview on the Gemini API on 2026-03-09. Google names gemini-3.1-pro-preview as the replacement. Source: https://ai.google.dev/gemini-api/docs/deprecations (read 2027-01-01)."
         }
       ],
       "regions": [],
@@ -471,6 +481,26 @@
         "deepseek-ai/DeepSeek-V3.2",
         "llama-3.3-70b-versatile",
         "qwen-2.5-coder-32b"
+      ],
+      "model_shutdowns": [
+        {
+          "models": [
+            "llama-3.3-70b-versatile"
+          ],
+          "date": "2026-08-16",
+          "replacement": "openai/gpt-oss-120b",
+          "source": "https://console.groq.com/docs/deprecations",
+          "text": "Groq stopped serving llama-3.3-70b-versatile on the Groq API on 2026-08-16. Groq names openai/gpt-oss-120b as the replacement. This is for the free and developer tiers: Groq says enterprise customers with a committed-spend contract are not affected. Source: https://console.groq.com/docs/deprecations (read 2026-12-31)."
+        },
+        {
+          "models": [
+            "qwen-2.5-coder-32b"
+          ],
+          "date": "2025-04-14",
+          "replacement": "openai/gpt-oss-120b",
+          "source": "https://console.groq.com/docs/deprecations",
+          "text": "Groq stopped serving qwen-2.5-coder-32b on the Groq API on 2025-04-14. Groq names openai/gpt-oss-120b as the replacement. Source: https://console.groq.com/docs/deprecations (read 2026-12-31)."
+        }
       ],
       "regions": [],
       "endpoints": [
@@ -628,7 +658,7 @@
           "date": "2027-02-26",
           "replacement": "gpt-live-transcribe or gpt-transcribe",
           "source": "https://developers.openai.com/api/docs/deprecations",
-          "text": "OpenAI stops serving gpt-4o-mini-transcribe, gpt-4o-transcribe, whisper-1 on the OpenAI API on 2027-02-26. OpenAI names gpt-live-transcribe or gpt-transcribe as the replacement. Source: https://developers.openai.com/api/docs/deprecations (read 2026-12-30)."
+          "text": "OpenAI stops serving gpt-4o-mini-transcribe, gpt-4o-transcribe, whisper-1 on the OpenAI API on 2027-02-26. OpenAI names gpt-live-transcribe or gpt-transcribe as the replacement. Source: https://developers.openai.com/api/docs/deprecations (read 2027-01-01)."
         },
         {
           "models": [
@@ -637,7 +667,7 @@
           "date": "2026-12-11",
           "replacement": "gpt-6.2-sol",
           "source": "https://developers.openai.com/api/docs/deprecations",
-          "text": "OpenAI stopped serving gpt-5 on the OpenAI API on 2026-12-11. OpenAI names gpt-6.2-sol as the replacement. Source: https://developers.openai.com/api/docs/deprecations (read 2026-12-30)."
+          "text": "OpenAI said it would stop serving gpt-5 on the OpenAI API on 2026-12-11, and that date has passed. OpenAI names gpt-6.2-sol as the replacement. Source: https://developers.openai.com/api/docs/deprecations (read 2027-01-01)."
         },
         {
           "models": [
@@ -646,7 +676,7 @@
           "date": "2026-12-11",
           "replacement": "gpt-6-luna",
           "source": "https://developers.openai.com/api/docs/deprecations",
-          "text": "OpenAI stopped serving gpt-5-nano on the OpenAI API on 2026-12-11. OpenAI names gpt-6-luna as the replacement. Source: https://developers.openai.com/api/docs/deprecations (read 2026-12-30)."
+          "text": "OpenAI said it would stop serving gpt-5-nano on the OpenAI API on 2026-12-11, and that date has passed. OpenAI names gpt-6-luna as the replacement. Source: https://developers.openai.com/api/docs/deprecations (read 2027-01-01)."
         },
         {
           "models": [
@@ -656,7 +686,7 @@
           "date": "2026-07-23",
           "replacement": "gpt-5.6-terra",
           "source": "https://developers.openai.com/api/docs/deprecations",
-          "text": "OpenAI stopped serving gpt-4o-mini-search-preview-2025-03-11, gpt-4o-search-preview-2025-03-11 on the OpenAI API on 2026-07-23. OpenAI names gpt-5.6-terra as the replacement. Source: https://developers.openai.com/api/docs/deprecations (read 2026-12-30)."
+          "text": "OpenAI stopped serving gpt-4o-mini-search-preview-2025-03-11, gpt-4o-search-preview-2025-03-11 on the OpenAI API on 2026-07-23. OpenAI names gpt-5.6-terra as the replacement. Source: https://developers.openai.com/api/docs/deprecations (read 2027-01-01)."
         }
       ],
       "regions": [],
@@ -1039,6 +1069,28 @@
         "grok-4-1-fast-non-reasoning",
         "grok-4-fast-non-reasoning",
         "grok-code-fast-1"
+      ],
+      "model_shutdowns": [
+        {
+          "models": [
+            "grok-4-0709",
+            "grok-4-1-fast-non-reasoning",
+            "grok-4-fast-non-reasoning"
+          ],
+          "date": "2026-05-15",
+          "replacement": "grok-4.3",
+          "source": "https://docs.x.ai/developers/migration/may-15-retirement",
+          "text": "From 2026-05-15, xAI answers calls to grok-4-0709, grok-4-1-fast-non-reasoning, grok-4-fast-non-reasoning on the xAI API with grok-4.3. Source: https://docs.x.ai/developers/migration/may-15-retirement (read 2027-01-01).",
+          "rerouted": true
+        },
+        {
+          "models": [
+            "grok-code-fast-1"
+          ],
+          "date": "2026-05-15",
+          "source": "https://docs.x.ai/developers/migration/may-15-retirement",
+          "text": "xAI stopped serving grok-code-fast-1 on the xAI API on 2026-05-15. Source: https://docs.x.ai/developers/migration/may-15-retirement (read 2027-01-01)."
+        }
       ],
       "regions": [],
       "endpoints": [

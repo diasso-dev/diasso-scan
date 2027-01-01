@@ -14,7 +14,7 @@ var jvmArtifactRe = regexp.MustCompile(`\b(spring-ai-[\w.-]+|langchain4j-[\w.-]+
 // jvmImportRe / jvmSDKs: the AI SDKs known by a Java or Kotlin import, by
 // package: the vendor and the artifact that declares it.
 var (
-	jvmImportRe = regexp.MustCompile(`^\s*import\s+(?:static\s+)?(com\.google\.genai|com\.cohere\.api)\.`)
+	jvmImportRe = hinted(`^\s*import\s+(?:static\s+)?(com\.google\.genai|com\.cohere\.api)\.`)
 	jvmSDKs     = map[string]struct{ id, artifact string }{"com.google.genai": {"google-gemini", "google-genai"}, "com.cohere.api": {"cohere", "cohere-java"}}
 )
 
@@ -92,6 +92,7 @@ type springKey struct {
 	line    int
 	id, key string
 	base    string // a base-url key: the vendor its literal host belongs to
+	voice   string // what it says about a voice model (springVoice); id is the half
 }
 
 var (
@@ -123,12 +124,28 @@ func springKeys(raw []string) (out []springKey) {
 		full := strings.ToLower(strings.Join(p, "."))
 		if k := springKeyRe.FindStringSubmatch(full); k != nil {
 			if id := jvmProvider(k[1]); id != "" {
-				out = append(out, springKey{i, id, full, ""})
+				out = append(out, springKey{line: i, id: id, key: full})
+			}
+		}
+		if k := springKeyAudio.FindStringSubmatch(full); k != nil && (k[2] == "" || k[1] != "") {
+			v := springKey{line: i, id: k[1], voice: "spring-set"}
+			if k[2] == "" {
+				v.voice = "spring-addr"
+				if h := hostPortRe.FindStringSubmatch(argValue(l[len(m[0]):])); h != nil {
+					if t := hostTarget(strings.ToLower(h[1]), h[2]); t == "openai" {
+						v.voice = ""
+					} else if k[1] == "" && byID[t] != nil && byID[t].Kind == "llm" {
+						v.voice = "spring-moved" // the base rule below names the vendor, placeDefaults moves the call
+					}
+				}
+			}
+			if v.voice != "" {
+				out = append(out, v)
 			}
 		}
 		if k := springBaseRe.FindStringSubmatch(full); k != nil {
 			if h := hostPortRe.FindStringSubmatch(argValue(l[len(m[0]):])); h != nil {
-				out = append(out, springKey{i, k[1], full, hostTarget(strings.ToLower(h[1]), h[2])})
+				out = append(out, springKey{line: i, id: k[1], key: full, base: hostTarget(strings.ToLower(h[1]), h[2])})
 			}
 		}
 	}

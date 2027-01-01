@@ -157,11 +157,13 @@ func TestRegressFlags(t *testing.T) {
 }
 
 // TestRegressNoLeaks: env-file values and model-shaped junk never reach any
-// output (M3, L1, L2). Secret-looking values are assembled at runtime.
+// output (M3, L1, L2). The one exception since 2026-12-31: a model id under a
+// setting named for a model (LLM_MODEL), when the code has it too. It is read
+// from the code; one that only the env file has stays out. Secret-looking values are assembled at runtime.
 func TestRegressNoLeaks(t *testing.T) {
 	key := "sk-" + "proj-" + strings.Repeat("Q7x", 14)
 	inv, out := scanTree(t, map[string]string{
-		".env.production": "OPENAI_API_KEY=" + key + "\nDB_PASSWORD=claude-s3cr3t-Passw0rd\nLLM_MODEL=gpt-4o-2024-08-06\nPLAIN=claude-3-opus-20240229\n",
+		".env.production": "OPENAI_API_KEY=" + key + "\nDB_PASSWORD=claude-s3cr3t-Passw0rd\nLLM_MODEL=gpt-4o-2024-08-06\nFALLBACK_MODEL=gpt-4o-2024-05-13\nPLAIN=claude-3-opus-20240229\n",
 		"src/models.py": "import openai\nc = openai.OpenAI()\n" +
 			"a = \"huggingface/SECRET-VALUE-C3x9\"\nb = \"openrouter/Passw0rd-xyz-secret\"\nd = \"openai/v1.0\"\n" +
 			"e = \"gpt-4o-hunter2-db-password\"\nf = \"claude-internal-ticket-PROJ-1234\"\ng = \"gemini-SECRET-token-xyz9\"\n" +
@@ -171,10 +173,13 @@ func TestRegressNoLeaks(t *testing.T) {
 		"docker-compose.yml":           "services:\n  app:\n    image: gemini-fullstack-langgraph\n",
 	})
 	for _, leak := range []string{key[8:], "s3cr3t", "SECRET", "Passw0rd", "hunter2", "PROJ-1234", "openai/v1.0",
-		"claude-3-opus-20240229", "gpt-4o-2024-08-06", "gemini-chatbot", "claude-review", "gemini-fullstack"} {
+		"claude-3-opus-20240229", "gpt-4o-2024-05-13", "gemini-chatbot", "claude-review", "gemini-fullstack"} {
 		if strings.Contains(out, leak) {
 			t.Errorf("output contains %q", leak)
 		}
+	}
+	if !contains(modelsOf(inv, "openai"), "gpt-4o-2024-08-06") {
+		t.Error("LLM_MODEL in .env.production hides the same model in the code")
 	}
 	if !strings.Contains(out, "OpenAI-format API key literal") {
 		t.Error("key in .env.production not reported by type")

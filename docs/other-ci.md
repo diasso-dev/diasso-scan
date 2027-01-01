@@ -24,7 +24,7 @@ pipelines:
       - step:
           name: AI vendors
           script:
-            - pip install -q diasso-scan==0.5.43
+            - pip install -q diasso-scan==0.5.44
             - diasso-scan . --out ai-vendors --diff .ci/ai-subprocessors.json --fail-on-added
           artifacts:
             upload:
@@ -42,7 +42,7 @@ pipelines:
 pool:
   vmImage: ubuntu-latest
 steps:
-  - script: pipx run diasso-scan==0.5.43 . --out ai-vendors --diff .ci/ai-subprocessors.json --fail-on-added
+  - script: pipx run diasso-scan==0.5.44 . --out ai-vendors --diff .ci/ai-subprocessors.json --fail-on-added
     displayName: AI vendors
   - publish: ai-vendors
     artifact: ai-vendors
@@ -62,7 +62,7 @@ pipeline {
       steps {
         sh '''
           python -m venv /tmp/ds
-          /tmp/ds/bin/pip install -q diasso-scan==0.5.43
+          /tmp/ds/bin/pip install -q diasso-scan==0.5.44
           /tmp/ds/bin/diasso-scan . --out ai-vendors --diff .ci/ai-subprocessors.json --fail-on-added
         '''
       }
@@ -85,7 +85,7 @@ jobs:
       - image: cimg/python:3.12
     steps:
       - checkout
-      - run: pip install -q diasso-scan==0.5.43
+      - run: pip install -q diasso-scan==0.5.44
       - run: diasso-scan . --out ai-vendors --diff .ci/ai-subprocessors.json --fail-on-added
       - store_artifacts:
           path: ai-vendors
@@ -102,7 +102,7 @@ steps:
   - label: AI vendors
     command: >-
       docker run --rm -u "$$(id -u):$$(id -g)" -v "$$PWD:/src"
-      registry.gitlab.com/diasso-dev1/diasso-scan:v0.5.43
+      registry.gitlab.com/diasso-dev1/diasso-scan:v0.5.44
       . --out ai-vendors --diff .ci/ai-subprocessors.json --fail-on-added
     artifact_paths: ai-vendors/**
 ```

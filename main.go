@@ -35,6 +35,9 @@ func main() {
 	case errors.Is(err, errNewSubprocessor):
 		fmt.Fprintf(os.Stderr, "diasso-scan: %v\n", err)
 		os.Exit(3)
+	case errors.Is(err, errEnding):
+		fmt.Fprintf(os.Stderr, "diasso-scan: %v\n", err)
+		os.Exit(4)
 	default:
 		fmt.Fprintf(os.Stderr, "diasso-scan: %v\n", err)
 		os.Exit(1)

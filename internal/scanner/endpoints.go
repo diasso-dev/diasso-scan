@@ -1,6 +1,8 @@
 package scanner
 
 import (
+	"path"
+	"regexp"
 	"strings"
 )
 
@@ -10,6 +12,9 @@ import (
 // or client argument, a base-URL setting, or a name that reaches one in this
 // file. Anywhere else (a comparison, a host table) it is a "host" mention.
 func (l *lineScan) urls() {
+	if !strings.Contains(l.line, "://") { // putting x0tmpl in for a template never makes one
+		return
+	}
 	tline, tlow := l.line, l.low
 	if tmplHostRe.in(l.line, l.low) != "" {
 		tline = tmplHostRe.ReplaceAllString(l.line, "x0tmpl")
@@ -92,7 +97,7 @@ func (l *lineScan) urlSent(u *urlRead) {
 	u.canSend = l.canSend && !(u.id != "" && vendorPageRe.MatchString(u.path))
 	siteRoot := strings.Trim(u.path, "/") == "" && strings.TrimPrefix(u.host, "www.") == regDomain(u.host)
 	u.sent = u.canSend && sentAt(l.lines, l.i, u.text, u.at[0], (u.id != "" && !siteRoot || apiURLRe.MatchString(u.host+u.path)) && !webHost(u.host))
-	u.sent = u.sent || l.jsonBase && u.id != "" && baseKeyRe.MatchString(u.pre) ||
+	u.sent = u.sent || l.jsonFile && u.id != "" && baseKeyRe.MatchString(u.pre) && (l.jsonBase || !l.dataOnly && jsonKeyEnv(l.lines, l.i, u.at[0])) ||
 		l.camundaREST && u.id != "" && camundaValueRe.MatchString(u.pre)
 	// addr: set under a base-URL key. The slot of an address parameter
 	// (W1) sends the value but is not addr: a helper's endpoint
@@ -107,8 +112,21 @@ func (l *lineScan) urlSent(u *urlRead) {
 	if u.canSend && !u.sent && l.code && u.id != "" && !webHost(u.host) && (returnedAndSent(l.lines, l.i, u.pre) || tableSent(l.lines, l.i, u.pre)) {
 		u.sent = true // fetch(runtimeUrl(region)), with runtimeUrl returning this URL; fetch(HOSTS[name])
 	}
+	if u.canSend && !u.sent && l.kind == "go" && !csFile(l.rel) && u.id != "" && !siteRoot && !webHost(u.host) && !modelListPathRe.MatchString(u.path) && goSent(l.lines, l.i, u.at[0]) {
+		u.sent = true // u, err := url.Parse("https://..."); http.NewRequest("POST", u.String(), body)
+	}
+	if u.canSend && !u.sent && u.id != "" && !siteRoot && !webHost(u.host) && !modelListPathRe.MatchString(u.path) && csFile(l.rel) && csSent(l.lines, l.i, u.at[0]) {
+		u.sent = true // public string BaseUri { get; set; } = "https://..."; await PostJson(client, "https://...", body)
+	}
 	if u.canSend && !u.sent {
 		u.name = assignedName(l.lines, l.i, u.text, u.at[0])
+		if u.name != "" && u.id != "" && csFile(l.rel) && csOwnVar(l.lines, l.i, u.at[0]) {
+			u.name = "" // csSent has looked at all it reaches
+		}
+	}
+	if inWatchTable(l.lines, l.i) { // a service it recognises, not one it calls
+		u.sent, u.addr, u.name = false, false, ""
+		l.hosts[u.host] = l.hosts[u.host] || u.id == "" // no outbound host either (stringLiterals)
 	}
 	if u.id != "" && !u.sent && u.name == "" && webHost(u.host) {
 		u.id = "" // a consumer web host counts only as a request URL
@@ -148,7 +166,7 @@ func (l *lineScan) urlFinding(u *urlRead) Finding {
 	// Anywhere else an unlisted host is an AI endpoint only when its call
 	// site carries an AI payload or path (bench bug 1): a weather,
 	// Airtable or login request in an AI tool is another outbound host.
-	e.aiSig = !e.aiOnly || aiHostRe.MatchString(u.host) || aiSigPathRe.MatchString(u.path) || aiCallSite(l.lines, l.i)
+	e.aiSig = !e.aiOnly || aiHostRe.MatchString(u.host) || aiSigPathRe.MatchString(u.path) || aiCallSite(l.lines, l.i) || u.addr && inVendorTable(l.lines, l.i)
 	if e.aiOnly && u.sent && (!e.aiSig || shareHostRe.MatchString(u.host)) && !u.vend {
 		e.Kind, e.Provider = "outbound-host", ""
 	}
@@ -184,6 +202,10 @@ func (l *lineScan) urlKind(u *urlRead, e *Finding) {
 	if e.Kind == "host" && u.canSend && l.code && !webHost(u.host) && !strings.HasPrefix(u.id, "endpoint:") && !modelListPathRe.MatchString(u.path) && !modelCatalogFileRe.MatchString(u.path) {
 		if fn := returnedBy(l.lines, l.i, u.pre); fn != "" {
 			e.xname, e.xregion = fn+"(", u.region
+		} else if jvmFile(l.rel) {
+			e.xenum, e.xregion = enumAddress(l.lines, l.i, strings.Index(l.line, u.text[u.at[0]:u.at[1]])), u.region
+		} else if m := phpFormRe.FindStringSubmatch(u.pre); m != nil && path.Ext(l.rel) == ".php" {
+			e.xform, e.xregion = m[1], u.region
 		}
 	}
 	if u.site {
@@ -249,12 +271,17 @@ func (l *lineScan) stringLiterals() {
 				l.add(e)
 			}
 		}
+		if m := pydPrefixRe.FindStringSubmatch(lit); m != nil && l.kind == "py" && l.pydFile && pydPrefix[m[1]] != "" {
+			l.add(l.f("vendor-call", pydPrefix[m[1]], "Pydantic AI "+m[1]+":<model>"))
+		}
 		if mf, ok := classifyModel(lit); ok && l.readsModels() {
 			mf.File, mf.Line = l.rel, l.ln
 			// help or example text: "e.g. 'anthropic/claude-x'", placeholder="openai/gpt-4o-mini"
 			mf.text = l.code && (inLiteral(l.line[:litAt[li]]) || exampleKeyRe.MatchString(valuePrefix(l.line, litAt[li])))
 			mf.lcVal = codeValue(l.kind, l.line, litAt[li], lit)
+			mf.setting = l.kind == "py" && mf.lcVal && modelSettingRe.MatchString(valuePrefix(l.line, litAt[li])) && !kwargLineRe.MatchString(l.line)
 			mf.liteProxy = l.proxyModel[l.i] != ""
+			mf.loaded = l.code && strings.Contains(lit, "/") && loadsWeights(l.lines, l.i, litAt[li])
 			l.add(mf)
 		}
 	}
@@ -290,4 +317,128 @@ func (l *lineScan) baseURLSettings() {
 		b.fileOnly = true
 		l.add(b)
 	}
+}
+
+// tableURLRe: an entry's address in a table: "api_base": "https://host.
+var tableURLRe = regexp.MustCompile(`^\s*["']?([\w-]+)["']?\s*[:=]\s*["'](?:https?|wss?)://([^/"':\s]+)`)
+
+// inVendorTable: line i gives the address of one entry in a table ("anyscale": { "api_base": "https://..." }) and
+// most other entries give a known vendor's address under the same key. The entries can be long, so this does not
+// depend on what stands a few lines away, as aiCallSite does. ponytail: by indentation, 600 lines each way.
+func inVendorTable(lines []string, i int) bool {
+	vendors, others := tableHosts(lines, i)
+	return len(vendors) >= 2 && len(vendors) > len(others)
+}
+
+// hostPatternRe: a key with the hosts an entry is recognised by: hostSuffixes: ['stripe.com'].
+var hostPatternRe = regexp.MustCompile(`(?i)^\s*["']?(?:host(?:name)?|domain)_?(?:suffix(?:es)?|patterns?)["']?\s*[:=]`)
+
+// inWatchTable: line i gives the address of one entry in a table of services to recognise, in traffic or in other
+// people's code (akasecurity/ai-tc): the entry says which hosts belong to it, and most entries are no AI vendors.
+// Both are needed. A model picker matches hosts too (BeefTV), and an integration platform lists every kind of
+// service with its address (no host patterns), and those two do send.
+func inWatchTable(lines []string, i int) bool {
+	if !tableURLRe.MatchString(lines[i]) {
+		return false
+	}
+	ind, own := indentOf(lines[i]), false
+	for _, step := range []int{-1, 1} {
+		for k := i + step; k >= 0 && k < len(lines) && k-i < 60 && i-k < 60 && !own; k += step {
+			if n := indentOf(lines[k]); strings.TrimSpace(lines[k]) != "" && n < ind {
+				break
+			} else if n == ind {
+				own = hostPatternRe.MatchString(lines[k])
+			}
+		}
+	}
+	if !own {
+		return false
+	}
+	vendors, others := tableHosts(lines, i)
+	services := 0
+	for h := range others {
+		if !aiHostRe.MatchString(h) {
+			services++
+		}
+	}
+	return services >= 4 && services > len(vendors)+len(others)-services
+}
+
+// tableHosts: the vendors and the other hosts that the entries around line i give under the same key as line i.
+func tableHosts(lines []string, i int) (vendors, others map[string]bool) {
+	at := tableURLRe.FindStringSubmatch(lines[i])
+	ind := indentOf(lines[i])
+	if at == nil || ind == 0 {
+		return nil, nil
+	}
+	entry := -1 // the indentation of the entries' own lines
+	vendors, others = map[string]bool{}, map[string]bool{}
+	read := func(l string) bool { // false: past the table
+		n := indentOf(l)
+		if strings.TrimSpace(l) == "" {
+			return true
+		}
+		if n < ind && entry < 0 {
+			entry = n
+		}
+		if entry >= 0 && n < entry {
+			return false
+		}
+		if m := tableURLRe.FindStringSubmatch(l); m != nil && n == ind && m[1] == at[1] && m[2] != at[2] {
+			if id, _ := matchHost(strings.ToLower(m[2])); id != "" {
+				vendors[id] = true
+			} else {
+				others[m[2]] = true
+			}
+		}
+		return true
+	}
+	for k := i - 1; k >= max(0, i-600) && read(lines[k]); k-- {
+	}
+	for k := i + 1; k < min(len(lines), i+600) && read(lines[k]); k++ {
+	}
+	return vendors, others
+}
+
+var (
+	// jsonKeyEnvRe: a JSON key whose value is the name of the setting with the API key.
+	jsonKeyEnvRe  = regexp.MustCompile(`(?i)"(?:[\w-]*(?:key|token)[_-]?env(?:[_-]?(?:var|name))?|env[_-]?(?:var[_-]?)?key)"\s*:\s*"(?-i:[A-Z][A-Z0-9]*_[A-Z0-9_]+)"`)
+	jsonAuthObjRe = regexp.MustCompile(`(?i)"[\w-]*(?:auth|credential)[\w-]*"\s*:\s*$`)
+)
+
+// jsonKeyEnv: the object that holds the URL at column at of line i, or its auth
+// object, names the setting with the key. A provider file (libre-webui's
+// plugins/openai-tts.json), not a list of addresses: some client reads both.
+func jsonKeyEnv(lines []string, i, at int) bool {
+	before := strings.Join(append(append([]string{}, lines[max(0, i-60):i]...), lines[i][:min(at, len(lines[i]))]), "\n")
+	after := lines[i][min(at, len(lines[i])):] + "\n" + strings.Join(lines[i+1:min(len(lines), i+60)], "\n")
+	before, after = before[max(0, len(before)-6000):], after[:min(len(after), 6000)]
+	start, depth := 0, 0
+	for k := len(before) - 1; k >= 0; k-- { // the "{" that opens the URL's object
+		if before[k] == '}' {
+			depth++
+		} else if before[k] == '{' {
+			if depth--; depth < 0 {
+				start = k + 1
+				break
+			}
+		}
+	}
+	obj := before[start:] + after
+	var own strings.Builder
+	depth, auth := 0, false
+	for k := 0; k < len(obj) && depth >= 0; k++ {
+		switch obj[k] {
+		case '{':
+			if depth++; depth == 1 {
+				auth = jsonAuthObjRe.MatchString(obj[max(0, k-60):k])
+			}
+		case '}':
+			depth--
+		}
+		if depth == 0 || depth == 1 && auth {
+			own.WriteByte(obj[k])
+		}
+	}
+	return jsonKeyEnvRe.MatchString(own.String())
 }

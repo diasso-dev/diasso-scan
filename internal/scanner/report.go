@@ -186,7 +186,23 @@ var retentionFlags = []string{"store:false", "store:true", "responses-store-defa
 
 var kindLabel = map[string]string{"llm": "LLM / AI API", "web": "Web search / scraping", "vector-db": "Vector database", "observability": "LLM tracing", "framework": "Library", "self-hosted": "Self-hosted", "sandbox": "Agent sandbox / hosting"}
 
-func ft(f string) string {
+// storeText: responses-store-default where it isn't OpenAI's own API. Read 2026-12-31:
+// https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses ("By default, response data is retained for 30 days.")
+// https://docs.aws.amazon.com/bedrock/latest/userguide/bedrock-mantle.html ("When store is true (the default), Amazon Bedrock retains the response, including the input and output, for 30 days.")
+var storeText = map[string]string{
+	"azure-openai": "Azure keeps responses for 30 days by default",
+	"bedrock":      "Amazon Bedrock stores responses by default (30 days), in your AWS account's project",
+}
+
+// ft: the text for a flag on a provider's row.
+func ft(f, provider string) string {
+	if f == "responses-store-default" && provider != "openai" {
+		t := storeText[provider]
+		if t == "" {
+			t = "check whether this vendor stores responses by default"
+		}
+		return "Responses API call without store=false: " + t
+	}
 	if t, ok := flagText[f]; ok {
 		return t
 	}
@@ -339,11 +355,14 @@ func describe(f Finding) string {
 		if f.msRoute {
 			return "model `" + f.Match + "` (Mastra sends to this provider)"
 		}
+		if f.setRoute {
+			return "model `" + f.Match + "` (your code asks this provider for it by default)"
+		}
 		return "model `" + f.Match + "`"
 	case "region":
 		return "region `" + f.Match + "`"
 	case "flag":
-		return ft(f.Match)
+		return ft(f.Match, f.Provider)
 	case "prompt-logging":
 		if contains(f.Flags, "trace") {
 			return "trace export includes `" + f.Match + "`"
@@ -368,7 +387,7 @@ func describe(f Finding) string {
 	}
 	var fl []string
 	for _, x := range f.Flags {
-		fl = append(fl, ft(x))
+		fl = append(fl, ft(x, f.Provider))
 	}
 	if len(fl) > 0 {
 		s += "; " + strings.Join(fl, "; ")
@@ -684,7 +703,7 @@ func WritePage(out io.Writer, inv *Inventory) error {
 			var rf []string
 			for _, f := range p.Flags {
 				if contains(retentionFlags, f) || contains(traceFlags, f) || contains(trainFlags, f) {
-					rf = append(rf, ft(f))
+					rf = append(rf, ft(f, p.ID))
 				}
 			}
 			data := p.DataCategories
@@ -701,10 +720,23 @@ func WritePage(out io.Writer, inv *Inventory) error {
 				fmt.Fprintf(&w, "- **%s:** %s\n", p.Name, p.Note)
 			}
 			for _, s := range p.Shutdowns {
-				fmt.Fprintf(&w, "- %s\n", s.Text)
+				if !s.Dev {
+					fmt.Fprintf(&w, "- %s\n", s.Text)
+				}
 			}
 		}
 		w.WriteString("\n")
+	}
+	outside := ""
+	for _, p := range inv.Providers {
+		for _, s := range p.Shutdowns {
+			if s.Dev {
+				outside += "- " + s.Text + "\n"
+			}
+		}
+	}
+	if outside != "" {
+		w.WriteString("## Models with an end date, called outside your product code\n\n" + outside + "\n")
 	}
 	writeUnconfirmed(&w, inv)
 	writeCustomerKey(&w, inv)
@@ -771,7 +803,7 @@ func evRank(f Finding) int {
 	switch {
 	case f.Dev:
 		return 4
-	case f.Kind == "vendor-call" || f.Kind == "call" || f.liteRoute || f.lcRoute || f.pydRoute || f.msRoute: // a routed model id is the call's evidence
+	case f.Kind == "vendor-call" || f.Kind == "call" || f.liteRoute || f.lcRoute || f.pydRoute || f.msRoute || f.setRoute: // a routed model id is the call's evidence
 		return 0
 	case f.Kind == "endpoint":
 		return 1
@@ -828,7 +860,7 @@ func flagSummary(subs []Provider, keep []string) []string {
 		var fl []string
 		for _, f := range p.Flags {
 			if contains(keep, f) {
-				fl = append(fl, ft(f))
+				fl = append(fl, ft(f, p.ID))
 			}
 		}
 		if len(fl) > 0 {
@@ -964,7 +996,8 @@ func WriteChanges(out io.Writer, old, cur *Inventory, ch []Change) error {
 		}
 		switch c.Op {
 		case "added":
-			fmt.Fprintf(&w, "- **Added:** %s (%s). Evidence: %s. If you promise customers notice of new subprocessors, send it before this ships.\n", c.Provider.Name, strings.Join(c.Provider.Purposes, "; "), mdPaths(c.Provider.Files))
+			end := shutdownText(c.Provider.Shutdowns)
+			fmt.Fprintf(&w, "- **Added:** %s (%s). Evidence: %s. If you promise customers notice of new subprocessors, send it before this ships.%s\n", c.Provider.Name, strings.Join(c.Provider.Purposes, "; "), mdPaths(c.Provider.Files), either(end != "", " "+end, ""))
 		case "removed":
 			fmt.Fprintf(&w, "- **Removed:** %s.\n", c.Provider.Name)
 		case "models":

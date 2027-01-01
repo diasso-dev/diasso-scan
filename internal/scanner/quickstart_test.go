@@ -209,6 +209,7 @@ func TestQSHosts(t *testing.T) {
 		return "import requests\n\nr = requests.post(\n    \"" + url + "\",\n    headers={\"Authorization\": \"Bearer fake-key\"},\n    json={\"model\": \"m\", \"messages\": []},\n)\n"
 	}
 	runQS(t, map[string]qsCase{
+		"nebius regional":           qsOne("app/a.py", post("https://api.tokenfactory.eu-south1.nebius.com/v1/chat/completions"), "nebius"),
 		"mistral regional":          qsOne("app/a.py", post("https://api.eu.mistral.ai/v1/chat/completions"), "mistral"),
 		"model studio workspace":    qsOne("app/a.py", "from openai import OpenAI\n\nclient = OpenAI(api_key=\"fake-key\", base_url=\"https://my-workspace.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1\")\n", "dashscope"),
 		"model studio templated":    qsOne("src/a.ts", "import OpenAI from \"openai\";\nconst client = new OpenAI({ apiKey: \"fake-key\", baseURL: `https://${process.env.WORKSPACE_ID}.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1` });\n", "dashscope"),

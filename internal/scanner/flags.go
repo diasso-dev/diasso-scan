@@ -42,7 +42,7 @@ func callFlags(w, base string) []string {
 // dataCategories guesses what is sent from identifier names in the call's
 // arguments (string literals removed first so "role": "user" does not count).
 func dataCategories(w string) []string {
-	ids := literalRe.ReplaceAllString(w, `""`)
+	ids := replaceLiterals(w, `""`)
 	var out []string
 	for _, c := range dataCats {
 		if c.re.MatchString(ids) {

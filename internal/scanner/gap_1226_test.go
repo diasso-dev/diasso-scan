@@ -141,7 +141,7 @@ func TestGap1226LazyJoinOnlyLoaders(t *testing.T) {
 		"  () => import(\"@mistralai/mistralai\"),",
 		");",
 	}
-	got := sdkNames("js", lines)
+	got := sdkNames("js", joinJSImports(lines))
 	if got["stream"] != "" || got["sdk"] != "mistral" {
 		t.Errorf("sdkNames = %v, want sdk=mistral and no stream", got)
 	}

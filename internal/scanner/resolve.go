@@ -2,6 +2,8 @@ package scanner
 
 import (
 	"path"
+	"regexp"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -28,9 +30,12 @@ type resolver struct {
 	repoSet  map[string]bool     // per repo: the same three
 	repoAny  map[string]bool     // per repo, anything: for model ids only
 	repoProd map[string]bool     // repoSet without dev code: places product calls
+	resold   map[string]string   // "maker/model" id -> the reseller product code asks for it
 
 	// the repo uses LiteLLM, init_chat_model, a "provider/model" splitter, Pydantic AI
 	liteRepo, lcRepo, lcSplit, pydRepo bool
+	liteCall                           bool            // product code calls LiteLLM
+	liteOpen                           bool            // a product LiteLLM call takes its model from a variable
 	mastraFile                         map[string]bool // per file: a repo-wide rule took chatbox's model registry ids
 }
 
@@ -38,7 +43,7 @@ type resolver struct {
 var carriers = map[string]bool{"openai": true, "anthropic": true, "google-gemini": true}
 
 func resolve(all []Finding) []Finding {
-	r := &resolver{all: placeDefaults(all)}
+	r := &resolver{all: placeDefaults(settleSpring(settleVoices(all)))}
 	r.factories()
 	r.ownClasses()
 	r.otherAgents()
@@ -133,6 +138,7 @@ func (r *resolver) redirects() {
 	r.repoRedir = map[string]string{}
 	for _, f := range r.all {
 		switch {
+		case f.apart: // says nothing about the SDK's own client in the file
 		case f.Kind == "vendor-call" && f.carrier != "":
 			if r.redir[f.File] == nil {
 				r.redir[f.File] = map[string]string{}
@@ -258,7 +264,14 @@ func (r *resolver) anchors() {
 			}
 		}
 	}
-
+	r.resold = map[string]string{}
+	for _, f := range r.all {
+		if f.Kind == "model" && f.Provider == "" && !f.Dev && !f.text && strings.Contains(f.Match, "/") {
+			if id := r.reseller(f.File, famByName[f.family]); id != "" {
+				r.resold[f.Match] = id
+			}
+		}
+	}
 }
 
 // libraries notes the model loaders that turn a "provider/model" id into a request.
@@ -268,6 +281,8 @@ func (r *resolver) libraries() {
 		r.mastraFile[f.File] = r.mastraFile[f.File] || f.Kind == "import" && f.Provider == "mastra" && !f.Dev
 		r.pydRepo = r.pydRepo || f.Kind == "import" && !f.Dev && strings.HasPrefix(f.Match, "pydantic_ai")
 		r.liteRepo = r.liteRepo || (f.Kind == "import" || f.Kind == "dependency") && f.Provider == "litellm" && !f.Dev || f.Kind == "lite-pin" && !f.Dev
+		r.liteCall = r.liteCall || f.Kind == "call" && f.lite && !f.Dev
+		r.liteOpen = r.liteOpen || f.Kind == "call" && f.open && !f.Dev
 		r.lcRepo = r.lcRepo || f.Kind == "call" && !f.Dev && (f.Match == "init_chat_model" || f.Match == "initChatModel")
 		r.lcSplit = r.lcSplit || f.Kind == "lc-split" && !f.Dev
 	}
@@ -315,7 +330,24 @@ func (r *resolver) resolveModel(file, fam string, repo map[string]bool) string {
 		}
 		return ""
 	}
+	if id := r.reseller(file, fm); id != "" {
+		return id
+	}
 	return r.pickIn(repo, file, fm.cands, fm.def)
+}
+
+// reseller: the reseller this file's code sends to, when the file names nobody else for the model.
+func (r *resolver) reseller(file string, fm family) string {
+	names := func(c string) bool { return contains(r.fileSet[file], c) }
+	if fm.def == "" || names(fm.def) || slices.ContainsFunc(fm.cands, names) {
+		return ""
+	}
+	for _, id := range r.fileCode[file] {
+		if contains(resellers, id) {
+			return id
+		}
+	}
+	return ""
 }
 
 func firstLLMIn(set map[string][]string, file string) string {
@@ -330,6 +362,9 @@ func firstLLMIn(set map[string][]string, file string) string {
 // redirected: an OpenAI / Anthropic-shaped call in a file whose client
 // points at another vendor (repo-wide fallback: redirectedRepo).
 func (r *resolver) redirected(f *Finding) string {
+	if f.lite && f.named {
+		return "" // LiteLLM sends it itself, whatever client stands next to it in the file
+	}
 	for _, c := range []string{"openai", "anthropic"} {
 		if !contains(f.cands, c) {
 			continue
@@ -373,7 +408,59 @@ func (r *resolver) pointedElsewhere(file string) bool {
 	return false
 }
 
+// onlyLite: the product has no client of its own for another AI vendor.
+func (r *resolver) onlyLite(vendor string) bool {
+	for id, prod := range r.repoProd {
+		if k := kindOf(id); prod && id != vendor && (k == "llm" || k == "self-hosted") {
+			return false
+		}
+	}
+	return true
+}
+
+// onlyHost: no other vendor or local runtime that serves models is in the file.
+func (r *resolver) onlyHost(file, id string) bool {
+	for _, v := range r.fileSet[file] {
+		if k := kindOf(v); v != id && (k == "llm" || k == "self-hosted") {
+			return false
+		}
+	}
+	return true
+}
+
+// embedRe: embedding and ranking models on the hosts' lists that code often runs on its own machine, under the same name.
+var embedRe = regexp.MustCompile(`(?i)bert|\bbge-|\bgte-|\be5-|embed|rank|\buae-`)
+
+// hostElsewhere: the product's only host of other makers' models, when its list of ended models has this exact id. The model
+// then stands in another file than the client: a constant, the default of a request schema.
+// ponytail: repo-wide, the import between the two files is not followed. A second host anywhere, even only its key, and
+// nobody gets the model. A model still on offer stays unplaced, we have no list of those.
+func (r *resolver) hostElsewhere(id string) string {
+	if embedRe.MatchString(id) {
+		return ""
+	}
+	for _, host := range endedHosts {
+		if !r.repoProd[host] || !r.onlyLite(host) || !endedAt(host, id) {
+			continue
+		}
+		for v := range r.repoAny {
+			// a declared openai package, or OPENAI_API_KEY, is no second host: the client for this one is often built with it
+			if k := kindOf(v); v != host && !carriers[v] && (k == "llm" || k == "self-hosted") {
+				return ""
+			}
+		}
+		return host
+	}
+	return ""
+}
+
 func (r *resolver) placeModel(f *Finding) {
+	if f.ownModel {
+		return
+	}
+	if f.setRoute {
+		f.Provider = famByName[f.family].def
+	}
 	// A LiteLLM "provider/model" id in product code or shipped settings
 	// of a repo that imports LiteLLM is where LiteLLM sends the prompt
 	// (aider's cohere_chat/command-a-03-2025 in model-settings.yml, its
@@ -385,13 +472,24 @@ func (r *resolver) placeModel(f *Finding) {
 	// OpenAI-compatible server, so it names OpenAI only for an OpenAI
 	// model (TrendRadar's openai/deepseek-chat is DeepSeek's API).
 	// A proxy config needs no litellm import, and its bare ids go to their maker.
-	if pre, rest, _ := strings.Cut(f.Match, "/"); (r.liteRepo && rest != "" || f.liteProxy) && !f.Dev && !f.text &&
+	// An entry with its own address (MoneyPrinterTurbo's default_base_url of a reseller) is no LiteLLM route.
+	ownAddr := f.entryURL && f.entry != liteVendor(f.Match)
+	if pre, rest, _ := strings.Cut(f.Match, "/"); (r.liteRepo && rest != "" || f.liteProxy) && !ownAddr && !f.Dev && !f.text &&
 		(!strings.HasSuffix(pre, "openai") || modelFamily(rest) == "openai" || f.liteProxy && rest == "*") {
 		if id := liteVendor(f.Match); id != "" {
 			f.Provider, f.liteRoute = id, true
 		} else if f.liteProxy && f.family == "" && f.Provider != "" {
 			f.liteRoute = true
 		}
+	}
+	// A bare id that is the default of a model setting is what a LiteLLM call
+	// with a variable gets (BowerBot's model: str = "gpt-4.1"), as long as no
+	// other AI client in the product could be the one that reads it.
+	if id := liteVendor(f.Match); f.setting && r.liteRepo && r.liteOpen && id != "" && !f.liteRoute && !f.Dev && !f.text && r.onlyLite(id) {
+		f.Provider, f.liteRoute = id, true
+	}
+	if f.pairRoute && r.liteRepo && r.liteCall && !f.Dev && !f.text {
+		f.Provider, f.liteRoute = famByName[f.family].def, true
 	}
 	// The same for LangChain: a "provider:model" id in product code of a
 	// repo that calls init_chat_model / initChatModel is what it hands
@@ -418,8 +516,24 @@ func (r *resolver) placeModel(f *Finding) {
 	if f.Provider == "bedrock" && contains(r.fileSet[f.File], "oci-genai") && !contains(r.fileSet[f.File], "bedrock") {
 		f.Provider = "oci-genai"
 	}
+	if (f.Provider == "" || f.routed && !f.liteRoute && !f.lcRoute && !f.pydRoute && !f.msRoute) && r.placeEntry(f) {
+		return
+	}
 	if f.Provider == "" {
 		f.Provider = r.resolveModel(f.File, f.family, r.repoAny)
+		// The same "openai/gpt-4o-mini" in a settings file: the maker's own API does not take the id with its name in front.
+		if id := r.resold[f.Match]; id != "" && f.Provider == famByName[f.family].def && !contains(r.fileSet[f.File], f.Provider) {
+			f.Provider = id
+		}
+		if k := kindOf(f.Provider); f.loaded && k == "llm" && f.Provider != "huggingface" || (f.family == "together" || f.family == "groq") && !r.onlyHost(f.File, f.family) {
+			f.Provider = "" // weights loaded here, or a name any host in the file could serve
+			return
+		}
+		if f.Provider == "" && f.lcVal && !f.Dev && !f.text && !f.loaded && famByName[f.family].def == "" {
+			if f.Provider = r.hostElsewhere(f.Match); f.Provider != "" {
+				return
+			}
+		}
 		// Model id only: the family's vendor is "mentioned", never when
 		// the file already uses another LLM vendor, or points an SDK at a
 		// known vendor of any kind (You.com serves kimi-k3).

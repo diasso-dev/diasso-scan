@@ -75,8 +75,18 @@ func TestMCPServer(t *testing.T) {
 	for _, tool := range call("tools/list", map[string]any{})["tools"].([]any) {
 		names = append(names, tool.(map[string]any)["name"].(string))
 	}
-	if strings.Join(names, ",") != "scan_ai_vendors,ai_subprocessor_table,ai_questionnaire_draft,ai_bom" {
+	if strings.Join(names, ",") != "scan_ai_vendors,ai_subprocessor_table,ai_questionnaire_draft,ai_bom,model_end_date" {
 		t.Fatalf("tools: %v", names)
+	}
+
+	end := func(models ...string) map[string]any {
+		return call("tools/call", map[string]any{"name": "model_end_date", "arguments": map[string]any{"models": models}})
+	}
+	if got := end("gpt-4o", "gpt-6-luna")["content"].([]any)[0].(map[string]any)["text"].(string); !strings.Contains(got, "2027-01-14") || !strings.Contains(got, "gpt-6-luna: no end date known") {
+		t.Fatalf("model_end_date: %s", got)
+	}
+	if end()["isError"] != true {
+		t.Fatal("model_end_date without a model is not an error")
 	}
 
 	r := call("tools/call", map[string]any{"name": "scan_ai_vendors", "arguments": map[string]any{}})

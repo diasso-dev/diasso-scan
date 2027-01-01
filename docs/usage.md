@@ -3,6 +3,7 @@
 ```
 diasso-scan [PATH] [--out DIR] [--repo NAME] [--commit SHA] [--ignore GLOB] [--cyclonedx]
              [--diff previous/ai-subprocessors.json [--fail-on-added]]
+diasso-scan end-date MODEL...
 diasso-scan mcp [DIR...]
 diasso-scan --version
 ```
@@ -18,9 +19,12 @@ PATH is a local checkout (default: the current directory), not a URL. Flags may 
 | `--diff FILE` | none | A previous `ai-subprocessors.json`. Also writes `ai-subprocessors-changes.md`. |
 | `--cyclonedx` | off | Also write `ai-bom.cdx.json`, a CycloneDX 1.6 AI-BOM (see below). A run without the flag deletes an old one from `--out`. |
 | `--fail-on-added` | off | With `--diff`: exit 3 when a vendor was added (as a subprocessor, unlisted endpoint or customer-key provider). |
+| `--fail-on-ending DAYS` | off | Exit 4 when product code calls a model that its vendor stops within DAYS, or already stopped. `0` is only the ones past their date. Old names that the vendor answers with a newer model don't count. |
 | `--version` | | Print the version and exit. |
 
-Exit codes: 0 done, 1 error, 3 `--fail-on-added` tripped.
+Exit codes: 0 done, 1 error, 3 `--fail-on-added` tripped, 4 `--fail-on-ending` tripped. If both did, you get 3.
+
+`diasso-scan end-date gpt-4o` tells you when the vendor stops that model and what it names as the replacement. You can give more than one. It scans nothing, and the dates come with the version you have.
 
 If you write the reports inside the repo you scan, add the folder to `.gitignore`.
 
@@ -54,7 +58,7 @@ Top level:
 
 `providers[]`: `id`, `name`, `kind` (`llm`, `web`, `vector-db`, `observability`, `framework`, `self-hosted`, `sandbox`), `subprocessor` (bool), `tier` (`called-in-code`, `unlisted-endpoint`, `customer-key`, `mentioned`), `reason` (why a mention is not confirmed), `note`, `purposes`, `models`, `model_shutdowns`, `regions`, `endpoints`, `data_categories`, `flags`, `files`, `evidence_count`.
 
-`model_shutdowns[]`: `models`, `date`, `replacement`, `source`, `text`. It is there when OpenAI, Anthropic, Google or Mistral lists a stop date for a model your code calls on their own API. Azure, Bedrock, Vertex AI and gateways set their own dates, so you get nothing for those.
+`model_shutdowns[]`: `models`, `date`, `replacement`, `source`, `text`, `dev_only`, `rerouted`. It is there when OpenAI, Anthropic, Google, Mistral, Together AI, Groq, Cohere, Voyage AI, Cerebras or Fireworks AI lists a stop date for a model your code calls on their own API. A model you ask for at a reseller, like Eden AI or Requesty, gets no date, because the reseller may keep it longer. `dev_only` is true when only a script, a notebook, an example or an eval calls it. `rerouted` is true when the vendor still answers the old name, with a newer model. Azure, Bedrock, Vertex AI and gateways set their own dates, so you get nothing for those.
 
 `findings[]`: `file`, `line`, `provider`, `kind` (`import`, `dependency`, `env`, `endpoint`, `host`, `vendor-call`, `call`, `model`, `region`, `flag`, `prompt-logging`), `match` (the matched token), `purpose`, `model`, `region`, `flags`, `data_categories`, `dev_only`.
 

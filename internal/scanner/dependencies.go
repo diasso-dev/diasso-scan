@@ -96,7 +96,7 @@ func (l *lineScan) goImports() {
 			l.add(l.f("import", id, m[1]))
 		}
 	}
-	if m := jvmImportRe.FindStringSubmatch(l.line); m != nil && !l.jvmSeen[m[1]] { // only .java and .kt files have such a line
+	if m := jvmImportRe.FindStringSubmatch(jvmImportRe.in(l.line, l.low)); m != nil && !l.jvmSeen[m[1]] { // only .java and .kt files have such a line
 		l.jvmSeen[m[1]] = true
 		l.add(l.f("import", jvmSDKs[m[1]].id, m[1]))
 	}

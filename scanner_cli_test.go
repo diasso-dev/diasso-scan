@@ -389,3 +389,29 @@ func TestScannerFirstLine(t *testing.T) {
 		t.Errorf("no file:line in %q", row)
 	}
 }
+
+func TestFailOnEndingAndEndDate(t *testing.T) {
+	t.Setenv("SOURCE_DATE_EPOCH", "1798848000") // 2027-01-02
+	dir := t.TempDir()
+	code := "from openai import OpenAI\nc = OpenAI()\nc.chat.completions.create(model=\"gpt-4o\", messages=[])\n"
+	if err := os.WriteFile(filepath.Join(dir, "app.py"), []byte(code), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for days, want := range map[string]error{"5": nil, "30": errEnding} {
+		var b bytes.Buffer
+		err := runScanner([]string{dir, "--out", t.TempDir(), "--fail-on-ending", days}, &b)
+		if !errors.Is(err, want) || strings.Contains(b.String(), "ending: OpenAI stops serving gpt-4o") != (want != nil) {
+			t.Errorf("%s days: %v\n%s", days, err, b.String())
+		}
+	}
+	if err := runScanner([]string{dir, "--fail-on-ending", "-5"}, &bytes.Buffer{}); err == nil {
+		t.Error("a negative number of days was taken")
+	}
+	var b bytes.Buffer
+	if err := runScanner([]string{"end-date", "gpt-4o", "gpt-6-luna"}, &b); err != nil || strings.Count(b.String(), "\n") != 2 || !strings.Contains(b.String(), "2027-01-14") {
+		t.Errorf("end-date: %v %s", err, b.String())
+	}
+	if err := runScanner([]string{"end-date"}, &b); err == nil {
+		t.Error("end-date without a model")
+	}
+}

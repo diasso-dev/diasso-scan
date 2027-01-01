@@ -26,6 +26,7 @@ func TestModelShutdowns(t *testing.T) {
 		{"after the date", py("gpt-4o"), after, "OpenAI said it would stop serving gpt-4o on the OpenAI API on 2027-01-14, and that date has passed. OpenAI names gpt-6-luna"},
 		{"dated id", py("gpt-4o-2024-08-06"), before, "OpenAI stops serving gpt-4o-2024-08-06 on"},
 		{"already stopped", py("gpt-4-0613"), before, "OpenAI stopped serving gpt-4-0613 on the OpenAI API on 2026-10-23."},
+		{"past its date, not known to be off", py("gpt-5-mini"), before, "OpenAI said it would stop serving gpt-5-mini on the OpenAI API on 2026-12-11, and that date has passed."},
 		{"replacement is stopped too", py("o1-mini"), before, "OpenAI stopped serving o1-mini on the OpenAI API on 2025-10-27. Source:"},
 		{"near miss", py("gpt-4o-2024-08-07"), before, ""},
 		{"near miss 2", py("gpt-4.1-mini-long-context"), before, ""},
@@ -145,7 +146,11 @@ func TestShutdownTable(t *testing.T) {
 					t.Errorf("%s: %s twice", id, m)
 				}
 				seen[m] = true
-				if _, ok := classifyModel(m); !ok {
+				lit := m
+				if id == "fireworks" { // its API only takes the long form
+					lit = "accounts/fireworks/models/" + m
+				}
+				if _, ok := classifyModel(lit); !ok {
 					t.Errorf("%s: the scanner never reports %s", id, m)
 				}
 			}

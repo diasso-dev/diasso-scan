@@ -331,7 +331,7 @@ func TestField13RuleHints(t *testing.T) {
 					}
 				}
 			}
-			if envRe.MatchString(l) && !upperUnderscore(l) {
+			if envRe().MatchString(l) && !upperUnderscore(l) {
 				t.Errorf("env prefilter skips %q", l)
 			}
 		}

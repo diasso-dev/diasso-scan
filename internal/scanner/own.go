@@ -88,7 +88,7 @@ func ownMeta(base, rel string, data []byte, o ownSet) {
 				name = "@" + name + string(m[2])
 			}
 			for _, id := range []string{npmIndex[name], pyIndex[strings.ReplaceAll(name, "-", "_")]} {
-				if id != "" && kindOf(id) != "framework" {
+				if id != "" && kindOf(id) != "framework" && !strings.HasPrefix(name, "@mastra/") { // Mastra's voice packages are Mastra's, not the vendor's SDK
 					o.sdkDirs[path.Dir(rel)+"/"] = id
 				}
 			}

@@ -1,0 +1,2902 @@
+# AI vendors in code, from https://github.com/diasso-dev/diasso-scan (MIT). Made from internal/scanner/rules.go, don't edit.
+rules:
+  - id: ai-vendor-openai-python
+    languages: [python]
+    severity: INFO
+    message: "OpenAI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:openai|langchain_openai|llama_index\.llms\.openai|llama_index\.embeddings\.openai|livekit\.plugins\.openai)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "OpenAI", kind: llm}
+  - id: ai-vendor-openai-js
+    languages: [js, ts]
+    severity: INFO
+    message: "OpenAI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:openai|@langchain/openai|@ai-sdk/openai|@tanstack/ai-openai)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "OpenAI", kind: llm}
+  - id: ai-vendor-openai-host
+    languages: [regex]
+    severity: INFO
+    message: "OpenAI API address."
+    pattern-regex: '(?<![\w.-])(?:(?:(eu|us)\.)?api\.openai\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "OpenAI", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-azure-openai-python
+    languages: [python]
+    severity: INFO
+    message: "Azure OpenAI / Azure AI Foundry package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:azure\.ai\.inference|azure\.ai\.openai|azure\.ai\.projects|azure\.ai\.agents|llama_index\.llms\.azure_openai|llama_index\.embeddings\.azure_openai|llama_index\.llms\.azure_inference|llama_index\.embeddings\.azure_inference|langchain_azure_ai|mistralai_azure|mistralai\.azure)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Azure OpenAI / Azure AI Foundry", kind: llm}
+  - id: ai-vendor-azure-openai-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Azure OpenAI / Azure AI Foundry package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@azure/openai|@ai-sdk/azure|@azure-rest/ai-inference|@azure/ai-projects|@azure/ai-agents|@mistralai/mistralai-azure)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Azure OpenAI / Azure AI Foundry", kind: llm}
+  - id: ai-vendor-azure-openai-host
+    languages: [regex]
+    severity: INFO
+    message: "Azure OpenAI / Azure AI Foundry API address."
+    pattern-regex: '(?<![\w.-])(?:[a-z0-9-]+\.openai\.azure\.com|[a-z0-9-]+\.services\.ai\.azure\.com|[a-z0-9-]+\.cognitiveservices\.azure\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Azure OpenAI / Azure AI Foundry", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-azure-translator-python
+    languages: [python]
+    severity: INFO
+    message: "Azure Translator package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:azure\.ai\.translation\.text)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Azure Translator", kind: llm}
+  - id: ai-vendor-azure-translator-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Azure Translator package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@azure-rest/ai-translation-text)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Azure Translator", kind: llm}
+  - id: ai-vendor-azure-translator-host
+    languages: [regex]
+    severity: INFO
+    message: "Azure Translator API address."
+    pattern-regex: '(?<![\w.-])(?:api\.cognitive\.microsofttranslator\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Azure Translator", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-anthropic-python
+    languages: [python]
+    severity: INFO
+    message: "Anthropic package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:anthropic|langchain_anthropic|llama_index\.llms\.anthropic|claude_agent_sdk)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Anthropic", kind: llm}
+  - id: ai-vendor-anthropic-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Anthropic package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@anthropic-ai/sdk|@langchain/anthropic|@ai-sdk/anthropic|@anthropic-ai/claude-agent-sdk|@tanstack/ai-anthropic)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Anthropic", kind: llm}
+  - id: ai-vendor-anthropic-host
+    languages: [regex]
+    severity: INFO
+    message: "Anthropic API address."
+    pattern-regex: '(?<![\w.-])(?:api\.anthropic\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Anthropic", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-google-gemini-python
+    languages: [python]
+    severity: INFO
+    message: "Google Gemini API package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:google\.genai|google\.generativeai|langchain_google_genai|llama_index\.llms\.gemini|llama_index\.llms\.google_genai)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Gemini API", kind: llm}
+  - id: ai-vendor-google-gemini-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Google Gemini API package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@google/genai|@google/generative-ai|@langchain/google-genai|@ai-sdk/google|@langchain/google)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Gemini API", kind: llm}
+  - id: ai-vendor-google-gemini-host
+    languages: [regex]
+    severity: INFO
+    message: "Google Gemini API API address."
+    pattern-regex: '(?<![\w.-])(?:generativelanguage\.googleapis\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Gemini API", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-google-vertex-python
+    languages: [python]
+    severity: INFO
+    message: "Google Vertex AI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:vertexai|google\.cloud\.aiplatform|langchain_google_vertexai|llama_index\.llms\.vertex|mistralai_gcp|mistralai\.gcp)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Vertex AI", kind: llm}
+  - id: ai-vendor-google-vertex-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Google Vertex AI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@google-cloud/vertexai|@google-cloud/aiplatform|@langchain/google-vertexai|@ai-sdk/google-vertex|@google-cloud/agentplatform|@mistralai/mistralai-gcp)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Vertex AI", kind: llm}
+  - id: ai-vendor-google-vertex-host
+    languages: [regex]
+    severity: INFO
+    message: "Google Vertex AI API address."
+    pattern-regex: '(?<![\w.-])(?:(?:([a-z]+-[a-z]+\d+)-)?aiplatform\.googleapis\.com|aiplatform\.(?:x0tmpl|([a-z]+))\.rep\.googleapis\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Vertex AI", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-bedrock-python
+    languages: [python]
+    severity: INFO
+    message: "Amazon Bedrock package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:langchain_aws|llama_index\.llms\.bedrock|llama_index\.llms\.bedrock_converse|agno\.models\.aws|strands\.models\.bedrock)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Amazon Bedrock", kind: llm}
+  - id: ai-vendor-bedrock-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Amazon Bedrock package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@aws-sdk/client-bedrock-runtime|@aws-sdk/client-bedrock-agent-runtime|@ai-sdk/amazon-bedrock)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Amazon Bedrock", kind: llm}
+  - id: ai-vendor-bedrock-host
+    languages: [regex]
+    severity: INFO
+    message: "Amazon Bedrock API address."
+    pattern-regex: '(?<![\w.-])(?:bedrock(?:-agent)?-runtime(?:-fips)?\.(?:([a-z]{2}(?:-[a-z]+)+-\d)|x0tmpl)\.amazonaws\.com|bedrock-mantle\.(?:([a-z]{2}(?:-[a-z]+)+-\d)|x0tmpl)\.api\.aws)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Amazon Bedrock", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-sagemaker-python
+    languages: [python]
+    severity: INFO
+    message: "Amazon SageMaker AI endpoints package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:sagemaker\.serve|sagemaker\.predictor)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Amazon SageMaker AI endpoints", kind: llm}
+  - id: ai-vendor-sagemaker-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Amazon SageMaker AI endpoints package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@aws-sdk/client-sagemaker-runtime)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Amazon SageMaker AI endpoints", kind: llm}
+  - id: ai-vendor-sagemaker-host
+    languages: [regex]
+    severity: INFO
+    message: "Amazon SageMaker AI endpoints API address."
+    pattern-regex: '(?<![\w.-])(?:runtime\.sagemaker\.(?:([a-z]{2}(?:-[a-z]+)+-\d)|x0tmpl)\.amazonaws\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Amazon SageMaker AI endpoints", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-oci-genai-python
+    languages: [python]
+    severity: INFO
+    message: "OCI Generative AI (Oracle Cloud) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:oci\.generative_ai_inference|langchain_oci)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "OCI Generative AI (Oracle Cloud)", kind: llm}
+  - id: ai-vendor-oci-genai-js
+    languages: [js, ts]
+    severity: INFO
+    message: "OCI Generative AI (Oracle Cloud) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:oci-generativeaiinference)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "OCI Generative AI (Oracle Cloud)", kind: llm}
+  - id: ai-vendor-oci-genai-host
+    languages: [regex]
+    severity: INFO
+    message: "OCI Generative AI (Oracle Cloud) API address."
+    pattern-regex: '(?<![\w.-])(?:inference\.generativeai\.([a-z]{2}-[a-z]+-\d)\.oci\.oraclecloud\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "OCI Generative AI (Oracle Cloud)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-transcribe-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Amazon Transcribe package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@aws-sdk/client-transcribe|@aws-sdk/client-transcribe-streaming)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Amazon Transcribe", kind: llm}
+  - id: ai-vendor-cohere-python
+    languages: [python]
+    severity: INFO
+    message: "Cohere package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:cohere|langchain_cohere|llama_index\.postprocessor\.cohere_rerank)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Cohere", kind: llm}
+  - id: ai-vendor-cohere-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Cohere package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:cohere-ai|@langchain/cohere|@ai-sdk/cohere)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Cohere", kind: llm}
+  - id: ai-vendor-cohere-host
+    languages: [regex]
+    severity: INFO
+    message: "Cohere API address."
+    pattern-regex: '(?<![\w.-])(?:api\.cohere\.(?:ai|com))(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Cohere", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-mistral-python
+    languages: [python]
+    severity: INFO
+    message: "Mistral AI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:mistralai|langchain_mistralai)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Mistral AI", kind: llm}
+  - id: ai-vendor-mistral-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Mistral AI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@mistralai/mistralai|@langchain/mistralai|@ai-sdk/mistral)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Mistral AI", kind: llm}
+  - id: ai-vendor-mistral-host
+    languages: [regex]
+    severity: INFO
+    message: "Mistral AI API address."
+    pattern-regex: '(?<![\w.-])(?:(?:api(?:\.(eu|us))?|codestral)\.mistral\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Mistral AI", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-supermemory-python
+    languages: [python]
+    severity: INFO
+    message: "Supermemory package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:supermemory)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Supermemory", kind: llm}
+  - id: ai-vendor-supermemory-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Supermemory package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:supermemory)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Supermemory", kind: llm}
+  - id: ai-vendor-supermemory-host
+    languages: [regex]
+    severity: INFO
+    message: "Supermemory API address."
+    pattern-regex: '(?<![\w.-])(?:api\.supermemory\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Supermemory", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-wavespeed-python
+    languages: [python]
+    severity: INFO
+    message: "WaveSpeedAI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:wavespeed)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "WaveSpeedAI", kind: llm}
+  - id: ai-vendor-wavespeed-js
+    languages: [js, ts]
+    severity: INFO
+    message: "WaveSpeedAI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:wavespeed)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "WaveSpeedAI", kind: llm}
+  - id: ai-vendor-wavespeed-host
+    languages: [regex]
+    severity: INFO
+    message: "WaveSpeedAI API address."
+    pattern-regex: '(?<![\w.-])(?:api\.wavespeed\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "WaveSpeedAI", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-groq-python
+    languages: [python]
+    severity: INFO
+    message: "Groq package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:groq|langchain_groq)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Groq", kind: llm}
+  - id: ai-vendor-groq-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Groq package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:groq-sdk|@langchain/groq|@ai-sdk/groq|@tanstack/ai-groq)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Groq", kind: llm}
+  - id: ai-vendor-groq-host
+    languages: [regex]
+    severity: INFO
+    message: "Groq API address."
+    pattern-regex: '(?<![\w.-])(?:api\.groq\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Groq", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-databricks-python
+    languages: [python]
+    severity: INFO
+    message: "Databricks model serving package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:databricks_openai)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Databricks model serving", kind: llm}
+  - id: ai-vendor-together-python
+    languages: [python]
+    severity: INFO
+    message: "Together AI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:together|langchain_together)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Together AI", kind: llm}
+  - id: ai-vendor-together-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Together AI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:together-ai|@ai-sdk/togetherai|@langchain/together-ai)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Together AI", kind: llm}
+  - id: ai-vendor-together-host
+    languages: [regex]
+    severity: INFO
+    message: "Together AI API address."
+    pattern-regex: '(?<![\w.-])(?:api\.together\.(?:xyz|ai))(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Together AI", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-fireworks-python
+    languages: [python]
+    severity: INFO
+    message: "Fireworks AI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:fireworks|langchain_fireworks)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Fireworks AI", kind: llm}
+  - id: ai-vendor-fireworks-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Fireworks AI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@ai-sdk/fireworks)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Fireworks AI", kind: llm}
+  - id: ai-vendor-fireworks-host
+    languages: [regex]
+    severity: INFO
+    message: "Fireworks AI API address."
+    pattern-regex: '(?<![\w.-])(?:api\.fireworks\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Fireworks AI", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-vercel-ai-gateway-python
+    languages: [python]
+    severity: INFO
+    message: "Vercel AI Gateway package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:llama_index\.llms\.vercel_ai_gateway|pydantic_ai\.providers\.vercel)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Vercel AI Gateway", kind: llm}
+  - id: ai-vendor-vercel-ai-gateway-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Vercel AI Gateway package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@ai-sdk/gateway)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Vercel AI Gateway", kind: llm}
+  - id: ai-vendor-vercel-ai-gateway-host
+    languages: [regex]
+    severity: INFO
+    message: "Vercel AI Gateway API address."
+    pattern-regex: '(?<![\w.-])(?:ai-gateway\.vercel\.sh)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Vercel AI Gateway", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-openrouter-python
+    languages: [python]
+    severity: INFO
+    message: "OpenRouter package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:langchain_openrouter|openrouter)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "OpenRouter", kind: llm}
+  - id: ai-vendor-openrouter-js
+    languages: [js, ts]
+    severity: INFO
+    message: "OpenRouter package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@openrouter/ai-sdk-provider|@langchain/openrouter|@openrouter/sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "OpenRouter", kind: llm}
+  - id: ai-vendor-openrouter-host
+    languages: [regex]
+    severity: INFO
+    message: "OpenRouter API address."
+    pattern-regex: '(?<![\w.-])(?:openrouter\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "OpenRouter", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-vapi-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Vapi package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@vapi-ai/server-sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Vapi", kind: llm}
+  - id: ai-vendor-vapi-host
+    languages: [regex]
+    severity: INFO
+    message: "Vapi API address."
+    pattern-regex: '(?<![\w.-])(?:api\.vapi\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Vapi", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-portkey-python
+    languages: [python]
+    severity: INFO
+    message: "Portkey package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:portkey_ai)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Portkey", kind: llm}
+  - id: ai-vendor-portkey-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Portkey package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:portkey-ai|@portkey-ai/vercel-provider)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Portkey", kind: llm}
+  - id: ai-vendor-portkey-host
+    languages: [regex]
+    severity: INFO
+    message: "Portkey API address."
+    pattern-regex: '(?<![\w.-])(?:api\.portkey\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Portkey", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-replicate-python
+    languages: [python]
+    severity: INFO
+    message: "Replicate package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:replicate)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Replicate", kind: llm}
+  - id: ai-vendor-replicate-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Replicate package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:replicate|@ai-sdk/replicate|replicate-stainless)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Replicate", kind: llm}
+  - id: ai-vendor-replicate-host
+    languages: [regex]
+    severity: INFO
+    message: "Replicate API address."
+    pattern-regex: '(?<![\w.-])(?:api\.replicate\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Replicate", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-huggingface-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Hugging Face Inference package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@huggingface/inference|@ai-sdk/huggingface)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Hugging Face Inference", kind: llm}
+  - id: ai-vendor-huggingface-host
+    languages: [regex]
+    severity: INFO
+    message: "Hugging Face Inference API address."
+    pattern-regex: '(?<![\w.-])(?:api-inference\.huggingface\.co|router\.huggingface\.co|[a-z0-9.-]+\.endpoints\.huggingface\.cloud|[a-z0-9-]+\.hf\.space)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Hugging Face Inference", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-deepseek-python
+    languages: [python]
+    severity: INFO
+    message: "DeepSeek package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:langchain_deepseek)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "DeepSeek", kind: llm}
+  - id: ai-vendor-deepseek-js
+    languages: [js, ts]
+    severity: INFO
+    message: "DeepSeek package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@ai-sdk/deepseek)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "DeepSeek", kind: llm}
+  - id: ai-vendor-deepseek-host
+    languages: [regex]
+    severity: INFO
+    message: "DeepSeek API address."
+    pattern-regex: '(?<![\w.-])(?:api\.deepseek\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "DeepSeek", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-xai-python
+    languages: [python]
+    severity: INFO
+    message: "xAI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:xai_sdk|langchain_xai)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "xAI", kind: llm}
+  - id: ai-vendor-xai-js
+    languages: [js, ts]
+    severity: INFO
+    message: "xAI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@ai-sdk/xai|@grok/sdk|@xai-official/sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "xAI", kind: llm}
+  - id: ai-vendor-xai-host
+    languages: [regex]
+    severity: INFO
+    message: "xAI API address."
+    pattern-regex: '(?<![\w.-])(?:api\.x\.ai|api\.grok\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "xAI", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-perplexity-python
+    languages: [python]
+    severity: INFO
+    message: "Perplexity package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:perplexity|langchain_perplexity)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Perplexity", kind: llm}
+  - id: ai-vendor-perplexity-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Perplexity package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@perplexity-ai/perplexity_ai|@ai-sdk/perplexity)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Perplexity", kind: llm}
+  - id: ai-vendor-perplexity-host
+    languages: [regex]
+    severity: INFO
+    message: "Perplexity API address."
+    pattern-regex: '(?<![\w.-])(?:api\.perplexity\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Perplexity", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-reducto-python
+    languages: [python]
+    severity: INFO
+    message: "Reducto package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:reducto)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Reducto", kind: llm}
+  - id: ai-vendor-reducto-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Reducto package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:reductoai)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Reducto", kind: llm}
+  - id: ai-vendor-reducto-host
+    languages: [regex]
+    severity: INFO
+    message: "Reducto API address."
+    pattern-regex: '(?<![\w.-])(?:platform\.reducto\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Reducto", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-landingai-python
+    languages: [python]
+    severity: INFO
+    message: "LandingAI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:landingai_ade)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "LandingAI", kind: llm}
+  - id: ai-vendor-landingai-js
+    languages: [js, ts]
+    severity: INFO
+    message: "LandingAI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:landingai-ade)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "LandingAI", kind: llm}
+  - id: ai-vendor-landingai-host
+    languages: [regex]
+    severity: INFO
+    message: "LandingAI API address."
+    pattern-regex: '(?<![\w.-])(?:api\.(?:va|ade)\.(?:eu-west-1\.)?landing\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "LandingAI", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-voyage-python
+    languages: [python]
+    severity: INFO
+    message: "Voyage AI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:voyageai|langchain_voyageai)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Voyage AI", kind: llm}
+  - id: ai-vendor-voyage-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Voyage AI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:voyageai|@ai-sdk/voyage|voyage-ai-provider)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Voyage AI", kind: llm}
+  - id: ai-vendor-voyage-host
+    languages: [regex]
+    severity: INFO
+    message: "Voyage AI API address."
+    pattern-regex: '(?<![\w.-])(?:api\.voyageai\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Voyage AI", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-moonshot-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Moonshot AI (Kimi) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@ai-sdk/moonshotai)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Moonshot AI (Kimi)", kind: llm}
+  - id: ai-vendor-moonshot-host
+    languages: [regex]
+    severity: INFO
+    message: "Moonshot AI (Kimi) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.moonshot\.(?:ai|cn))(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Moonshot AI (Kimi)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-dashscope-python
+    languages: [python]
+    severity: INFO
+    message: "Alibaba Cloud Model Studio (DashScope / Qwen) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:dashscope)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Alibaba Cloud Model Studio (DashScope / Qwen)", kind: llm}
+  - id: ai-vendor-dashscope-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Alibaba Cloud Model Studio (DashScope / Qwen) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@ai-sdk/alibaba)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Alibaba Cloud Model Studio (DashScope / Qwen)", kind: llm}
+  - id: ai-vendor-dashscope-host
+    languages: [regex]
+    severity: INFO
+    message: "Alibaba Cloud Model Studio (DashScope / Qwen) API address."
+    pattern-regex: '(?<![\w.-])(?:(?:[a-z0-9-]+\.)?dashscope(?:-intl|-us)?\.aliyuncs\.com|[a-z0-9-]+\.([a-z]+-[a-z]+-\d)\.maas\.aliyuncs\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Alibaba Cloud Model Studio (DashScope / Qwen)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-minimax-js
+    languages: [js, ts]
+    severity: INFO
+    message: "MiniMax package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@ai-sdk/minimax)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "MiniMax", kind: llm}
+  - id: ai-vendor-minimax-host
+    languages: [regex]
+    severity: INFO
+    message: "MiniMax API address."
+    pattern-regex: '(?<![\w.-])(?:api\.minimaxi?\.(?:io|com|chat|cn))(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "MiniMax", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-nebius-python
+    languages: [python]
+    severity: INFO
+    message: "Nebius AI Studio package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:langchain_nebius|llama_index\.llms\.nebius)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Nebius AI Studio", kind: llm}
+  - id: ai-vendor-nebius-host
+    languages: [regex]
+    severity: INFO
+    message: "Nebius AI Studio API address."
+    pattern-regex: '(?<![\w.-])(?:api\.(?:tokenfactory(?:\.[a-z0-9-]+)?|studio)\.nebius\.(?:com|ai))(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Nebius AI Studio", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-siliconflow-host
+    languages: [regex]
+    severity: INFO
+    message: "SiliconFlow API address."
+    pattern-regex: '(?<![\w.-])(?:api\.siliconflow\.(?:cn|com))(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "SiliconFlow", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-zhipu-python
+    languages: [python]
+    severity: INFO
+    message: "Zhipu AI / Z.ai (GLM) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:zhipuai|zai)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Zhipu AI / Z.ai (GLM)", kind: llm}
+  - id: ai-vendor-zhipu-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Zhipu AI / Z.ai (GLM) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@ai-sdk/zai)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Zhipu AI / Z.ai (GLM)", kind: llm}
+  - id: ai-vendor-zhipu-host
+    languages: [regex]
+    severity: INFO
+    message: "Zhipu AI / Z.ai (GLM) API address."
+    pattern-regex: '(?<![\w.-])(?:open\.bigmodel\.cn|api\.z\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Zhipu AI / Z.ai (GLM)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-baichuan-host
+    languages: [regex]
+    severity: INFO
+    message: "Baichuan API address."
+    pattern-regex: '(?<![\w.-])(?:api\.baichuan-ai\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Baichuan", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-cerebras-python
+    languages: [python]
+    severity: INFO
+    message: "Cerebras package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:cerebras\.cloud|langchain_cerebras)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Cerebras", kind: llm}
+  - id: ai-vendor-cerebras-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Cerebras package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@ai-sdk/cerebras|@cerebras/cerebras_cloud_sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Cerebras", kind: llm}
+  - id: ai-vendor-cerebras-host
+    languages: [regex]
+    severity: INFO
+    message: "Cerebras API address."
+    pattern-regex: '(?<![\w.-])(?:api\.cerebras\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Cerebras", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-sambanova-python
+    languages: [python]
+    severity: INFO
+    message: "SambaNova Cloud package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:sambanova|langchain_sambanova)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "SambaNova Cloud", kind: llm}
+  - id: ai-vendor-sambanova-js
+    languages: [js, ts]
+    severity: INFO
+    message: "SambaNova Cloud package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:sambanova-ai-provider|sambanova)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "SambaNova Cloud", kind: llm}
+  - id: ai-vendor-sambanova-host
+    languages: [regex]
+    severity: INFO
+    message: "SambaNova Cloud API address."
+    pattern-regex: '(?<![\w.-])(?:api\.sambanova\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "SambaNova Cloud", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-deepinfra-python
+    languages: [python]
+    severity: INFO
+    message: "DeepInfra package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:llama_index\.embeddings\.deepinfra)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "DeepInfra", kind: llm}
+  - id: ai-vendor-deepinfra-js
+    languages: [js, ts]
+    severity: INFO
+    message: "DeepInfra package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@ai-sdk/deepinfra|deepinfra)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "DeepInfra", kind: llm}
+  - id: ai-vendor-deepinfra-host
+    languages: [regex]
+    severity: INFO
+    message: "DeepInfra API address."
+    pattern-regex: '(?<![\w.-])(?:api\.deepinfra\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "DeepInfra", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-novita-host
+    languages: [regex]
+    severity: INFO
+    message: "Novita AI API address."
+    pattern-regex: '(?<![\w.-])(?:api\.novita\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Novita AI", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-hyperbolic-host
+    languages: [regex]
+    severity: INFO
+    message: "Hyperbolic API address."
+    pattern-regex: '(?<![\w.-])(?:api\.hyperbolic\.(?:xyz|ai))(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Hyperbolic", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-baseten-host
+    languages: [regex]
+    severity: INFO
+    message: "Baseten API address."
+    pattern-regex: '(?<![\w.-])(?:inference\.baseten\.co)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Baseten", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-upstage-host
+    languages: [regex]
+    severity: INFO
+    message: "Upstage API address."
+    pattern-regex: '(?<![\w.-])(?:api\.upstage\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Upstage", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-extend-python
+    languages: [python]
+    severity: INFO
+    message: "Extend package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:extend_ai)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Extend", kind: llm}
+  - id: ai-vendor-extend-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Extend package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:extend-ai)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Extend", kind: llm}
+  - id: ai-vendor-extend-host
+    languages: [regex]
+    severity: INFO
+    message: "Extend API address."
+    pattern-regex: '(?<![\w.-])(?:api\.(?:eu1\.)?extend\.ai|api\.us2\.extend\.app)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Extend", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-aimlapi-host
+    languages: [regex]
+    severity: INFO
+    message: "AI/ML API API address."
+    pattern-regex: '(?<![\w.-])(?:api\.aimlapi\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "AI/ML API", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-atlascloud-host
+    languages: [regex]
+    severity: INFO
+    message: "Atlas Cloud API address."
+    pattern-regex: '(?<![\w.-])(?:api\.atlascloud\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Atlas Cloud", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-avian-host
+    languages: [regex]
+    severity: INFO
+    message: "Avian API address."
+    pattern-regex: '(?<![\w.-])(?:api\.avian\.io)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Avian", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-forge-host
+    languages: [regex]
+    severity: INFO
+    message: "Forge (TensorBlock) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.forge\.tensorblock\.co)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Forge (TensorBlock)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-gigachat-python
+    languages: [python]
+    severity: INFO
+    message: "GigaChat (Sber) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:gigachat|langchain_gigachat)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "GigaChat (Sber)", kind: llm}
+  - id: ai-vendor-gigachat-host
+    languages: [regex]
+    severity: INFO
+    message: "GigaChat (Sber) API address."
+    pattern-regex: '(?<![\w.-])(?:gigachat\.devices\.sberbank\.ru)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "GigaChat (Sber)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-netmind-python
+    languages: [python]
+    severity: INFO
+    message: "NetMind package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:langchain_netmind)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "NetMind", kind: llm}
+  - id: ai-vendor-netmind-host
+    languages: [regex]
+    severity: INFO
+    message: "NetMind API address."
+    pattern-regex: '(?<![\w.-])(?:api\.netmind\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "NetMind", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-nomic-python
+    languages: [python]
+    severity: INFO
+    message: "Nomic package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:nomic|langchain_nomic)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Nomic", kind: llm}
+  - id: ai-vendor-nomic-host
+    languages: [regex]
+    severity: INFO
+    message: "Nomic API address."
+    pattern-regex: '(?<![\w.-])(?:api-atlas\.nomic\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Nomic", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-nvidia-python
+    languages: [python]
+    severity: INFO
+    message: "NVIDIA API Catalog (NIM) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:langchain_nvidia_ai_endpoints)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "NVIDIA API Catalog (NIM)", kind: llm}
+  - id: ai-vendor-nvidia-host
+    languages: [regex]
+    severity: INFO
+    message: "NVIDIA API Catalog (NIM) API address."
+    pattern-regex: '(?<![\w.-])(?:(?:integrate|ai)\.api\.nvidia\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "NVIDIA API Catalog (NIM)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-ai21-python
+    languages: [python]
+    severity: INFO
+    message: "AI21 Labs package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:ai21|langchain_ai21)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "AI21 Labs", kind: llm}
+  - id: ai-vendor-ai21-js
+    languages: [js, ts]
+    severity: INFO
+    message: "AI21 Labs package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:ai21)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "AI21 Labs", kind: llm}
+  - id: ai-vendor-ai21-host
+    languages: [regex]
+    severity: INFO
+    message: "AI21 Labs API address."
+    pattern-regex: '(?<![\w.-])(?:api\.ai21\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "AI21 Labs", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-volcengine-host
+    languages: [regex]
+    severity: INFO
+    message: "Volcengine Ark (ByteDance) API address."
+    pattern-regex: '(?<![\w.-])(?:ark\.([a-z]+-[a-z]+\d*)\.volces\.com|openspeech\.bytedance\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Volcengine Ark (ByteDance)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-inception-host
+    languages: [regex]
+    severity: INFO
+    message: "Inception Labs API address."
+    pattern-regex: '(?<![\w.-])(?:api\.inceptionlabs\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Inception Labs", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-typesafe-ai-js
+    languages: [js, ts]
+    severity: INFO
+    message: "TypeSafe AI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@ai-sdk/typesafe-ai|@typesafe-ai/sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "TypeSafe AI", kind: llm}
+  - id: ai-vendor-typesafe-ai-host
+    languages: [regex]
+    severity: INFO
+    message: "TypeSafe AI API address."
+    pattern-regex: '(?<![\w.-])(?:api\.typesafe\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "TypeSafe AI", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-soniox-python
+    languages: [python]
+    severity: INFO
+    message: "Soniox package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:soniox)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Soniox", kind: llm}
+  - id: ai-vendor-soniox-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Soniox package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@soniox/node)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Soniox", kind: llm}
+  - id: ai-vendor-soniox-host
+    languages: [regex]
+    severity: INFO
+    message: "Soniox API address."
+    pattern-regex: '(?<![\w.-])(?:(?:api|stt-rt|tts-rt|interactions-rt)(?:\.(?:eu|jp|in))?\.soniox\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Soniox", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-assemblyai-python
+    languages: [python]
+    severity: INFO
+    message: "AssemblyAI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:assemblyai|assemblyai_haystack|llama_index\.readers\.assemblyai)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "AssemblyAI", kind: llm}
+  - id: ai-vendor-assemblyai-js
+    languages: [js, ts]
+    severity: INFO
+    message: "AssemblyAI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:assemblyai|@ai-sdk/assemblyai)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "AssemblyAI", kind: llm}
+  - id: ai-vendor-assemblyai-host
+    languages: [regex]
+    severity: INFO
+    message: "AssemblyAI API address."
+    pattern-regex: '(?<![\w.-])(?:api\.(?:(eu)\.)?assemblyai\.com|(?:llmgw|tts)\.(us|eu)\.assemblyai\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "AssemblyAI", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-deepgram-python
+    languages: [python]
+    severity: INFO
+    message: "Deepgram package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:deepgram)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Deepgram", kind: llm}
+  - id: ai-vendor-deepgram-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Deepgram package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@deepgram/sdk|@ai-sdk/deepgram)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Deepgram", kind: llm}
+  - id: ai-vendor-deepgram-host
+    languages: [regex]
+    severity: INFO
+    message: "Deepgram API address."
+    pattern-regex: '(?<![\w.-])(?:api\.(?:(eu)\.)?deepgram\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Deepgram", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-speechmatics-python
+    languages: [python]
+    severity: INFO
+    message: "Speechmatics package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:speechmatics)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Speechmatics", kind: llm}
+  - id: ai-vendor-speechmatics-host
+    languages: [regex]
+    severity: INFO
+    message: "Speechmatics API address."
+    pattern-regex: '(?<![\w.-])(?:asr\.api\.speechmatics\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Speechmatics", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-unstructured-python
+    languages: [python]
+    severity: INFO
+    message: "Unstructured (hosted API) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:unstructured_client|unstructured_transform_client)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Unstructured (hosted API)", kind: llm}
+  - id: ai-vendor-unstructured-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Unstructured (hosted API) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:unstructured-client|unstructured-transform-client)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Unstructured (hosted API)", kind: llm}
+  - id: ai-vendor-unstructured-host
+    languages: [regex]
+    severity: INFO
+    message: "Unstructured (hosted API) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.unstructured(?:app)?\.io|[a-z0-9-]+\.api\.unstructuredapp\.io|(?:api\.)?transform\.unstructured\.io)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Unstructured (hosted API)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-zep-python
+    languages: [python]
+    severity: INFO
+    message: "Zep Cloud (agent memory) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:zep_cloud)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Zep Cloud (agent memory)", kind: llm}
+  - id: ai-vendor-zep-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Zep Cloud (agent memory) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@getzep/zep-cloud)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Zep Cloud (agent memory)", kind: llm}
+  - id: ai-vendor-zep-host
+    languages: [regex]
+    severity: INFO
+    message: "Zep Cloud (agent memory) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.getzep\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Zep Cloud (agent memory)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-letta-python
+    languages: [python]
+    severity: INFO
+    message: "Letta package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:letta_client)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Letta", kind: llm}
+  - id: ai-vendor-letta-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Letta package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@letta-ai/letta-client|@letta-ai/letta-agent-sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Letta", kind: llm}
+  - id: ai-vendor-letta-host
+    languages: [regex]
+    severity: INFO
+    message: "Letta API address."
+    pattern-regex: '(?<![\w.-])(?:api\.letta\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Letta", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-mem0-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Mem0 Platform (agent memory) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:mem0ai|@mem0/vercel-ai-provider)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Mem0 Platform (agent memory)", kind: llm}
+  - id: ai-vendor-mem0-host
+    languages: [regex]
+    severity: INFO
+    message: "Mem0 Platform (agent memory) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.mem0\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Mem0 Platform (agent memory)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-github-models-host
+    languages: [regex]
+    severity: INFO
+    message: "GitHub Models API address."
+    pattern-regex: '(?<![\w.-])(?:models\.github\.ai|models\.inference\.ai\.azure\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "GitHub Models", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-runpod-host
+    languages: [regex]
+    severity: INFO
+    message: "RunPod API address."
+    pattern-regex: '(?<![\w.-])(?:api\.runpod\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "RunPod", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-fal-python
+    languages: [python]
+    severity: INFO
+    message: "fal.ai package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:fal_client)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "fal.ai", kind: llm}
+  - id: ai-vendor-fal-js
+    languages: [js, ts]
+    severity: INFO
+    message: "fal.ai package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@fal-ai/client|@fal-ai/serverless-client|@ai-sdk/fal)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "fal.ai", kind: llm}
+  - id: ai-vendor-fal-host
+    languages: [regex]
+    severity: INFO
+    message: "fal.ai API address."
+    pattern-regex: '(?<![\w.-])(?:(?:queue\.|rest\.|ws\.)?fal\.run|api\.fal\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "fal.ai", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-bfl-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Black Forest Labs (FLUX API) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@ai-sdk/black-forest-labs)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Black Forest Labs (FLUX API)", kind: llm}
+  - id: ai-vendor-bfl-host
+    languages: [regex]
+    severity: INFO
+    message: "Black Forest Labs (FLUX API) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.(?:(eu|us)\d?\.)?bfl\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Black Forest Labs (FLUX API)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-stability-python
+    languages: [python]
+    severity: INFO
+    message: "Stability AI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:stability_sdk)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Stability AI", kind: llm}
+  - id: ai-vendor-stability-host
+    languages: [regex]
+    severity: INFO
+    message: "Stability AI API address."
+    pattern-regex: '(?<![\w.-])(?:api\.stability\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Stability AI", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-baidu-qianfan-host
+    languages: [regex]
+    severity: INFO
+    message: "Baidu Qianfan / ERNIE API address."
+    pattern-regex: '(?<![\w.-])(?:qianfan\.baidubce\.com|aip\.baidubce\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Baidu Qianfan / ERNIE", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-hunyuan-host
+    languages: [regex]
+    severity: INFO
+    message: "Tencent Hunyuan API address."
+    pattern-regex: '(?<![\w.-])(?:hunyuan\.tencentcloudapi\.com|api\.hunyuan\.cloud\.tencent\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Tencent Hunyuan", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-iflytek-host
+    languages: [regex]
+    severity: INFO
+    message: "iFlytek Spark API address."
+    pattern-regex: '(?<![\w.-])(?:spark-api(?:-open)?\.xf-yun\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "iFlytek Spark", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-taichu-host
+    languages: [regex]
+    severity: INFO
+    message: "Zidong Taichu (CASIA model API) API address."
+    pattern-regex: '(?<![\w.-])(?:ai-maas\.wair\.ac\.cn)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Zidong Taichu (CASIA model API)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-modelscope-host
+    languages: [regex]
+    severity: INFO
+    message: "ModelScope API-Inference (Alibaba) API address."
+    pattern-regex: '(?<![\w.-])(?:api-inference\.modelscope\.(?:cn|ai))(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "ModelScope API-Inference (Alibaba)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-meta-llama-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Meta Llama API / Meta AI API package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@ai-sdk/meta)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Meta Llama API / Meta AI API", kind: llm}
+  - id: ai-vendor-meta-llama-host
+    languages: [regex]
+    severity: INFO
+    message: "Meta Llama API / Meta AI API API address."
+    pattern-regex: '(?<![\w.-])(?:api\.llama\.com|api\.meta\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Meta Llama API / Meta AI API", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-xiaomi-mimo-host
+    languages: [regex]
+    severity: INFO
+    message: "Xiaomi MiMo API address."
+    pattern-regex: '(?<![\w.-])(?:(?:api|token-plan-[a-z]+)\.xiaomimimo\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Xiaomi MiMo", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-stepfun-host
+    languages: [regex]
+    severity: INFO
+    message: "StepFun API address."
+    pattern-regex: '(?<![\w.-])(?:api\.stepfun\.(?:ai|com))(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "StepFun", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-yi-host
+    languages: [regex]
+    severity: INFO
+    message: "01.AI (Yi) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.lingyiwanwu\.com|api\.01\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "01.AI (Yi)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-ibm-watsonx-python
+    languages: [python]
+    severity: INFO
+    message: "IBM watsonx.ai package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:ibm_watsonx_ai|langchain_ibm)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "IBM watsonx.ai", kind: llm}
+  - id: ai-vendor-ibm-watsonx-js
+    languages: [js, ts]
+    severity: INFO
+    message: "IBM watsonx.ai package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@ibm-cloud/watsonx-ai|@langchain/ibm)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "IBM watsonx.ai", kind: llm}
+  - id: ai-vendor-ibm-watsonx-host
+    languages: [regex]
+    severity: INFO
+    message: "IBM watsonx.ai API address."
+    pattern-regex: '(?<![\w.-])(?:([a-z]+-[a-z]+)\.ml\.cloud\.ibm\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "IBM watsonx.ai", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-google-code-assist-host
+    languages: [regex]
+    severity: INFO
+    message: "Google Gemini Code Assist API API address."
+    pattern-regex: '(?<![\w.-])(?:cloudcode-pa\.googleapis\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Gemini Code Assist API", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-github-copilot-host
+    languages: [regex]
+    severity: INFO
+    message: "GitHub Copilot API API address."
+    pattern-regex: '(?<![\w.-])(?:api\.(?:individual\.|business\.|enterprise\.)?githubcopilot\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "GitHub Copilot API", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-cloudflare-ai-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Cloudflare Workers AI / AI Gateway package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:workers-ai-provider)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Cloudflare Workers AI / AI Gateway", kind: llm}
+  - id: ai-vendor-cloudflare-ai-host
+    languages: [regex]
+    severity: INFO
+    message: "Cloudflare Workers AI / AI Gateway API address."
+    pattern-regex: '(?<![\w.-])(?:gateway\.ai\.cloudflare\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Cloudflare Workers AI / AI Gateway", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-snowflake-cortex-python
+    languages: [python]
+    severity: INFO
+    message: "Snowflake Cortex AI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:snowflake\.cortex)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Snowflake Cortex AI", kind: llm}
+  - id: ai-vendor-dify-python
+    languages: [python]
+    severity: INFO
+    message: "Dify Cloud API package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:dify_client)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Dify Cloud API", kind: llm}
+  - id: ai-vendor-dify-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Dify Cloud API package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:dify-client)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Dify Cloud API", kind: llm}
+  - id: ai-vendor-dify-host
+    languages: [regex]
+    severity: INFO
+    message: "Dify Cloud API API address."
+    pattern-regex: '(?<![\w.-])(?:api\.dify\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Dify Cloud API", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-fastgpt-host
+    languages: [regex]
+    severity: INFO
+    message: "FastGPT Cloud API address."
+    pattern-regex: '(?<![\w.-])(?:api\.fastgpt\.in)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "FastGPT Cloud", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-linkai-host
+    languages: [regex]
+    severity: INFO
+    message: "LinkAI API address."
+    pattern-regex: '(?<![\w.-])(?:api\.link-ai\.(?:tech|chat))(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "LinkAI", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-nous-portal-host
+    languages: [regex]
+    severity: INFO
+    message: "Nous Portal (Nous Research inference API) API address."
+    pattern-regex: '(?<![\w.-])(?:inference-api\.nousresearch\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Nous Portal (Nous Research inference API)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-v0-host
+    languages: [regex]
+    severity: INFO
+    message: "Vercel v0 API API address."
+    pattern-regex: '(?<![\w.-])(?:api\.v0\.dev)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Vercel v0 API", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-byteplus-js
+    languages: [js, ts]
+    severity: INFO
+    message: "BytePlus ModelArk package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@ai-sdk/bytedance)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "BytePlus ModelArk", kind: llm}
+  - id: ai-vendor-byteplus-host
+    languages: [regex]
+    severity: INFO
+    message: "BytePlus ModelArk API address."
+    pattern-regex: '(?<![\w.-])(?:ark\.([a-z]+-[a-z]+\d*)\.bytepluses\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "BytePlus ModelArk", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-ai302-host
+    languages: [regex]
+    severity: INFO
+    message: "302.AI (gateway) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.302\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "302.AI (gateway)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-api2d-host
+    languages: [regex]
+    severity: INFO
+    message: "API2D (OpenAI reseller) API address."
+    pattern-regex: '(?<![\w.-])(?:(?:[a-z0-9-]+\.)?api2d\.(?:net|com))(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "API2D (OpenAI reseller)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-cometapi-host
+    languages: [regex]
+    severity: INFO
+    message: "CometAPI (gateway) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.cometapi\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "CometAPI (gateway)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-ppio-host
+    languages: [regex]
+    severity: INFO
+    message: "PPIO (gateway) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.ppinfra\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "PPIO (gateway)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-gitee-ai-host
+    languages: [regex]
+    severity: INFO
+    message: "Gitee AI API address."
+    pattern-regex: '(?<![\w.-])(?:ai\.gitee\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Gitee AI", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-apipie-host
+    languages: [regex]
+    severity: INFO
+    message: "APIpie (gateway) API address."
+    pattern-regex: '(?<![\w.-])(?:apipie\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "APIpie (gateway)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-tetrate-host
+    languages: [regex]
+    severity: INFO
+    message: "Tetrate Agent Router Service (gateway) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.router\.tetrate\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Tetrate Agent Router Service (gateway)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-ppq-host
+    languages: [regex]
+    severity: INFO
+    message: "PayPerQ (gateway) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.ppq\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "PayPerQ (gateway)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-venice-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Venice AI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:venice-ai-sdk-provider)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Venice AI", kind: llm}
+  - id: ai-vendor-venice-host
+    languages: [regex]
+    severity: INFO
+    message: "Venice AI API address."
+    pattern-regex: '(?<![\w.-])(?:api\.venice\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Venice AI", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-edenai-host
+    languages: [regex]
+    severity: INFO
+    message: "Eden AI (gateway) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.(?:(eu)\.)?edenai\.run)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Eden AI (gateway)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-requesty-host
+    languages: [regex]
+    severity: INFO
+    message: "Requesty (gateway) API address."
+    pattern-regex: '(?<![\w.-])(?:router\.(?:(eu)\.)?requesty\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Requesty (gateway)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-aihubmix-host
+    languages: [regex]
+    severity: INFO
+    message: "AiHubMix (gateway) API address."
+    pattern-regex: '(?<![\w.-])(?:(?:api\.)?aihubmix\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "AiHubMix (gateway)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-x6ai-host
+    languages: [regex]
+    severity: INFO
+    message: "x6.ai (gateway) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.x6\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "x6.ai (gateway)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-anspire-host
+    languages: [regex]
+    severity: INFO
+    message: "Anspire (search API / LLM gateway) API address."
+    pattern-regex: '(?<![\w.-])(?:(?:plugin|open-gateway)\.anspire\.cn)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Anspire (search API / LLM gateway)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-heygen-js
+    languages: [js, ts]
+    severity: INFO
+    message: "HeyGen package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@ai-sdk/heygen|@heygen/streaming-avatar|@heygen/liveavatar-web-sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "HeyGen", kind: llm}
+  - id: ai-vendor-heygen-host
+    languages: [regex]
+    severity: INFO
+    message: "HeyGen API address."
+    pattern-regex: '(?<![\w.-])(?:(?:api|api2|upload)\.heygen\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "HeyGen", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-fishaudio-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Fish Audio package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@ai-sdk/fish-audio)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Fish Audio", kind: llm}
+  - id: ai-vendor-fishaudio-host
+    languages: [regex]
+    severity: INFO
+    message: "Fish Audio API address."
+    pattern-regex: '(?<![\w.-])(?:api\.fish\.audio)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Fish Audio", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-simli-python
+    languages: [python]
+    severity: INFO
+    message: "Simli package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:simli)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Simli", kind: llm}
+  - id: ai-vendor-simli-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Simli package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:simli-client)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Simli", kind: llm}
+  - id: ai-vendor-simli-host
+    languages: [regex]
+    severity: INFO
+    message: "Simli API address."
+    pattern-regex: '(?<![\w.-])(?:api\.simli\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Simli", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-higgsfield-host
+    languages: [regex]
+    severity: INFO
+    message: "Higgsfield API address."
+    pattern-regex: '(?<![\w.-])(?:platform\.higgsfield\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Higgsfield", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-kling-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Kling AI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@ai-sdk/klingai)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Kling AI", kind: llm}
+  - id: ai-vendor-kling-host
+    languages: [regex]
+    severity: INFO
+    message: "Kling AI API address."
+    pattern-regex: '(?<![\w.-])(?:api(?:-(singapore|beijing))?\.klingai\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Kling AI", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-twelvelabs-python
+    languages: [python]
+    severity: INFO
+    message: "TwelveLabs package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:twelvelabs)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "TwelveLabs", kind: llm}
+  - id: ai-vendor-twelvelabs-js
+    languages: [js, ts]
+    severity: INFO
+    message: "TwelveLabs package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:twelvelabs-js)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "TwelveLabs", kind: llm}
+  - id: ai-vendor-twelvelabs-host
+    languages: [regex]
+    severity: INFO
+    message: "TwelveLabs API address."
+    pattern-regex: '(?<![\w.-])(?:api\.twelvelabs\.io)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "TwelveLabs", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-edge-tts-python
+    languages: [python]
+    severity: INFO
+    message: "Microsoft Edge read-aloud TTS (edge-tts) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:edge_tts)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Microsoft Edge read-aloud TTS (edge-tts)", kind: llm}
+  - id: ai-vendor-edge-tts-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Microsoft Edge read-aloud TTS (edge-tts) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:edge-tts-universal|node-edge-tts)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Microsoft Edge read-aloud TTS (edge-tts)", kind: llm}
+  - id: ai-vendor-edge-tts-host
+    languages: [regex]
+    severity: INFO
+    message: "Microsoft Edge read-aloud TTS (edge-tts) API address."
+    pattern-regex: '(?<![\w.-])(?:speech\.platform\.bing\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Microsoft Edge read-aloud TTS (edge-tts)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-mineru-host
+    languages: [regex]
+    severity: INFO
+    message: "MinerU cloud (PDF parsing) API address."
+    pattern-regex: '(?<![\w.-])(?:mineru\.net)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "MinerU cloud (PDF parsing)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-alibaba-docmind-host
+    languages: [regex]
+    severity: INFO
+    message: "Alibaba Cloud Document Mind API address."
+    pattern-regex: '(?<![\w.-])(?:docmind-api\.([a-z]+-[a-z]+)\.aliyuncs\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Alibaba Cloud Document Mind", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-modelbest-host
+    languages: [regex]
+    severity: INFO
+    message: "ModelBest (MiniCPM API) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.modelbest\.cn)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "ModelBest (MiniCPM API)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-doc2x-host
+    languages: [regex]
+    severity: INFO
+    message: "Doc2X (PDF parsing) API address."
+    pattern-regex: '(?<![\w.-])(?:(?:[a-z0-9-]+\.)?doc2x\.noedgeai\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Doc2X (PDF parsing)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-mathpix-host
+    languages: [regex]
+    severity: INFO
+    message: "Mathpix (PDF and image OCR) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.mathpix\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Mathpix (PDF and image OCR)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-textract-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Amazon Textract package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@aws-sdk/client-textract)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Amazon Textract", kind: llm}
+  - id: ai-vendor-leonardo-python
+    languages: [python]
+    severity: INFO
+    message: "Leonardo.Ai (image generation) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:leonardo_ai_sdk)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Leonardo.Ai (image generation)", kind: llm}
+  - id: ai-vendor-leonardo-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Leonardo.Ai (image generation) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@leonardo-ai/sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Leonardo.Ai (image generation)", kind: llm}
+  - id: ai-vendor-leonardo-host
+    languages: [regex]
+    severity: INFO
+    message: "Leonardo.Ai (image generation) API address."
+    pattern-regex: '(?<![\w.-])(?:cloud\.leonardo\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Leonardo.Ai (image generation)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-vultr-inference-host
+    languages: [regex]
+    severity: INFO
+    message: "Vultr Serverless Inference API address."
+    pattern-regex: '(?<![\w.-])(?:api\.vultrinference\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Vultr Serverless Inference", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-digitalocean-inference-python
+    languages: [python]
+    severity: INFO
+    message: "DigitalOcean Inference package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:pydo\.inference)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "DigitalOcean Inference", kind: llm}
+  - id: ai-vendor-digitalocean-inference-host
+    languages: [regex]
+    severity: INFO
+    message: "DigitalOcean Inference API address."
+    pattern-regex: '(?<![\w.-])(?:inference\.do-ai\.run)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "DigitalOcean Inference", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-llamacloud-python
+    languages: [python]
+    severity: INFO
+    message: "LlamaCloud (LlamaParse / LlamaExtract / LlamaCloud Index) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:llama_cloud|llama_cloud_services|llama_parse|llama_index\.indices\.managed\.llama_cloud)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "LlamaCloud (LlamaParse / LlamaExtract / LlamaCloud Index)", kind: llm}
+  - id: ai-vendor-llamacloud-js
+    languages: [js, ts]
+    severity: INFO
+    message: "LlamaCloud (LlamaParse / LlamaExtract / LlamaCloud Index) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:llama-cloud-services|@llamaindex/cloud|llama-parse|@llamaindex/llama-cloud)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "LlamaCloud (LlamaParse / LlamaExtract / LlamaCloud Index)", kind: llm}
+  - id: ai-vendor-llamacloud-host
+    languages: [regex]
+    severity: INFO
+    message: "LlamaCloud (LlamaParse / LlamaExtract / LlamaCloud Index) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.cloud(?:\.(eu))?\.llamaindex\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "LlamaCloud (LlamaParse / LlamaExtract / LlamaCloud Index)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-hume-python
+    languages: [python]
+    severity: INFO
+    message: "Hume AI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:hume_audio_decisions|hume_expression_measurement)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Hume AI", kind: llm}
+  - id: ai-vendor-hume-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Hume AI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@humeai/audio-decisions|@humeai/expression-measurement-node)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Hume AI", kind: llm}
+  - id: ai-vendor-hume-host
+    languages: [regex]
+    severity: INFO
+    message: "Hume AI API address."
+    pattern-regex: '(?<![\w.-])(?:api(?:\.cloud)?\.hume\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Hume AI", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-cartesia-python
+    languages: [python]
+    severity: INFO
+    message: "Cartesia package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:cartesia)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Cartesia", kind: llm}
+  - id: ai-vendor-cartesia-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Cartesia package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@cartesia/cartesia-js|@ai-sdk/cartesia)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Cartesia", kind: llm}
+  - id: ai-vendor-cartesia-host
+    languages: [regex]
+    severity: INFO
+    message: "Cartesia API address."
+    pattern-regex: '(?<![\w.-])(?:api\.cartesia\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Cartesia", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-runway-python
+    languages: [python]
+    severity: INFO
+    message: "Runway package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:runwayml)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Runway", kind: llm}
+  - id: ai-vendor-runway-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Runway package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@runwayml/sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Runway", kind: llm}
+  - id: ai-vendor-runway-host
+    languages: [regex]
+    severity: INFO
+    message: "Runway API address."
+    pattern-regex: '(?<![\w.-])(?:api\.dev\.runwayml\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Runway", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-luma-python
+    languages: [python]
+    severity: INFO
+    message: "Luma package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:luma_agents|lumaai)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Luma", kind: llm}
+  - id: ai-vendor-luma-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Luma package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:luma-agents|lumaai|@ai-sdk/luma)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Luma", kind: llm}
+  - id: ai-vendor-luma-host
+    languages: [regex]
+    severity: INFO
+    message: "Luma API address."
+    pattern-regex: '(?<![\w.-])(?:(?:agents|api)\.lumalabs\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Luma", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-writer-python
+    languages: [python]
+    severity: INFO
+    message: "Writer package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:writerai)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Writer", kind: llm}
+  - id: ai-vendor-writer-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Writer package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:writer-sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Writer", kind: llm}
+  - id: ai-vendor-writer-host
+    languages: [regex]
+    severity: INFO
+    message: "Writer API address."
+    pattern-regex: '(?<![\w.-])(?:api\.writer\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Writer", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-sarvam-python
+    languages: [python]
+    severity: INFO
+    message: "Sarvam AI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:sarvamai)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Sarvam AI", kind: llm}
+  - id: ai-vendor-sarvam-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Sarvam AI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:sarvamai)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Sarvam AI", kind: llm}
+  - id: ai-vendor-sarvam-host
+    languages: [regex]
+    severity: INFO
+    message: "Sarvam AI API address."
+    pattern-regex: '(?<![\w.-])(?:api\.sarvam\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Sarvam AI", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-retell-python
+    languages: [python]
+    severity: INFO
+    message: "Retell AI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:retell)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Retell AI", kind: llm}
+  - id: ai-vendor-retell-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Retell AI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:retell-sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Retell AI", kind: llm}
+  - id: ai-vendor-retell-host
+    languages: [regex]
+    severity: INFO
+    message: "Retell AI API address."
+    pattern-regex: '(?<![\w.-])(?:api\.retellai\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Retell AI", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-elevenlabs-python
+    languages: [python]
+    severity: INFO
+    message: "ElevenLabs package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:elevenlabs|llama_index\.tools\.elevenlabs)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "ElevenLabs", kind: llm}
+  - id: ai-vendor-elevenlabs-js
+    languages: [js, ts]
+    severity: INFO
+    message: "ElevenLabs package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:elevenlabs|@elevenlabs/elevenlabs-js|@ai-sdk/elevenlabs|@elevenlabs/client)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "ElevenLabs", kind: llm}
+  - id: ai-vendor-elevenlabs-host
+    languages: [regex]
+    severity: INFO
+    message: "ElevenLabs API address."
+    pattern-regex: '(?<![\w.-])(?:api\.(?:(eu|us)\.residency\.)?elevenlabs\.io)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "ElevenLabs", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-speechify-python
+    languages: [python]
+    severity: INFO
+    message: "Speechify package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:speechify)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Speechify", kind: llm}
+  - id: ai-vendor-speechify-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Speechify package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@speechify/api)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Speechify", kind: llm}
+  - id: ai-vendor-speechify-host
+    languages: [regex]
+    severity: INFO
+    message: "Speechify API address."
+    pattern-regex: '(?<![\w.-])(?:api\.speechify\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Speechify", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-serper-host
+    languages: [regex]
+    severity: INFO
+    message: "Serper (Google search API) API address."
+    pattern-regex: '(?<![\w.-])(?:(?:google|scrape)\.serper\.dev)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Serper (Google search API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-serpapi-python
+    languages: [python]
+    severity: INFO
+    message: "SerpAPI (Google search API) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:serpapi|serpapi_search_tools)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "SerpAPI (Google search API)", kind: web}
+  - id: ai-vendor-serpapi-js
+    languages: [js, ts]
+    severity: INFO
+    message: "SerpAPI (Google search API) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:serpapi|google-search-results-nodejs)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "SerpAPI (Google search API)", kind: web}
+  - id: ai-vendor-serpapi-host
+    languages: [regex]
+    severity: INFO
+    message: "SerpAPI (Google search API) API address."
+    pattern-regex: '(?<![\w.-])(?:serpapi\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "SerpAPI (Google search API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-google-pse-host
+    languages: [regex]
+    severity: INFO
+    message: "Google Programmable Search (Custom Search JSON API) API address."
+    pattern-regex: '(?<![\w.-])(?:customsearch\.googleapis\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Programmable Search (Custom Search JSON API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-firecrawl-python
+    languages: [python]
+    severity: INFO
+    message: "Firecrawl package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:firecrawl|langchain_firecrawl)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Firecrawl", kind: web}
+  - id: ai-vendor-firecrawl-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Firecrawl package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@mendable/firecrawl-js|firecrawl|firecrawl-aisdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Firecrawl", kind: web}
+  - id: ai-vendor-firecrawl-host
+    languages: [regex]
+    severity: INFO
+    message: "Firecrawl API address."
+    pattern-regex: '(?<![\w.-])(?:api\.firecrawl\.dev)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Firecrawl", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-scrapingbee-python
+    languages: [python]
+    severity: INFO
+    message: "ScrapingBee package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:scrapingbee|langchain_scrapingbee)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "ScrapingBee", kind: web}
+  - id: ai-vendor-scrapingbee-js
+    languages: [js, ts]
+    severity: INFO
+    message: "ScrapingBee package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:scrapingbee)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "ScrapingBee", kind: web}
+  - id: ai-vendor-tavily-python
+    languages: [python]
+    severity: INFO
+    message: "Tavily (search API) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:tavily|langchain_tavily|llama_index\.tools\.tavily_research)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Tavily (search API)", kind: web}
+  - id: ai-vendor-tavily-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Tavily (search API) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@tavily/core|@langchain/tavily|@tavily/ai-sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Tavily (search API)", kind: web}
+  - id: ai-vendor-tavily-host
+    languages: [regex]
+    severity: INFO
+    message: "Tavily (search API) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.tavily\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Tavily (search API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-exa-python
+    languages: [python]
+    severity: INFO
+    message: "Exa (search API) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:exa_py|langchain_exa|llama_index\.tools\.exa)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Exa (search API)", kind: web}
+  - id: ai-vendor-exa-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Exa (search API) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:exa-js|@langchain/exa|@exalabs/ai-sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Exa (search API)", kind: web}
+  - id: ai-vendor-exa-host
+    languages: [regex]
+    severity: INFO
+    message: "Exa (search API) API address."
+    pattern-regex: '(?<![\w.-])(?:(?:api|mcp)\.exa\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Exa (search API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-brave-python
+    languages: [python]
+    severity: INFO
+    message: "Brave Search API package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:llama_index\.tools\.brave_search)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Brave Search API", kind: web}
+  - id: ai-vendor-brave-host
+    languages: [regex]
+    severity: INFO
+    message: "Brave Search API API address."
+    pattern-regex: '(?<![\w.-])(?:api\.search\.brave\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Brave Search API", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-bing-host
+    languages: [regex]
+    severity: INFO
+    message: "Bing Search API (Microsoft) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.bing\.microsoft\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Bing Search API (Microsoft)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-searchapi-host
+    languages: [regex]
+    severity: INFO
+    message: "SearchApi API address."
+    pattern-regex: '(?<![\w.-])(?:(?:www\.)?searchapi\.io)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "SearchApi", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-jina-host
+    languages: [regex]
+    severity: INFO
+    message: "Jina AI (Reader / Search / Embeddings) API address."
+    pattern-regex: '(?<![\w.-])(?:(?:r|s|api|deepsearch|eu-s|eu-r)\.jina\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Jina AI (Reader / Search / Embeddings)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-kagi-python
+    languages: [python]
+    severity: INFO
+    message: "Kagi Search API package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:kagiapi)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Kagi Search API", kind: web}
+  - id: ai-vendor-kagi-host
+    languages: [regex]
+    severity: INFO
+    message: "Kagi Search API API address."
+    pattern-regex: '(?<![\w.-])(?:kagi\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Kagi Search API", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-linkup-python
+    languages: [python]
+    severity: INFO
+    message: "Linkup (search API) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:linkup|langchain_linkup|llama_index\.tools\.linkup_research)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Linkup (search API)", kind: web}
+  - id: ai-vendor-linkup-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Linkup (search API) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:linkup-sdk|linkup-ai-sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Linkup (search API)", kind: web}
+  - id: ai-vendor-linkup-host
+    languages: [regex]
+    severity: INFO
+    message: "Linkup (search API) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.linkup\.so)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Linkup (search API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-steel-python
+    languages: [python]
+    severity: INFO
+    message: "Steel package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:steel\.Steel|steel\.AsyncSteel)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Steel", kind: web}
+  - id: ai-vendor-steel-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Steel package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:steel-sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Steel", kind: web}
+  - id: ai-vendor-steel-host
+    languages: [regex]
+    severity: INFO
+    message: "Steel API address."
+    pattern-regex: '(?<![\w.-])(?:api\.steel\.dev)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Steel", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-browser-use-python
+    languages: [python]
+    severity: INFO
+    message: "Browser Use Cloud package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:browser_use_sdk)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Browser Use Cloud", kind: llm}
+  - id: ai-vendor-browser-use-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Browser Use Cloud package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:browser-use-sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Browser Use Cloud", kind: llm}
+  - id: ai-vendor-browser-use-host
+    languages: [regex]
+    severity: INFO
+    message: "Browser Use Cloud API address."
+    pattern-regex: '(?<![\w.-])(?:api(?:\.eu)?\.browser-use\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Browser Use Cloud", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-browserbase-python
+    languages: [python]
+    severity: INFO
+    message: "Browserbase package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:browserbase)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Browserbase", kind: web}
+  - id: ai-vendor-browserbase-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Browserbase package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@browserbasehq/sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Browserbase", kind: web}
+  - id: ai-vendor-browserbase-host
+    languages: [regex]
+    severity: INFO
+    message: "Browserbase API address."
+    pattern-regex: '(?<![\w.-])(?:api\.browserbase\.com|connect\.browserbase\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Browserbase", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-parallel-python
+    languages: [python]
+    severity: INFO
+    message: "Parallel (web search API) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:langchain_parallel)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Parallel (web search API)", kind: web}
+  - id: ai-vendor-parallel-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Parallel (web search API) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@ai-sdk/parallel|parallel-web|@parallel-web/ai-sdk-tools|@parallel-web/langchain)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Parallel (web search API)", kind: web}
+  - id: ai-vendor-parallel-host
+    languages: [regex]
+    severity: INFO
+    message: "Parallel (web search API) API address."
+    pattern-regex: '(?<![\w.-])(?:(?:api|mcp)\.parallel\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Parallel (web search API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-you-python
+    languages: [python]
+    severity: INFO
+    message: "You.com Search API package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:youdotcom|llama_index\.retrievers\.you)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "You.com Search API", kind: web}
+  - id: ai-vendor-you-js
+    languages: [js, ts]
+    severity: INFO
+    message: "You.com Search API package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@youdotcom-oss/ai-sdk-plugin)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "You.com Search API", kind: web}
+  - id: ai-vendor-you-host
+    languages: [regex]
+    severity: INFO
+    message: "You.com Search API API address."
+    pattern-regex: '(?<![\w.-])(?:(?:api\.)?ydc-index\.io|(?:chat-)?api\.you\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "You.com Search API", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-serply-host
+    languages: [regex]
+    severity: INFO
+    message: "Serply (search API) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.serply\.io)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Serply (search API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-bocha-host
+    languages: [regex]
+    severity: INFO
+    message: "Bocha (search API) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.bocha(?:ai\.com|\.cn))(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Bocha (search API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-microsoft-web-iq-host
+    languages: [regex]
+    severity: INFO
+    message: "Microsoft Web IQ (search API) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.microsoft\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Microsoft Web IQ (search API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-keenable-host
+    languages: [regex]
+    severity: INFO
+    message: "Keenable (search API) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.keenable\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Keenable (search API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-traversaal-host
+    languages: [regex]
+    severity: INFO
+    message: "Traversaal Ares (search API) API address."
+    pattern-regex: '(?<![\w.-])(?:api-ares\.traversaal\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Traversaal Ares (search API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-querit-host
+    languages: [regex]
+    severity: INFO
+    message: "Querit (search API) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.querit\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Querit (search API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-metaso-host
+    languages: [regex]
+    severity: INFO
+    message: "Metaso (search API) API address."
+    pattern-regex: '(?<![\w.-])(?:metaso\.cn)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Metaso (search API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-groundroute-host
+    languages: [regex]
+    severity: INFO
+    message: "GroundRoute (search API) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.groundroute\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "GroundRoute (search API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-tencent-wsa-host
+    languages: [regex]
+    severity: INFO
+    message: "Tencent Cloud Web Search API (Yuanbao) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.wsa\.cloud\.tencent\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Tencent Cloud Web Search API (Yuanbao)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-crawl4ai-host
+    languages: [regex]
+    severity: INFO
+    message: "Crawl4AI Cloud (crawl API) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.crawl4ai\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Crawl4AI Cloud (crawl API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-desearch-host
+    languages: [regex]
+    severity: INFO
+    message: "Desearch (search API) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.desearch\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Desearch (search API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-serpkite-host
+    languages: [regex]
+    severity: INFO
+    message: "SerpKite (search API) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.serpkite\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "SerpKite (search API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-spider-python
+    languages: [python]
+    severity: INFO
+    message: "Spider (crawl API) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:spider)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Spider (crawl API)", kind: web}
+  - id: ai-vendor-spider-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Spider (crawl API) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@spider-cloud/spider-client|@spider-cloud/ai-sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Spider (crawl API)", kind: web}
+  - id: ai-vendor-spider-host
+    languages: [regex]
+    severity: INFO
+    message: "Spider (crawl API) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.spider\.cloud)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Spider (crawl API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-apify-python
+    languages: [python]
+    severity: INFO
+    message: "Apify package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:apify_client|llama_index\.readers\.apify)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Apify", kind: web}
+  - id: ai-vendor-apify-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Apify package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:apify-client)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Apify", kind: web}
+  - id: ai-vendor-apify-host
+    languages: [regex]
+    severity: INFO
+    message: "Apify API address."
+    pattern-regex: '(?<![\w.-])(?:(?:api|mcp)\.apify\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Apify", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-olostep-python
+    languages: [python]
+    severity: INFO
+    message: "Olostep (scrape API) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:olostep|langchain_olostep)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Olostep (scrape API)", kind: web}
+  - id: ai-vendor-olostep-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Olostep (scrape API) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:olostep|@olostep/ai-sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Olostep (scrape API)", kind: web}
+  - id: ai-vendor-olostep-host
+    languages: [regex]
+    severity: INFO
+    message: "Olostep (scrape API) API address."
+    pattern-regex: '(?<![\w.-])(?:(?:api|agent)\.olostep\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Olostep (scrape API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-scrapfly-python
+    languages: [python]
+    severity: INFO
+    message: "Scrapfly (scrape + LLM extraction) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:scrapfly)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Scrapfly (scrape + LLM extraction)", kind: web}
+  - id: ai-vendor-scrapfly-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Scrapfly (scrape + LLM extraction) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:scrapfly-sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Scrapfly (scrape + LLM extraction)", kind: web}
+  - id: ai-vendor-scrapfly-host
+    languages: [regex]
+    severity: INFO
+    message: "Scrapfly (scrape + LLM extraction) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.scrapfly\.io)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Scrapfly (scrape + LLM extraction)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-anysearch-host
+    languages: [regex]
+    severity: INFO
+    message: "AnySearch (search API) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.anysearch\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "AnySearch (search API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-context-dev-host
+    languages: [regex]
+    severity: INFO
+    message: "Context.dev (search API) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.context\.dev)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Context.dev (search API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-outcrawl-host
+    languages: [regex]
+    severity: INFO
+    message: "Outcrawl (search and scrape API) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.outcrawl\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Outcrawl (search and scrape API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-specstream-host
+    languages: [regex]
+    severity: INFO
+    message: "SpecStream (search API) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.specstream\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "SpecStream (search API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-tinyfish-host
+    languages: [regex]
+    severity: INFO
+    message: "TinyFish (search and fetch API) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.(?:search|fetch|agent)\.tinyfish\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "TinyFish (search and fetch API)", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-azure-docintel-python
+    languages: [python]
+    severity: INFO
+    message: "Azure AI Document Intelligence package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:azure\.ai\.documentintelligence|azure\.ai\.formrecognizer)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Azure AI Document Intelligence", kind: llm}
+  - id: ai-vendor-azure-docintel-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Azure AI Document Intelligence package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@azure-rest/ai-document-intelligence|@azure/ai-form-recognizer)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Azure AI Document Intelligence", kind: llm}
+  - id: ai-vendor-azure-vision-python
+    languages: [python]
+    severity: INFO
+    message: "Azure AI Vision package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:azure\.ai\.vision)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Azure AI Vision", kind: llm}
+  - id: ai-vendor-azure-vision-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Azure AI Vision package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@azure-rest/ai-vision-image-analysis)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Azure AI Vision", kind: llm}
+  - id: ai-vendor-azure-speech-python
+    languages: [python]
+    severity: INFO
+    message: "Azure AI Speech package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:azure\.cognitiveservices\.speech)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Azure AI Speech", kind: llm}
+  - id: ai-vendor-azure-speech-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Azure AI Speech package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:microsoft-cognitiveservices-speech-sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Azure AI Speech", kind: llm}
+  - id: ai-vendor-google-vision-python
+    languages: [python]
+    severity: INFO
+    message: "Google Cloud Vision API package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:google\.cloud\.vision)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Cloud Vision API", kind: llm}
+  - id: ai-vendor-google-vision-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Google Cloud Vision API package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@google-cloud/vision)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Cloud Vision API", kind: llm}
+  - id: ai-vendor-google-vision-host
+    languages: [regex]
+    severity: INFO
+    message: "Google Cloud Vision API API address."
+    pattern-regex: '(?<![\w.-])(?:vision\.googleapis\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Cloud Vision API", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-google-translate-python
+    languages: [python]
+    severity: INFO
+    message: "Google Cloud Translation package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:google\.cloud\.translate|google\.cloud\.translate_v2|google\.cloud\.translate_v3|google\.cloud\.translate_v3beta1)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Cloud Translation", kind: llm}
+  - id: ai-vendor-google-translate-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Google Cloud Translation package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@google-cloud/translate)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Cloud Translation", kind: llm}
+  - id: ai-vendor-google-translate-host
+    languages: [regex]
+    severity: INFO
+    message: "Google Cloud Translation API address."
+    pattern-regex: '(?<![\w.-])(?:translation\.googleapis\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Cloud Translation", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-deepl-python
+    languages: [python]
+    severity: INFO
+    message: "DeepL package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:deepl)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "DeepL", kind: llm}
+  - id: ai-vendor-deepl-js
+    languages: [js, ts]
+    severity: INFO
+    message: "DeepL package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:deepl-node)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "DeepL", kind: llm}
+  - id: ai-vendor-deepl-host
+    languages: [regex]
+    severity: INFO
+    message: "DeepL API address."
+    pattern-regex: '(?<![\w.-])(?:api(?:-free)?\.deepl\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "DeepL", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-google-documentai-python
+    languages: [python]
+    severity: INFO
+    message: "Google Document AI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:google\.cloud\.documentai|google\.cloud\.documentai_v1|google\.cloud\.documentai_v1beta3)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Document AI", kind: llm}
+  - id: ai-vendor-google-documentai-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Google Document AI package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@google-cloud/documentai)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Document AI", kind: llm}
+  - id: ai-vendor-google-documentai-host
+    languages: [regex]
+    severity: INFO
+    message: "Google Document AI API address."
+    pattern-regex: '(?<![\w.-])(?:(?:(?:x0tmpl|([a-z]+(?:-[a-z]+\d+)?))-)?documentai\.googleapis\.com|documentai\.(?:x0tmpl|([a-z0-9-]+))\.rep\.googleapis\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Document AI", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-dialogflow-python
+    languages: [python]
+    severity: INFO
+    message: "Google Dialogflow package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:google\.cloud\.dialogflow|google\.cloud\.dialogflow_v2|google\.cloud\.dialogflow_v2beta1|google\.cloud\.dialogflowcx|google\.cloud\.dialogflowcx_v3|google\.cloud\.dialogflowcx_v3beta1)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Dialogflow", kind: llm}
+  - id: ai-vendor-dialogflow-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Google Dialogflow package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@google-cloud/dialogflow|@google-cloud/dialogflow-cx|dialogflow)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Dialogflow", kind: llm}
+  - id: ai-vendor-dialogflow-host
+    languages: [regex]
+    severity: INFO
+    message: "Google Dialogflow API address."
+    pattern-regex: '(?<![\w.-])(?:(?:(?:x0tmpl|([a-z]+(?:-[a-z]+\d+)?))-)?dialogflow\.googleapis\.com|dialogflow\.(?:x0tmpl|([a-z0-9-]+))\.rep\.googleapis\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Dialogflow", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-rekognition-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Amazon Rekognition package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@aws-sdk/client-rekognition)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Amazon Rekognition", kind: llm}
+  - id: ai-vendor-rekognition-host
+    languages: [regex]
+    severity: INFO
+    message: "Amazon Rekognition API address."
+    pattern-regex: '(?<![\w.-])(?:rekognition\.(?:x0tmpl|([a-z]{2}(?:-[a-z]+)+-\d))\.amazonaws\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Amazon Rekognition", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-roboflow-python
+    languages: [python]
+    severity: INFO
+    message: "Roboflow package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:roboflow)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Roboflow", kind: llm}
+  - id: ai-vendor-roboflow-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Roboflow package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@roboflow/inference-sdk|roboflow)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Roboflow", kind: llm}
+  - id: ai-vendor-roboflow-host
+    languages: [regex]
+    severity: INFO
+    message: "Roboflow API address."
+    pattern-regex: '(?<![\w.-])(?:(?:api|serverless|detect|outline|classify)\.roboflow\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Roboflow", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-google-speech-python
+    languages: [python]
+    severity: INFO
+    message: "Google Cloud Speech-to-Text package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:google\.cloud\.speech)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Cloud Speech-to-Text", kind: llm}
+  - id: ai-vendor-google-speech-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Google Cloud Speech-to-Text package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@google-cloud/speech)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Cloud Speech-to-Text", kind: llm}
+  - id: ai-vendor-google-speech-host
+    languages: [regex]
+    severity: INFO
+    message: "Google Cloud Speech-to-Text API address."
+    pattern-regex: '(?<![\w.-])(?:speech\.googleapis\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Cloud Speech-to-Text", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-google-tts-python
+    languages: [python]
+    severity: INFO
+    message: "Google Cloud Text-to-Speech package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:google\.cloud\.texttospeech|google\.cloud\.texttospeech_v1|google\.cloud\.texttospeech_v1beta1)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Cloud Text-to-Speech", kind: llm}
+  - id: ai-vendor-google-tts-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Google Cloud Text-to-Speech package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@google-cloud/text-to-speech)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Cloud Text-to-Speech", kind: llm}
+  - id: ai-vendor-google-tts-host
+    languages: [regex]
+    severity: INFO
+    message: "Google Cloud Text-to-Speech API address."
+    pattern-regex: '(?<![\w.-])(?:texttospeech\.googleapis\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Google Cloud Text-to-Speech", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-chutes-host
+    languages: [regex]
+    severity: INFO
+    message: "Chutes API address."
+    pattern-regex: '(?<![\w.-])(?:(?:llm|api)\.chutes\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Chutes", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-tinfoil-host
+    languages: [regex]
+    severity: INFO
+    message: "Tinfoil API address."
+    pattern-regex: '(?<![\w.-])(?:inference\.tinfoil\.sh)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Tinfoil", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-cursor-host
+    languages: [regex]
+    severity: INFO
+    message: "Cursor (Background Agents API) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.cursor\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Cursor (Background Agents API)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-composio-python
+    languages: [python]
+    severity: INFO
+    message: "Composio package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:composio)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Composio", kind: llm}
+  - id: ai-vendor-composio-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Composio package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@composio/core)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Composio", kind: llm}
+  - id: ai-vendor-composio-host
+    languages: [regex]
+    severity: INFO
+    message: "Composio API address."
+    pattern-regex: '(?<![\w.-])(?:backend\.composio\.dev)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Composio", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-manus-host
+    languages: [regex]
+    severity: INFO
+    message: "Manus API address."
+    pattern-regex: '(?<![\w.-])(?:api\.manus\.(?:ai|im))(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Manus", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-e2b-python
+    languages: [python]
+    severity: INFO
+    message: "E2B (agent sandboxes) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:e2b|e2b_code_interpreter)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "E2B (agent sandboxes)", kind: sandbox}
+  - id: ai-vendor-e2b-js
+    languages: [js, ts]
+    severity: INFO
+    message: "E2B (agent sandboxes) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:e2b|@e2b/code-interpreter)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "E2B (agent sandboxes)", kind: sandbox}
+  - id: ai-vendor-e2b-host
+    languages: [regex]
+    severity: INFO
+    message: "E2B (agent sandboxes) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.e2b\.(?:app|dev))(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "E2B (agent sandboxes)", kind: sandbox}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-daytona-python
+    languages: [python]
+    severity: INFO
+    message: "Daytona (agent sandboxes) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:daytona|daytona_sdk)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Daytona (agent sandboxes)", kind: sandbox}
+  - id: ai-vendor-daytona-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Daytona (agent sandboxes) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@daytonaio/sdk|@daytona/sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Daytona (agent sandboxes)", kind: sandbox}
+  - id: ai-vendor-daytona-host
+    languages: [regex]
+    severity: INFO
+    message: "Daytona (agent sandboxes) API address."
+    pattern-regex: '(?<![\w.-])(?:(?:(?:proxy|analytics)\.)?app\.daytona\.io)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Daytona (agent sandboxes)", kind: sandbox}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-maritime-host
+    languages: [regex]
+    severity: INFO
+    message: "Maritime (agent hosting) API address."
+    pattern-regex: '(?<![\w.-])(?:api\.maritime\.sh)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Maritime (agent hosting)", kind: sandbox}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-pinecone-python
+    languages: [python]
+    severity: INFO
+    message: "Pinecone package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:pinecone|langchain_pinecone|llama_index\.vector_stores\.pinecone)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Pinecone", kind: vector-db}
+  - id: ai-vendor-pinecone-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Pinecone package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@pinecone-database/pinecone|@langchain/pinecone)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Pinecone", kind: vector-db}
+  - id: ai-vendor-pinecone-host
+    languages: [regex]
+    severity: INFO
+    message: "Pinecone API address."
+    pattern-regex: '(?<![\w.-])(?:[a-z0-9.-]+\.pinecone\.io)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Pinecone", kind: vector-db}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-weaviate-python
+    languages: [python]
+    severity: INFO
+    message: "Weaviate package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:weaviate|langchain_weaviate)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Weaviate", kind: vector-db}
+  - id: ai-vendor-weaviate-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Weaviate package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:weaviate-client|weaviate-ts-client|@weaviate/node)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Weaviate", kind: vector-db}
+  - id: ai-vendor-weaviate-host
+    languages: [regex]
+    severity: INFO
+    message: "Weaviate API address."
+    pattern-regex: '(?<![\w.-])(?:[a-z0-9.-]+\.weaviate\.(?:network|cloud))(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Weaviate", kind: vector-db}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-qdrant-python
+    languages: [python]
+    severity: INFO
+    message: "Qdrant package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:qdrant_client|langchain_qdrant)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Qdrant", kind: vector-db}
+  - id: ai-vendor-qdrant-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Qdrant package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@qdrant/js-client-rest|@qdrant/qdrant-js|@langchain/qdrant)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Qdrant", kind: vector-db}
+  - id: ai-vendor-qdrant-host
+    languages: [regex]
+    severity: INFO
+    message: "Qdrant API address."
+    pattern-regex: '(?<![\w.-])(?:[a-z0-9.-]+\.cloud\.qdrant\.io)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Qdrant", kind: vector-db}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-chroma-cloud-python
+    languages: [python]
+    severity: INFO
+    message: "Chroma package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:chromadb|langchain_chroma|llama_index\.vector_stores\.chroma)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Chroma", kind: vector-db}
+  - id: ai-vendor-chroma-cloud-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Chroma package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:chromadb|chromadb-client)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Chroma", kind: vector-db}
+  - id: ai-vendor-chroma-cloud-host
+    languages: [regex]
+    severity: INFO
+    message: "Chroma API address."
+    pattern-regex: '(?<![\w.-])(?:api\.trychroma\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Chroma", kind: vector-db}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-milvus-python
+    languages: [python]
+    severity: INFO
+    message: "Milvus / Zilliz Cloud package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:pymilvus|langchain_milvus|llama_index\.vector_stores\.milvus)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Milvus / Zilliz Cloud", kind: vector-db}
+  - id: ai-vendor-milvus-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Milvus / Zilliz Cloud package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@zilliz/milvus2-sdk-node)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Milvus / Zilliz Cloud", kind: vector-db}
+  - id: ai-vendor-milvus-host
+    languages: [regex]
+    severity: INFO
+    message: "Milvus / Zilliz Cloud API address."
+    pattern-regex: '(?<![\w.-])(?:[a-z0-9.-]+\.zillizcloud\.com|[a-z0-9.-]+\.cloud\.zilliz\.com|[a-z0-9.-]+\.zilliz\.com\.cn)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Milvus / Zilliz Cloud", kind: vector-db}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-elasticsearch-python
+    languages: [python]
+    severity: INFO
+    message: "Elasticsearch (vector store) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:langchain_elasticsearch|llama_index\.vector_stores\.elasticsearch)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Elasticsearch (vector store)", kind: vector-db}
+  - id: ai-vendor-elasticsearch-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Elasticsearch (vector store) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@langchain/elasticsearch)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Elasticsearch (vector store)", kind: vector-db}
+  - id: ai-vendor-opensearch-python
+    languages: [python]
+    severity: INFO
+    message: "OpenSearch (vector store) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:llama_index\.vector_stores\.opensearch)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "OpenSearch (vector store)", kind: vector-db}
+  - id: ai-vendor-upstash-python
+    languages: [python]
+    severity: INFO
+    message: "Upstash Vector package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:upstash_vector)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Upstash Vector", kind: vector-db}
+  - id: ai-vendor-upstash-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Upstash Vector package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@upstash/vector)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Upstash Vector", kind: vector-db}
+  - id: ai-vendor-couchbase-python
+    languages: [python]
+    severity: INFO
+    message: "Couchbase (vector store) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:langchain_couchbase|llama_index\.vector_stores\.couchbase)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Couchbase (vector store)", kind: vector-db}
+  - id: ai-vendor-astra-python
+    languages: [python]
+    severity: INFO
+    message: "DataStax Astra DB package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:astrapy|langchain_astradb|llama_index\.vector_stores\.astra_db)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "DataStax Astra DB", kind: vector-db}
+  - id: ai-vendor-astra-js
+    languages: [js, ts]
+    severity: INFO
+    message: "DataStax Astra DB package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@datastax/astra-db-ts)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "DataStax Astra DB", kind: vector-db}
+  - id: ai-vendor-astra-host
+    languages: [regex]
+    severity: INFO
+    message: "DataStax Astra DB API address."
+    pattern-regex: '(?<![\w.-])(?:[a-z0-9-]+\.apps\.astra\.datastax\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "DataStax Astra DB", kind: vector-db}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-mongodb-atlas-python
+    languages: [python]
+    severity: INFO
+    message: "MongoDB Atlas Vector Search package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:langchain_mongodb|llama_index\.vector_stores\.mongodb)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "MongoDB Atlas Vector Search", kind: vector-db}
+  - id: ai-vendor-mongodb-atlas-js
+    languages: [js, ts]
+    severity: INFO
+    message: "MongoDB Atlas Vector Search package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@langchain/mongodb)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "MongoDB Atlas Vector Search", kind: vector-db}
+  - id: ai-vendor-supabase-python
+    languages: [python]
+    severity: INFO
+    message: "Supabase (vector store) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:langchain_community\.vectorstores\.supabase|llama_index\.vector_stores\.supabase)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Supabase (vector store)", kind: vector-db}
+  - id: ai-vendor-azure-search-python
+    languages: [python]
+    severity: INFO
+    message: "Azure AI Search package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:azure\.search\.documents)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Azure AI Search", kind: vector-db}
+  - id: ai-vendor-azure-search-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Azure AI Search package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@azure/search-documents)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Azure AI Search", kind: vector-db}
+  - id: ai-vendor-azure-search-host
+    languages: [regex]
+    severity: INFO
+    message: "Azure AI Search API address."
+    pattern-regex: '(?<![\w.-])(?:[a-z0-9-]+\.search\.windows\.net)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Azure AI Search", kind: vector-db}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-turbopuffer-python
+    languages: [python]
+    severity: INFO
+    message: "turbopuffer package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:turbopuffer)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "turbopuffer", kind: vector-db}
+  - id: ai-vendor-turbopuffer-js
+    languages: [js, ts]
+    severity: INFO
+    message: "turbopuffer package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@turbopuffer/turbopuffer)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "turbopuffer", kind: vector-db}
+  - id: ai-vendor-turbopuffer-host
+    languages: [regex]
+    severity: INFO
+    message: "turbopuffer API address."
+    pattern-regex: '(?<![\w.-])(?:(?:[a-z0-9-]+\.)?turbopuffer\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "turbopuffer", kind: vector-db}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-langsmith-python
+    languages: [python]
+    severity: INFO
+    message: "LangSmith package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:langsmith)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "LangSmith", kind: observability}
+  - id: ai-vendor-langsmith-js
+    languages: [js, ts]
+    severity: INFO
+    message: "LangSmith package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:langsmith)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "LangSmith", kind: observability}
+  - id: ai-vendor-langsmith-host
+    languages: [regex]
+    severity: INFO
+    message: "LangSmith API address."
+    pattern-regex: '(?<![\w.-])(?:(?:(eu|apac)\.|aws\.)?(?:api\.)?smith\.langchain\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "LangSmith", kind: observability}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-braintrust-python
+    languages: [python]
+    severity: INFO
+    message: "Braintrust package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:braintrust)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Braintrust", kind: observability}
+  - id: ai-vendor-braintrust-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Braintrust package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:braintrust|@braintrust/otel)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Braintrust", kind: observability}
+  - id: ai-vendor-braintrust-host
+    languages: [regex]
+    severity: INFO
+    message: "Braintrust API address."
+    pattern-regex: '(?<![\w.-])(?:api(?:-(eu))?\.braintrust\.dev)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Braintrust", kind: observability}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-langfuse-python
+    languages: [python]
+    severity: INFO
+    message: "Langfuse package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:langfuse)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Langfuse", kind: observability}
+  - id: ai-vendor-langfuse-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Langfuse package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:langfuse|langfuse-node|langfuse-langchain|langfuse-vercel|@langfuse/otel|@langfuse/tracing|@langfuse/openai|@langfuse/langchain|@langfuse/client)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Langfuse", kind: observability}
+  - id: ai-vendor-langfuse-host
+    languages: [regex]
+    severity: INFO
+    message: "Langfuse API address."
+    pattern-regex: '(?<![\w.-])(?:(?:gateway\.)?(?:(us|eu|jp|hipaa)\.)?cloud\.langfuse\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Langfuse", kind: observability}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-langwatch-python
+    languages: [python]
+    severity: INFO
+    message: "LangWatch package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:langwatch)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "LangWatch", kind: observability}
+  - id: ai-vendor-langwatch-js
+    languages: [js, ts]
+    severity: INFO
+    message: "LangWatch package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:langwatch)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "LangWatch", kind: observability}
+  - id: ai-vendor-posthog-ai-python
+    languages: [python]
+    severity: INFO
+    message: "PostHog (LLM analytics) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:posthog\.ai)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "PostHog (LLM analytics)", kind: observability}
+  - id: ai-vendor-posthog-ai-js
+    languages: [js, ts]
+    severity: INFO
+    message: "PostHog (LLM analytics) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@posthog/ai)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "PostHog (LLM analytics)", kind: observability}
+  - id: ai-vendor-arize-phoenix-python
+    languages: [python]
+    severity: INFO
+    message: "Arize / Phoenix package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:phoenix|arize)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Arize / Phoenix", kind: observability}
+  - id: ai-vendor-arize-phoenix-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Arize / Phoenix package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@arizeai/phoenix-otel|@arizeai/openinference-vercel)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Arize / Phoenix", kind: observability}
+  - id: ai-vendor-arize-phoenix-host
+    languages: [regex]
+    severity: INFO
+    message: "Arize / Phoenix API address."
+    pattern-regex: '(?<![\w.-])(?:app\.phoenix\.arize\.com|otlp\.arize\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Arize / Phoenix", kind: observability}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-wandb-weave-python
+    languages: [python]
+    severity: INFO
+    message: "Weights & Biases Weave package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:weave)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Weights & Biases Weave", kind: observability}
+  - id: ai-vendor-wandb-weave-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Weights & Biases Weave package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:weave)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Weights & Biases Weave", kind: observability}
+  - id: ai-vendor-wandb-weave-host
+    languages: [regex]
+    severity: INFO
+    message: "Weights & Biases Weave API address."
+    pattern-regex: '(?<![\w.-])(?:trace\.wandb\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Weights & Biases Weave", kind: observability}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-opik-python
+    languages: [python]
+    severity: INFO
+    message: "Opik (Comet) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:opik)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Opik (Comet)", kind: observability}
+  - id: ai-vendor-opik-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Opik (Comet) package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:opik|opik-openai|opik-langchain|opik-vercel)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Opik (Comet)", kind: observability}
+  - id: ai-vendor-traceloop-python
+    languages: [python]
+    severity: INFO
+    message: "Traceloop package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:traceloop)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Traceloop", kind: observability}
+  - id: ai-vendor-traceloop-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Traceloop package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@traceloop/node-server-sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Traceloop", kind: observability}
+  - id: ai-vendor-traceloop-host
+    languages: [regex]
+    severity: INFO
+    message: "Traceloop API address."
+    pattern-regex: '(?<![\w.-])(?:api\.traceloop\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Traceloop", kind: observability}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-laminar-python
+    languages: [python]
+    severity: INFO
+    message: "Laminar package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:lmnr)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Laminar", kind: observability}
+  - id: ai-vendor-laminar-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Laminar package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@lmnr-ai/lmnr)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Laminar", kind: observability}
+  - id: ai-vendor-laminar-host
+    languages: [regex]
+    severity: INFO
+    message: "Laminar API address."
+    pattern-regex: '(?<![\w.-])(?:api\.lmnr\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Laminar", kind: observability}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-agentops-python
+    languages: [python]
+    severity: INFO
+    message: "AgentOps package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:agentops)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "AgentOps", kind: observability}
+  - id: ai-vendor-agentops-js
+    languages: [js, ts]
+    severity: INFO
+    message: "AgentOps package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:agentops)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "AgentOps", kind: observability}
+  - id: ai-vendor-agentops-host
+    languages: [regex]
+    severity: INFO
+    message: "AgentOps API address."
+    pattern-regex: '(?<![\w.-])(?:api\.agentops\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "AgentOps", kind: observability}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-lunary-python
+    languages: [python]
+    severity: INFO
+    message: "Lunary package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:lunary)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Lunary", kind: observability}
+  - id: ai-vendor-lunary-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Lunary package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:lunary)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Lunary", kind: observability}
+  - id: ai-vendor-lunary-host
+    languages: [regex]
+    severity: INFO
+    message: "Lunary API address."
+    pattern-regex: '(?<![\w.-])(?:api\.lunary\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Lunary", kind: observability}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-datadog-llmobs-python
+    languages: [python]
+    severity: INFO
+    message: "Datadog LLM Observability package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:ddtrace\.llmobs)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Datadog LLM Observability", kind: observability}
+  - id: ai-vendor-helicone-python
+    languages: [python]
+    severity: INFO
+    message: "Helicone package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:llama_index\.llms\.helicone)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Helicone", kind: observability}
+  - id: ai-vendor-helicone-host
+    languages: [regex]
+    severity: INFO
+    message: "Helicone API address."
+    pattern-regex: '(?<![\w.-])(?:[a-z0-9.-]*helicone\.ai|(?:oai|anthropic|gateway)\.hconeai\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Helicone", kind: observability}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-ollama-cloud-host
+    languages: [regex]
+    severity: INFO
+    message: "Ollama Cloud (ollama.com) API address."
+    pattern-regex: '(?<![\w.-])(?:ollama\.com)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Ollama Cloud (ollama.com)", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}

@@ -103,8 +103,13 @@ func matchHost(h string) (id, region string) {
 	if t, ok := strings.CutPrefix(h, "x0tmpl-"); ok { // ${location}-aiplatform.googleapis.com
 		h = t
 	}
-	for _, r := range hostRules {
-		if m := r.re.FindStringSubmatch(r.re.in(h, "")); m != nil {
+	low := foldLine(h)
+	hit := hostRulesIn(h, low)
+	for i, r := range hostRules {
+		if !hit[i] {
+			continue
+		}
+		if m := r.re.FindStringSubmatch(r.re.in(h, low)); m != nil {
 			if len(m) > 1 {
 				region = m[1]
 			}

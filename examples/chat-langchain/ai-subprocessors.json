@@ -3,11 +3,11 @@
   "repo": "github.com/langchain-ai/chat-langchain",
   "commit": "8814e677d68e27e3728c034ed57abc66ed187008",
   "disclaimer": "The client confirms the final subprocessor list; this report points to evidence. Generated from source code. Code shows what the application requests from each vendor (endpoints, models, flags); it cannot show what the vendor does with the data, contract terms (DPA, zero-data-retention agreements) or account-level settings. Treat every answer as a draft.",
-  "files_scanned": 120,
-  "code_files_analysed": 111,
+  "files_scanned": 121,
+  "code_files_analysed": 112,
   "files_skipped_by_type": 28,
-  "tool_version": "v0.5.43",
-  "rules_version": 48,
+  "tool_version": "v0.5.44",
+  "rules_version": 49,
   "providers": [
     {
       "id": "anthropic",
@@ -32,7 +32,7 @@
           "date": "2025-10-28",
           "replacement": "claude-sonnet-5-5",
           "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-          "text": "Anthropic stopped serving claude-3-5-sonnet-20241022 on the Claude API on 2025-10-28. Anthropic names claude-sonnet-5-5 as the replacement. Source: https://platform.claude.com/docs/en/about-claude/model-deprecations (read 2026-12-30)."
+          "text": "Anthropic stopped serving claude-3-5-sonnet-20241022 on the Claude API on 2025-10-28. Anthropic names claude-sonnet-5-5 as the replacement. Source: https://platform.claude.com/docs/en/about-claude/model-deprecations (read 2027-01-01)."
         }
       ],
       "regions": [],
@@ -92,7 +92,7 @@
           ],
           "date": "2025-09-29",
           "source": "https://ai.google.dev/gemini-api/docs/changelog",
-          "text": "Google stopped serving gemini-1.5-flash, gemini-1.5-pro on the Gemini API on 2025-09-29. Source: https://ai.google.dev/gemini-api/docs/changelog (read 2026-12-30)."
+          "text": "Google stopped serving gemini-1.5-flash, gemini-1.5-pro on the Gemini API on 2025-09-29. Source: https://ai.google.dev/gemini-api/docs/changelog (read 2027-01-01)."
         }
       ],
       "regions": [],
@@ -170,7 +170,7 @@
           "date": "2027-04-01",
           "replacement": "gpt-6-luna",
           "source": "https://developers.openai.com/api/docs/deprecations",
-          "text": "OpenAI stops serving gpt-5.4-nano, openai:gpt-5.4-nano on the OpenAI API on 2027-04-01. OpenAI names gpt-6-luna as the replacement. Source: https://developers.openai.com/api/docs/deprecations (read 2026-12-30)."
+          "text": "OpenAI stops serving gpt-5.4-nano, openai:gpt-5.4-nano on the OpenAI API on 2027-04-01. OpenAI names gpt-6-luna as the replacement. Source: https://developers.openai.com/api/docs/deprecations (read 2027-01-01)."
         }
       ],
       "regions": [],

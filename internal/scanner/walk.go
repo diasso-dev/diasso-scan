@@ -130,6 +130,16 @@ func (w *walker) visitDir(p, rel string, d fs.DirEntry) error {
 	if low := strings.ToLower(d.Name()); rel != "." && (skipDirs[d.Name()] || strings.Contains(low, "test") && skipDirs[low] || rootSkipDirs[d.Name()] && (path.Dir(rel) == "." || isPackageRoot(filepath.Dir(p)))) {
 		return filepath.SkipDir
 	}
+	if d.Name() == "molecule" { // Ansible's test tool: molecule/<scenario>/molecule.yml
+		scenarios, _ := os.ReadDir(p)
+		for _, sc := range scenarios {
+			for _, name := range []string{"molecule.yml", "molecule.yaml"} {
+				if _, err := os.Stat(filepath.Join(p, sc.Name(), name)); err == nil {
+					return filepath.SkipDir
+				}
+			}
+		}
+	}
 	if d.Name() == "mod" && path.Base(path.Dir(rel)) == "pkg" { // a Go module cache (GOPATH/pkg/mod) is not product code
 		if _, err := os.Stat(filepath.Join(p, "cache", "download")); err == nil {
 			return filepath.SkipDir
@@ -206,7 +216,13 @@ func (sl *slot) read(ctx context.Context) {
 	}
 	sl.scanned, sl.code = true, codeKind(kind)
 	lines := scriptLines(sl.name, strings.Split(string(data), "\n"))
+	var at []int // a notebook read as JSON: the file's line for each line of code
 	if sl.nbook {
+		if strings.TrimSpace(strings.Join(lines, "")) == "" || nbPackedRe.Match(data) {
+			if l, a := nbCells(data); len(l) > 0 {
+				lines, at = l, a
+			}
+		}
 		if size := len(lines) + len(strings.Join(lines, "")); size > maxFileSize {
 			sl.sized++
 			sl.notes = append(sl.notes, rel+": skipped, more than 512 KB of code")
@@ -224,6 +240,9 @@ func (sl *slot) read(ctx context.Context) {
 	dev := devPath(rel) || kind == "py" && strings.Contains(rel, "/") && standaloneScriptRe.Match(data[:min(len(data), 2048)])
 	lsOff := langsmithOff(lines)
 	for i := range fs {
+		if n := fs[i].Line; at != nil && n > 0 {
+			fs[i].Line = at[n-1]
+		}
 		fs[i].Dev, fs[i].tmpl = dev, fs[i].tmpl || sl.tmpl || lsOff && fs[i].Kind == "env" && fs[i].Provider == "langsmith"
 		// Importing traces from a tracing vendor reads the customer's own
 		// account there (Latitude's Langfuse / LangSmith / Braintrust import
@@ -239,18 +258,27 @@ func (sl *slot) read(ctx context.Context) {
 // followHosts settles the vendor addresses that one file defines and another requests.
 func (w *walker) followHosts() {
 	var src []srcFile
-	var held []*Finding
+	var held, enums, forms, settings []*Finding
 	for _, sl := range w.slots {
-		if sl.code && !sl.nbook {
+		if sl.code && !sl.nbook && !priceFile(sl.rel) { // a price file asks for prices there
 			src = append(src, srcFile{sl.p, sl.rel, sl.kind})
 		}
 		for i := range sl.fs {
-			if f := &sl.fs[i]; f.xname != "" && !f.Dev && !f.tmpl {
+			if f := &sl.fs[i]; f.setKey != "" && !f.Dev {
+				settings = append(settings, f)
+			} else if f.xname != "" && !f.Dev && !f.tmpl {
 				held = append(held, f)
+			} else if f.xenum != nil && !f.Dev && !f.tmpl {
+				enums = append(enums, f)
+			} else if f.xform != "" && !f.Dev && !f.tmpl {
+				forms = append(forms, f)
 			}
 		}
 	}
 	sentElsewhere(w.ctx, held, src)
+	sentByEnum(w.ctx, enums, src)
+	sentByForm(w.ctx, forms, src)
+	readSettings(w.ctx, settings, src)
 }
 
 func (inv *Inventory) note(s string) {
@@ -308,7 +336,7 @@ func (w *walker) merge() *Inventory {
 			ownMeta(sl.name, sl.rel, sl.meta, own)
 		}
 		for i := range sl.fs {
-			if sl.fs[i].Kind == "sdk-base" {
+			if sl.fs[i].Kind == "sdk-base" || sl.fs[i].voice != "" {
 				sl.fs[i].pkg = packageDir(w.root, path.Dir(sl.rel))
 			}
 		}

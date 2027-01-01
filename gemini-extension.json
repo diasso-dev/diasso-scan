@@ -1,6 +1,6 @@
 {
   "name": "diasso-scan",
-  "version": "0.5.43",
+  "version": "0.5.44",
   "description": "Lists the AI vendors and models a codebase uses, with the file and line for each. Also drafts an AI subprocessor list and security questionnaire answers. Runs on your machine.",
   "mcpServers": {
     "diasso-scan": {

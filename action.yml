@@ -16,6 +16,9 @@ inputs:
   fail-on-added:
     description: "Fail a pull request that adds an AI subprocessor (change-notice gate)."
     default: "false"
+  fail-on-ending:
+    description: "Fail the job when product code calls a model that its vendor stops within this many days, or already stopped. For example 30. 0 = only models past their date. Empty = off."
+    default: ""
   require-baseline:
     description: "With `previous`, fail the job when the baseline file does not exist yet (instead of scanning the base branch)."
     default: "false"
@@ -28,8 +31,11 @@ inputs:
   comment:
     description: "On pull requests: post one PR comment that lists the AI vendors the PR adds, with file:line, and edit it on later pushes. Needs `pull-requests: write`. A fork PR gets a read-only token, so there it just warns."
     default: "false"
+  watch:
+    description: "On a schedule or a push: keep one GitHub issue that lists the AI models your product code calls and the date their vendor stops them. A new date adds a comment, so you get a notification. Needs `issues: write`. Downloads the newest dates from diasso.dev (a plain file, nothing about your repo is sent) and uses the built-in ones if that fails."
+    default: "false"
   drata-token:
-    description: "Drata API key, from a repository secret. When set, the Action sends the scan results to a Drata Custom Connection after the scan (Drata Advanced or Enterprise plan; see docs/drata.md). This is the only network call the scanner makes, and only when this input is set."
+    description: "Drata API key, from a repository secret. When set, the Action sends the scan results to a Drata Custom Connection after the scan (Drata Advanced or Enterprise plan; see docs/drata.md). The scan results go nowhere else, and only there when this input is set."
     default: ""
   drata-connection-id:
     description: "With `drata-token`: the Drata Custom Connection id (or name:<alias>) that receives one record per AI vendor."
@@ -67,6 +73,7 @@ runs:
         IN_PREV: ${{ inputs.previous }}
         IN_FAIL: ${{ inputs.fail-on-added }}
         IN_REQUIRE: ${{ inputs.require-baseline }}
+        IN_ENDING: ${{ inputs.fail-on-ending }}
         IN_CDX: ${{ inputs.cyclonedx }}
         IN_COMMENT: ${{ inputs.comment }}
         GH_TOKEN: ${{ github.token }}
@@ -160,6 +167,10 @@ runs:
         if [ -n "$prev" ]; then args+=(--diff "$prev"); fi
         if [ "$IN_FAIL" = "true" ] && [ -n "$prev" ]; then args+=(--fail-on-added); fi
         if [ "$IN_CDX" = "true" ]; then args+=(--cyclonedx); fi
+        if [ -n "${IN_ENDING:-}" ]; then
+          case "$IN_ENDING" in *[!0-9]*) echo "::error::fail-on-ending must be a number of days, like 30."; exit 1 ;; esac
+          args+=(--fail-on-ending "$IN_ENDING")
+        fi
         set +e
         "$RUNNER_TEMP/diasso-scan-cli" "${args[@]}" -- "$IN_PATH" > "$RUNNER_TEMP/diasso-scan.txt"
         rc=$?
@@ -170,8 +181,11 @@ runs:
         if [ "$rc" = 3 ]; then
           sed -n -E 's/^added( \(customer-key\))?: (.*)$/::error::New AI subprocessor: \2/p' "$RUNNER_TEMP/diasso-scan.txt"
         fi
-        # Upload only reports diasso-scan wrote (0 = ok, 3 = subprocessor added).
-        if [ "$rc" = 0 ] || [ "$rc" = 3 ]; then
+        if [ "$rc" = 3 ] || [ "$rc" = 4 ]; then
+          sed -n -E 's/^ending: (.*)$/::error::\1/p' "$RUNNER_TEMP/diasso-scan.txt"
+        fi
+        # Upload only reports diasso-scan wrote (0 = ok, 3 = subprocessor added, 4 = a model that stops).
+        if [ "$rc" = 0 ] || [ "$rc" = 3 ] || [ "$rc" = 4 ]; then
           echo "out=$out" >> "$GITHUB_OUTPUT"
           if [ "$IN_CDX" = "true" ] && [ -f "$out/ai-bom.cdx.json" ]; then echo "cyclonedx=$out/ai-bom.cdx.json" >> "$GITHUB_OUTPUT"; fi
           # The scan prints these to stderr, so the text above lacks them.
@@ -249,6 +263,61 @@ runs:
         else
           gh api -X POST "$api/$pr/comments" -f body="$body" > /dev/null 2> "$RUNNER_TEMP/gh-comment.err" || warn post
           echo "Posted a PR comment."
+        fi
+    - name: Watch model end dates
+      if: always() && inputs.watch == 'true' && steps.inv.outputs.out != ''
+      shell: bash
+      env:
+        OUT_DIR: ${{ steps.inv.outputs.out }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        # One issue per repo, found by its marker. The marker holds model@date for each line, so a new one is told apart.
+        # Never fails the job.
+        if [ -n "${GITHUB_BASE_REF:-}" ]; then echo "::notice::watch: pull requests are skipped, it runs on a schedule or a push."; exit 0; fi
+        dates="$RUNNER_TEMP/diasso-dates.json"
+        if ! curl -fsS --proto '=https' --max-time 20 --max-filesize 2000000 -A diasso-scan-action -o "$dates" https://diasso.dev/model-shutdown-dates/dates.json 2> /dev/null ||
+           ! jq -e '.models | type == "array"' "$dates" > /dev/null 2>&1; then
+          echo "::notice::watch: could not read the newest dates, using the ones in this version."
+          echo '{"models":[]}' > "$dates"
+        fi
+        # The scanner's own sentence, and for a model it has no date for (or another one) the newest list.
+        list="$(jq -c --slurpfile d "$dates" '
+          def clean: tostring | gsub("[[:cntrl:]`<>@]"; "_") | .[:120];
+          def where($p; $m): [.findings[]? | select(.provider == $p and .match == $m) | "`\(.file | clean):\(.line)`"] | unique | .[:3] | if length > 0 then " In " + join(", ") + "." else "" end;
+          . as $r | [.providers[]? | select(.tier == "called-in-code") | . as $p
+            | ([$p.model_shutdowns[]? | select(.dev_only) | .models[]]) as $dev
+            | ($p.models // [])[] | select(. as $m | $dev | index($m) | not) | . as $m
+            | (if ($p.id | IN("together", "groq", "fireworks")) then $m else ($m | sub("^.*[/:]"; "")) end) as $id
+            | ([$p.model_shutdowns[]? | select(.models | index($m))][0]) as $own
+            | ([$d[0].models[] | select(.provider == $p.id and .model == $id)][0]) as $new
+            | if $new and ($own == null or $own.date != $new.date) then
+                {key: "\($p.id)/\($m | clean)@\($new.date | clean)", line: "- `\($m | clean)` on the \($new.api | clean): the end date is \($new.date | clean).\(if ($new.replacement // "") != "" then " \($p.name) names \($new.replacement | clean) as the replacement." else "" end)\($r | where($p.id; $m)) Source: \($new.source | clean)"}
+              elif $own then {key: "\($p.id)/\($m | clean)@\($own.date)", line: "- `\($m | clean)`: \($own.text)\($r | where($p.id; $m))"}
+              else empty end] | unique_by(.key) | sort_by(.key | sub("^.*@"; ""))' "$OUT_DIR/ai-subprocessors.json")" || { echo "::warning::watch: could not read the report."; exit 0; }
+        api="repos/$GITHUB_REPOSITORY/issues"; err="$RUNNER_TEMP/gh-watch.err"
+        warn() { echo "::warning::watch: could not $1 the issue. Give the job issues: write, and check that issues are on. $(head -c 300 "$err" | tr -d '\r\n')"; exit 0; }
+        # ponytail: the newest 100 issues the job token opened. Page through them if a repo has more.
+        last="$(gh api "$api?state=all&creator=github-actions%5Bbot%5D&per_page=100" --jq '[.[] | select((.body // "") | startswith("<!-- diasso-watch"))][0] // empty | {number, state, body}' 2> "$err")" || warn read
+        num="$(jq -r '.number // empty' <<< "$last")"; state="$(jq -r '.state // empty' <<< "$last")"
+        added="$(jq -r --arg old "$(jq -r '.body // ""' <<< "$last" | head -1)" '($old | split(" ")) as $o | .[] | select(.key as $k | $o | index($k) | not) | .line' <<< "$list")"
+        if [ "$list" = "[]" ]; then
+          echo "watch: no model with an end date."
+          if [ "$state" = open ]; then
+            gh api -X POST "$api/$num/comments" -f body="The product code calls no model with an end date any more, so I'm closing this." > /dev/null 2> "$err" || warn update
+            gh api -X PATCH "$api/$num" -f state=closed > /dev/null 2> "$err" || warn close
+          fi
+          exit 0
+        fi
+        body="$(jq -r '"<!-- diasso-watch \([.[].key] | join(" ")) -->\nYour code calls AI models that have an end date at their vendor:\n\n\([.[].line] | join("\n"))\n\nTry the new model before you switch, because some settings may not work with it.\n\n<sub>Written by [Diasso Scan](https://github.com/diasso-dev/diasso-scan), which checks this on each run. If you close this issue, you only hear about new dates.</sub>"' <<< "$list")"
+        if [ "$state" = open ]; then
+          gh api -X PATCH "$api/$num" -f body="$body" > /dev/null 2> "$err" || warn update
+          if [ -n "$added" ]; then gh api -X POST "$api/$num/comments" -f body="$(printf 'New since the last run:\n\n%s' "$added")" > /dev/null 2> "$err" || warn update; fi
+          echo "watch: updated issue $num."
+        elif [ -n "$added" ]; then
+          gh api -X POST "$api" -f title="AI models in this code with an end date" -f body="$body" > /dev/null 2> "$err" || warn open
+          echo "watch: opened an issue."
+        else
+          echo "watch: nothing new since issue $num was closed."
         fi
     - name: Push to Drata
       # Opt-in: runs only with drata-token, after a scan that wrote its reports

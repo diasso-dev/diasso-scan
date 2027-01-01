@@ -266,3 +266,15 @@ exit 0
 		t.Errorf("cyclonedx off: err=%v gh_output=%q", err, ghOut)
 	}
 }
+
+// fail-on-ending goes to the scanner as a number, and exit 4 still hands out the reports and names the model.
+func TestActionFailOnEnding(t *testing.T) {
+	fake := "#!/bin/sh\necho \"args $*\"\necho 'ending: OpenAI stops serving gpt-4o.'\nexit 4\n"
+	out, gh, err := runActionStep(t, map[string]string{"diasso": fake, "IN_ENDING": "30"})
+	if err == nil || !strings.Contains(out, "--fail-on-ending 30") || !strings.Contains(out, "::error::OpenAI stops serving gpt-4o.") || !strings.Contains(gh, "out=") {
+		t.Errorf("err %v\n%s\n%s", err, out, gh)
+	}
+	if out, _, err := runActionStep(t, map[string]string{"IN_ENDING": "30; id"}); err == nil || !strings.Contains(out, "must be a number") {
+		t.Errorf("took a word for a number: %v %s", err, out)
+	}
+}

@@ -222,7 +222,7 @@ var (
 	// address. reqVerbRe needs an HTTP-client receiver (requests.post, axios.get,
 	// http.Post, self.session.get), so dict.get(k, url) is not a request.
 	// reqFnRe: request functions, incl. verb-named JSON/HTTP/API helpers (`_post_search_json(url, ...)`, `getJSON(url)`; nanobot, run 10 AA2).
-	reqFnRe   = regexp.MustCompile(`^(?:\w*(?:[fF]etch|[rR]equest)\w*|sign|axios|got|ky|urlopen|urlretrieve|curl_init|file_get_contents|wp_(?:safe_)?remote_(?:post|get|request|head)|WebSocket|connectOverCDP|connect_over_cdp|EventSource|Dial|create_connection|With(?:BaseURL|Endpoint)|\w*(?:Api|API)Endpoint|_*(?:post|get|put|patch)(?:_\w*|[A-Z]\w*)?(?:[jJ]son|JSON|[hH]ttp|HTTP|[aA]pi|API)\w*|set(?:BaseURL|BaseUrl|Endpoint)|\w*Client\w*)$`)
+	reqFnRe   = regexp.MustCompile(`^(?:\w*(?:[fF]etch|[rR]equest)\w*|sign|axios|got|ky|urlopen|urlretrieve|curl_init|file_get_contents|wp_(?:safe_)?remote_(?:post|get|request|head)|WebSocket|connectOverCDP|connect_over_cdp|EventSource|Dial|create_connection|With(?:Endpoint|\w*BaseU(?:RL|rl))|\w*(?:Api|API)Endpoint|_*(?:post|get|put|patch)(?:_\w*|[A-Z]\w*)?(?:[jJ]son|JSON|[hH]ttp|HTTP|[aA]pi|API)\w*|set(?:BaseURL|BaseUrl|Endpoint)|\w*Client\w*)$`)
 	reqVerbRe = regexp.MustCompile(`^(?:get|post|put|patch|delete|head|request|stream|send|ws_connect|post_form|get_response|Get|Post|PostForm|Put|Patch|Delete|Head)$`)
 	reqRecvRe = regexp.MustCompile(`(?i)^(?:requests|httpx|axios|aiohttp|urllib3|session|\w+_?session|\w*client|http|https|got|ky|superagent|needle|request|\$http|resty|req|httparty|faraday|typhoeus|excon|reqwest|ureq|conn|connection)$`)
 	// aiModRe: an imported module named for AI (a LangChain tool, a local
@@ -344,6 +344,9 @@ func inText(pre string) bool {
 // that it continues: a call chain, or a value on a line of its own.
 func ctxPrefix(lines []string, i int, pre string) string {
 	if head := blockLet(lines, i, pre); head != "" {
+		return head
+	}
+	if head := pickedFor(lines, i, pre); head != "" {
 		return head
 	}
 	if t := strings.TrimSpace(pre); t != "" && !ternaryArmRe.MatchString(t) {

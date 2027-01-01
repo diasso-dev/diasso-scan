@@ -70,9 +70,6 @@ func cloudAliases(kind string, lines []string, sdk map[string]string) map[string
 	if kind != "py" && kind != "js" {
 		return nil
 	}
-	if kind == "js" {
-		lines = joinJSImports(lines)
-	}
 	var out map[string]string
 	for _, l := range lines {
 		if !strings.Contains(l, " as ") || !strings.Contains(l, "import") {
@@ -308,7 +305,7 @@ func azureShared(urlPath string, lines []string, i int, hasOther, hasOpen func()
 var (
 	liteParamsRe = regexp.MustCompile(`^\s*(?:-\s+)?["']?litellm_params["']?:\s*(?:&\w+\s*)?$`)
 	liteModelRe  = regexp.MustCompile(`^\s*["']?model["']?:\s*["']?([^\s"']+)`)
-	liteFlowRe   = regexp.MustCompile(`["']?litellm_params["']?:\s*\{([^{}]*)\}?`)
+	liteFlowRe   = hinted(`["']?litellm_params["']?:\s*\{([^{}]*)\}?`)
 	liteBaseRe   = regexp.MustCompile(`^\s*["']?(?:api_base|base_url)["']?:\s*\S`)
 )
 
@@ -323,7 +320,7 @@ func liteProxyModels(lines []string) map[int]string {
 		return !ok || strings.HasSuffix(pre, "openai")
 	}
 	for i, l := range lines {
-		if m := liteFlowRe.FindStringSubmatch(l); m != nil {
+		if m := liteFlowRe.FindStringSubmatch(liteFlowRe.in(l, "")); m != nil {
 			id, base := "", false
 			for _, kv := range strings.Split(m[1], ",") {
 				if mm := liteModelRe.FindStringSubmatch(kv); mm != nil && id == "" {

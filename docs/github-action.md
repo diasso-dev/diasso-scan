@@ -1,6 +1,6 @@
 # GitHub Action
 
-The Action builds Diasso Scan from this repository inside your runner and scans your checkout there. Only two things leave the runner. One is the build artifact it uploads to your own workflow run. The other is the Drata push, and that only runs when you set `drata-token`.
+The Action builds Diasso Scan from this repository inside your runner and scans your checkout there. Only two things leave the runner. One is the build artifact it uploads to your own workflow run. The other is the Drata push, and that only runs when you set `drata-token`. With `watch` it also downloads our list of end dates from diasso.dev. That's a plain file, and nothing about your repo goes with the request.
 
 ```yaml
 name: diasso-scan
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: diasso-dev/diasso-scan@v0.5.43
+      - uses: diasso-dev/diasso-scan@v0.5.44
         with:
           fail-on-added: "true"   # optional: fail a PR that adds a vendor
 ```
@@ -30,10 +30,12 @@ jobs:
 | `out` | `$RUNNER_TEMP/diasso-scan` | Report folder. Outside the checkout by default, so a committed symlink can't redirect it. |
 | `previous` | none | Repo path of a committed `ai-subprocessors.json` baseline. Without it, a pull request is compared with a scan of its base branch. |
 | `fail-on-added` | `false` | Fail the job when a pull request adds a vendor. |
+| `fail-on-ending` | off | Fail the job when product code calls a model that its vendor stops within this many days, or already stopped. `"30"` is a good start. |
 | `require-baseline` | `false` | With `previous`: fail when the baseline file doesn't exist yet. |
 | `artifact-name` | `ai-subprocessors` | Name of the uploaded artifact. |
 | `cyclonedx` | `false` | Also write `ai-bom.cdx.json`, a CycloneDX 1.6 AI-BOM. It goes into the artifact with the other reports. |
 | `comment` | `false` | On a pull request: post one comment that lists each vendor the PR adds, with file and line. Later pushes edit it. Needs `pull-requests: write`. See [PR comment](#pr-comment). |
+| `watch` | `false` | On a schedule or a push: keep one issue with the models you call that have an end date. Needs `issues: write`. See [Watch your models](#watch-your-models). |
 | `drata-token` | none | Drata API key from a secret. When set, the Action sends the results to a Drata Custom Connection after the scan. See [drata.md](drata.md). |
 | `drata-connection-id` | none | With `drata-token`: the Custom Connection id, or `name:<alias>`. |
 | `drata-vendors` | `false` | With `drata-token`: also add each AI subprocessor to Drata Vendors with `isSubProcessor=true` (needs Drata TPRM). |
@@ -59,6 +61,14 @@ jobs:
 [![AI vendors: 3](https://img.shields.io/badge/AI%20vendors-3-blue)](https://diasso.dev/scan/?repo=owner/repo&src=badge)
 ```
 
+## Watch your models
+
+Run the Action once a week with `watch: "true"`. The [README has the whole file](../README.md#github-action-hear-about-it-before-a-model-stops). It opens an issue when product code calls a model that has an end date, and a new date adds a comment to it. Close the issue if you don't want to fix it, and you only hear from it again when there's a new date.
+
+It reads the model name from your code. If the name comes from a database or a secret, it can't know. Azure OpenAI, Bedrock and Vertex AI set their own dates, so those calls aren't in it. Pull requests are skipped.
+
+GitHub turns off scheduled jobs in a public repo after 60 days without a commit.
+
 ## PR comment
 
 Set `comment: "true"` and the Action also puts the new vendors in a PR comment. Reviewers see them right next to the code. It needs the `pull-requests: write` permission. This came in v0.5.7.
@@ -71,7 +81,7 @@ Set `comment: "true"` and the Action also puts the new vendors in a PR comment. 
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: diasso-dev/diasso-scan@v0.5.43
+      - uses: diasso-dev/diasso-scan@v0.5.44
         with:
           comment: "true"
 ```

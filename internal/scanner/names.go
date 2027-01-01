@@ -21,7 +21,7 @@ var (
 	pyBasesRe = regexp.MustCompile(`^\s*class\s+(\w+)\s*\(([^)]*)\)\s*:`)
 	fnDefRe   = regexp.MustCompile(`^\s*(?:export\s+)?(?:async\s+)?(?:def|function)\s+(\w+)\s*\(`)
 	// ktClassRe / ktPropRe: data class SearchProvider(val type: Type, val endpointUrl: String).
-	ktClassRe = regexp.MustCompile(`^\s*(?:(?:public|private|internal|open|data|value)\s+)*class\s+(\w+)\s*\(`)
+	ktClassRe = hinted(`^\s*(?:(?:public|private|internal|open|data|value)\s+)*class\s+(\w+)\s*\(`)
 	ktPropRe  = regexp.MustCompile(`^\s*(?:@\w+\s+)*(?:(?:private|protected|internal|public|override|vararg|va[lr])\s+)*(\w+)\s*:`)
 )
 
@@ -42,10 +42,13 @@ func paramNames(kind string, lines []string) map[string][]string {
 				}
 			}
 		}
-		m := fnDefRe.FindStringSubmatchIndex(l)
+		var m []int
+		if strings.Contains(l, "def") || strings.Contains(l, "function") {
+			m = fnDefRe.FindStringSubmatchIndex(l)
+		}
 		kt := m == nil && kind == "go" // fileKind files Kotlin under "go"
 		if kt {
-			m = ktClassRe.FindStringSubmatchIndex(l)
+			m = ktClassRe.FindStringSubmatchIndex(ktClassRe.in(l, ""))
 		}
 		if m == nil {
 			continue
@@ -176,7 +179,7 @@ var (
 	// cloud run 9 Z3; the search hosts only: aistudio.baidu.com serves an LLM
 	// API). Not AI vendors, so never an "Unlisted AI endpoint" (see
 	// the supported web vendors in the README). ponytail: a list of names.
-	nonAIHostRe = regexp.MustCompile(`^status\.|^(?:[a-z0-9-]+-)?docs\.|(?:^|\.)(?:qq\.com|linkedin\.com|dingtalk\.com|feishu\.cn|larksuite\.com|slack\.com|discord\.com|telegram\.org|google\.com|github\.com|githubusercontent\.com|bing\.com|bing\.microsoft\.com|duckduckgo\.com|tavily\.com|firecrawl\.dev|search\.brave\.com|serper\.dev|searchapi\.io|serply\.io|exa\.ai|you\.com|ydc-index\.io|parallel\.ai|[rs]\.jina\.ai|anysearch\.com|keenable\.ai|fastcrw\.com|linkup\.so|wikipedia\.org|registry\.npmjs\.org|registry\.yarnpkg\.com|pypi\.org|files\.pythonhosted\.org|crates\.io|proxy\.golang\.org|sum\.golang\.org|repo1\.maven\.org|rubygems\.org|api\.nuget\.org|packagist\.org|repo\.packagist\.org)$|^(?:www\.|m\.)?(?:baidu|sogou|so)\.com$|^(?:www\.)?yandex\.(?:com|ru)$|^search\.(?:yahoo|naver)\.com$`)
+	nonAIHostRe = regexp.MustCompile(`^status\.|^(?:[a-z0-9-]+-)?docs\.|(?:^|\.)(?:qq\.com|linkedin\.com|dingtalk\.com|feishu\.cn|larksuite\.com|slack\.com|discord\.com|telegram\.org|google\.com|github\.com|githubusercontent\.com|bing\.com|bing\.microsoft\.com|duckduckgo\.com|tavily\.com|firecrawl\.dev|search\.brave\.com|serper\.dev|searchapi\.io|serply\.io|exa\.ai|you\.com|ydc-index\.io|parallel\.ai|[rs]\.jina\.ai|anysearch\.com|keenable\.ai|fastcrw\.com|linkup\.so|wikipedia\.org|(?:upload|commons)\.wikimedia\.org|registry\.npmjs\.org|registry\.yarnpkg\.com|pypi\.org|files\.pythonhosted\.org|crates\.io|proxy\.golang\.org|sum\.golang\.org|repo1\.maven\.org|rubygems\.org|api\.nuget\.org|packagist\.org|repo\.packagist\.org)$|^(?:www\.|m\.)?(?:baidu|sogou|so)\.com$|^(?:www\.)?yandex\.(?:com|ru)$|^search\.(?:yahoo|naver)\.com$`)
 	authPathRe  = regexp.MustCompile(`(?i)/(?:oauth2?|deviceauth|token|authorize|userinfo|revoke|introspect|jwks|\.well-known|login)(?:[/?#]|$)`)
 	urlCtorRe   = regexp.MustCompile(`(?:\bnew\s+)?\bURL\(\s*$`)
 )
@@ -246,7 +249,7 @@ var (
 	jsLoadSpec = regexp.MustCompile(`^\s*(?:(?:const|let|var)\s+|\(\s*)\{([^}]*)\}\s*=\s*await\s+[\w.$]*(?:[lL]oad|[rR]equire|[iI]mport)[\w$]*\(\s*["']([^"']+)["']`)
 	// jsInlineDynRe: a call on the module of an inline dynamic import (group 1 the package, group 2 the function).
 	jsInlineDynRe = regexp.MustCompile(`\(\s*await\s+import\(\s*["']([^"']+)["']\s*\)\s*\)\.([A-Za-z_$][\w$]*)\(`)
-	goImportSpec  = regexp.MustCompile(`^\s*(?:import\s+)?(?:(\w+)\s+)?"([^"]+)"`)
+	goImportSpec  = hinted(`^\s*(?:import\s+)?(?:(\w+)\s+)?"([^"]+)"`)
 	identRe       = regexp.MustCompile(`^[A-Za-z_$][\w$]*$`)
 	sdkConstRe    = regexp.MustCompile(`^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$`) // UPPER_SNAKE with an underscore: a constant, never a class (AI, URL stay)
 	// apiURLRe: a URL that looks like an API (api / mcp host, or an /api,
@@ -342,7 +345,9 @@ func wrapClasses(kind string, lines []string) []string {
 	ext := map[string]imp{} // local name -> imported name, from an outside package
 	var out []string
 	for _, line := range lines {
-		if m := jsImportSpec.FindStringSubmatch(line); m != nil && !ownJSSpecRe.MatchString(m[2]) && !strings.HasPrefix(m[1], "type ") {
+		if !startsWord(line, "import") {
+			// no import: only the class check below
+		} else if m := jsImportSpec.FindStringSubmatch(line); m != nil && !ownJSSpecRe.MatchString(m[2]) && !strings.HasPrefix(m[1], "type ") {
 			known := npmIndex[npmPkg(m[2])] != ""
 			for _, part := range strings.Split(strings.NewReplacer("{", ",", "}", ",", "* as ", "").Replace(m[1]), ",") {
 				if fs := strings.Fields(part); len(fs) > 0 && fs[0] != "type" {
@@ -367,11 +372,14 @@ func wrapClasses(kind string, lines []string) []string {
 // "import {\n  A,\n  B,\n} from 'x'") on one line (bench run 9, lightdash).
 // So is a lazy load whose call is split over lines (up to 10).
 // ponytail: up to 50 lines per import; line numbers are not kept.
+// sdkNames, carrierAliases and cloudAliases read a JS file through it.
 func joinJSImports(lines []string) []string {
 	out := make([]string, 0, len(lines))
 	for i := 0; i < len(lines); i++ {
 		l := lines[i]
-		if jsOpenImportRe.MatchString(l) {
+		if !startsWord(l, "import", "const", "let", "var") {
+			// none of the three below
+		} else if jsOpenImportRe.MatchString(l) {
 			for end := i + 50; i+1 < len(lines) && i < end && !strings.Contains(l, "}"); {
 				i++
 				l += " " + strings.TrimSpace(lines[i])
@@ -532,13 +540,10 @@ func sdkNames(kind string, lines []string) map[string]string {
 			out[name] = id
 		}
 	}
-	if kind == "js" {
-		lines = joinJSImports(lines)
-	}
 	for _, line := range lines {
 		switch kind {
 		case "py":
-			m := pyImportRe.FindStringSubmatch(line)
+			m := pyImportRe.FindStringSubmatch(pyImportRe.in(line, ""))
 			if m == nil {
 				continue
 			}
@@ -586,7 +591,12 @@ func sdkNames(kind string, lines []string) map[string]string {
 				bind(fs[0][strings.LastIndexByte(fs[0], '.')+1:], fs[len(fs)-1], longestPrefix(pyIndex, fs[0], '.'))
 			}
 		case "js":
-			m := jsImportSpec.FindStringSubmatch(line)
+			var m []string
+			if startsWord(line, "import") {
+				m = jsImportSpec.FindStringSubmatch(line)
+			} else if !mayLoad(line) {
+				continue
+			}
 			if m == nil {
 				m = jsRequireSpec.FindStringSubmatch(line)
 			}
@@ -644,7 +654,7 @@ func sdkNames(kind string, lines []string) map[string]string {
 				}
 			}
 		case "go":
-			m := goImportSpec.FindStringSubmatch(line)
+			m := goImportSpec.FindStringSubmatch(goImportSpec.in(line, ""))
 			if m == nil || !strings.Contains(m[2], ".") {
 				continue
 			}
@@ -674,13 +684,10 @@ func sdkNames(kind string, lines []string) map[string]string {
 // name ("from openai import OpenAI as _VertexOpenAI", import { OpenAI as
 // LLMClient }). The alias is the same carrier, so its base URL decides the
 // vendor (carrierCtorRe path), not the SDK it came from. Only an alias that
-// sdkNames bound to a vendor SDK counts.
+// sdkNames bound to a vendor SDK counts, or a class of swarm_models.
 func carrierAliases(kind string, lines []string, sdk map[string]string) (map[string]string, *regexp.Regexp) {
 	if kind != "py" && kind != "js" {
 		return nil, nil
-	}
-	if kind == "js" {
-		lines = joinJSImports(lines)
 	}
 	as := map[string]string{}
 	var alt []string
@@ -692,6 +699,14 @@ func carrierAliases(kind string, lines []string, sdk map[string]string) (map[str
 			if c := carrierCtorRe.FindStringSubmatch(m[1] + "("); c != nil && c[0] == m[1]+"(" && m[1] != m[2] && sdk[m[2]] != "" && as[m[2]] == "" {
 				as[m[2]] = m[1]
 				alt = append(alt, regexp.QuoteMeta(m[2]))
+			}
+		}
+	}
+	if kind == "py" {
+		for name, class := range swarmsClients(lines) {
+			if as[name] == "" {
+				as[name] = class
+				alt = append(alt, regexp.QuoteMeta(name))
 			}
 		}
 	}

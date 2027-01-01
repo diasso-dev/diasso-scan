@@ -12,8 +12,9 @@ The server reads files only. It never runs the scanned code, calls a vendor or o
 | `ai_subprocessor_table` | `AI-SUBPROCESSORS.md` as text: the subprocessor table, rows to confirm by hand, possible prompt logging, evidence per vendor. |
 | `ai_questionnaire_draft` | `ai-questionnaire-draft.md` as text: draft answers to 31 AI questionnaire rows, each labelled with how much the code shows. |
 | `ai_bom` | The CycloneDX 1.6 AI-BOM as JSON, the same file as `--cyclonedx`. If it is too long for one answer, it tells you the command to run. |
+| `model_end_date` | For each model id you give it: the day the vendor stops it, the replacement the vendor names and the page that says so. Or that no date is known. It reads no files. |
 
-Each tool takes an optional `path` (default: the project directory) and `ignore`, a list of shell globs to skip.
+The others take an optional `path` (default: the project directory) and `ignore`, a list of shell globs to skip.
 
 ## Which folders it may read
 
@@ -128,7 +129,8 @@ For agents that read `AGENTS.md` (Codex, Cursor, Copilot and others), add this t
 file and line for each. It also writes a draft AI subprocessor list (`AI-SUBPROCESSORS.md`) and draft
 answers to the AI section of a security questionnaire (`ai-questionnaire-draft.md`). The diasso-scan
 MCP tools return the same results. Vendors marked "called in code" are subprocessors; a person
-confirms the other tiers. Without uv: `pipx run diasso-scan`, or
+confirms the other tiers. Before you write or change a model name in code, check it with
+`uvx diasso-scan end-date MODEL` (or the MCP tool `model_end_date`). Without uv: `pipx run diasso-scan`, or
 `go install github.com/diasso-dev/diasso-scan@latest`.
 ```
 

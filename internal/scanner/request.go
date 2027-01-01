@@ -1,7 +1,9 @@
 package scanner
 
 import (
+	"maps"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -67,6 +69,34 @@ func openCloser(s string) bool {
 // joinChain puts the lines of a call chain on one line.
 func joinChain(s string) string {
 	return chainTailRe.ReplaceAllString(chainJoinRe.ReplaceAllString(s, "$1"), "$1")
+}
+
+// fetchAsRe: fetch under another name, so a caller can pass its own: const http = o.fetch ?? fetch, a parameter
+// (http = fetch), an option { fetch: http = fetch }, a field this.http = fetch.bind(globalThis).
+var fetchAsRe = regexp.MustCompile(`(?:^|[\s,({:.])([A-Za-z_$][\w$]*)\s*(?::\s*typeof\s+(?:globalThis\.)?fetch\s*)?=\s*(?:[\w$.?()]+\s*(?:\?\?|\|\|)\s*)?(?:(?:globalThis|window|self)\.)?fetch(?:\.bind\([\w.]*\))?\s*(?:[;,)}]|$)`)
+
+// plainFetch writes the calls of such a name as fetch(...), which the request rules know. ponytail: by file, no scopes.
+func plainFetch(lines []string) []string {
+	names := map[string]bool{}
+	for _, l := range lines {
+		if len(l) > 2000 || !strings.Contains(l, "fetch") {
+			continue
+		}
+		for _, m := range fetchAsRe.FindAllStringSubmatch(l, -1) {
+			if !reqFnRe.MatchString(m[1]) {
+				names[regexp.QuoteMeta(m[1])] = true
+			}
+		}
+	}
+	if len(names) == 0 {
+		return lines
+	}
+	call := regexp.MustCompile(`(^|[^\w$.]|\.\.\.|\bthis\.)(?:` + strings.Join(slices.Sorted(maps.Keys(names)), "|") + `)\(`)
+	out := make([]string, len(lines))
+	for i, l := range lines {
+		out[i] = call.ReplaceAllString(l, "${1}fetch(")
+	}
+	return out
 }
 
 type chainPart struct {
@@ -279,8 +309,8 @@ var (
 
 // tableUsed: key is tableKeyRe's match for the entry the URL stands under.
 func tableUsed(lines []string, name string, key []string, head int) bool {
-	// NAME[key], NAME[a][b] or NAME.get(a, {}).get(b), used whole: not NAME[key].docs.
-	use := regexp.MustCompile(`(?:^|[^\w$.])(` + regexp.QuoteMeta(name) + `)((?:\[[^\[\]]*(?:\[[^\[\]]*\][^\[\]]*)?\]|\.get\([^()]*\))+)\s*(?:[,;)+}]|$)`)
+	// NAME[key], NAME[a][b], NAME.get(a.lower()) or NAME.get(a, {}).get(b), used whole: not NAME[key].docs.
+	use := regexp.MustCompile(`(?:^|[^\w$.])(` + regexp.QuoteMeta(name) + `)((?:\[[^\[\]]*(?:\[[^\[\]]*\][^\[\]]*)?\]|\.get\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))+)\s*(?:[,;)+}]|$)`)
 	for j, l := range lines {
 		if j == head || len(l) > 2000 || !strings.Contains(l, name) {
 			continue

@@ -2,6 +2,7 @@ package scanner
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"regexp"
 	"strconv"
@@ -55,7 +56,8 @@ func n8nName(typ string) (string, bool) {
 // which the line rules skip. A disabled node never runs, so it is no evidence,
 // like a comment. Node names and credentials are the user's text: never read.
 // A model id typed in a Set or Code node is a mention: it may reach a call.
-func (s *fileScan) n8nNodes() {
+// A vendor that such a node's code calls by itself is a call.
+func (s *fileScan) n8nNodes(ctx context.Context) {
 	if !s.jsonFile {
 		return
 	}
@@ -77,6 +79,7 @@ func (s *fileScan) n8nNodes() {
 		if json.Unmarshal(flow, &w) != nil || w.Connections == nil && json.Unmarshal(bytes.Clone(w.Workflow), &w) != nil || w.Connections == nil {
 			continue
 		}
+		passed := n8nPassesURL(w.Nodes)
 		for _, raw := range w.Nodes {
 			var n map[string]any
 			if json.Unmarshal(raw, &n) != nil {
@@ -111,6 +114,18 @@ func (s *fileScan) n8nNodes() {
 				s.add(f)
 				continue
 			}
+			for _, k := range n8nCodeKeys {
+				key, kind := k[0], k[1]
+				source, _ := params[key].(string)
+				if source == "" || !n8nTextNodes[name] {
+					continue
+				}
+				for _, c := range n8nCodeCalls(ctx, s.rel, kind, source, passed) {
+					c.File, c.Line, c.Match = s.rel, line(`"`+key+`"`)+1, "n8n node "+name+" to "+c.Match
+					called[c.cands[0]] = true
+					s.add(c)
+				}
+			}
 			var p struct{ Parameters json.RawMessage }
 			json.Unmarshal(raw, &p)
 			for k, l := range strings.Split(string(p.Parameters), "\n") {
@@ -134,6 +149,56 @@ func (s *fileScan) n8nNodes() {
 		}
 		s.add(m)
 	}
+}
+
+// n8nCodeKeys: the parameters that hold a node's source, and its language.
+var n8nCodeKeys = [][2]string{{"jsCode", "js"}, {"functionCode", "js"}, {"pythonCode", "py"}}
+
+// n8nCodeCalls: the vendors a node's source calls, one finding each, read with
+// the rules for a source file. Its models are typed ones (n8nTyped). As with an
+// HTTP Request node, a host outside the table is left out. An address counts when
+// the source sends a request itself, or when passed says another node may do it.
+func n8nCodeCalls(ctx context.Context, rel, kind, source string, passed bool) (out []Finding) {
+	if !strings.Contains(source, "://") && !strings.Contains(source, "import") && !strings.Contains(source, "require(") {
+		return nil // no address and no library: most Code nodes only reshape data
+	}
+	found, _ := scanFile(ctx, rel, kind, strings.Split(source, "\n"))
+	seen, sends := map[string]bool{}, passed || n8nSendRe.MatchString(source)
+	for _, f := range found {
+		id := f.Provider
+		if id == "" && len(f.cands) == 1 {
+			id = f.cands[0]
+		}
+		if f.Kind != "endpoint" && f.Kind != "vendor-call" && f.Kind != "call" || f.Kind == "endpoint" && !sends || byID[id] == nil || seen[id] {
+			continue
+		}
+		seen[id] = true
+		out = append(out, Finding{Kind: "call", Match: f.Match, Region: f.Region, named: true, cands: []string{id}})
+	}
+	return out
+}
+
+// n8nSendRe: a request made in a node's source.
+var n8nSendRe = regexp.MustCompile(`(?i)(?:\bfetch|request\w*|\$http|\baxios|\bhttpx|\burlopen|\bgot)\s*[.(]`)
+
+// n8nPassesURL: an HTTP Request node of the workflow takes its whole address
+// from the data, so an address a Code node returns can be requested.
+// ponytail: it doesn't follow which Code node the address comes from.
+func n8nPassesURL(nodes []json.RawMessage) bool {
+	for _, raw := range nodes {
+		var n struct {
+			Type       string
+			Disabled   bool
+			Parameters struct{ URL any }
+		}
+		if json.Unmarshal(raw, &n) != nil || n.Disabled {
+			continue
+		}
+		if name, ok := n8nName(n.Type); ok && (name == "httpRequest" || name == "toolHttpRequest") && strings.HasPrefix(n8nValue(n.Parameters.URL), "{{") {
+			return true
+		}
+	}
+	return false
 }
 
 // readsModels: false on the lines of an n8n export that n8nNodes answers for,

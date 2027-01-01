@@ -52,9 +52,10 @@ type provider struct {
 // 45 = v0.5.40,
 // 46 = v0.5.41,
 // 47 = v0.5.42,
-// 48 = v0.5.43
+// 48 = v0.5.43,
+// 49 = v0.5.44
 // (inventories before v0.2.0 carry no version).
-const RulesVersion = 48
+const RulesVersion = 49
 
 // ponytail: a static table, not a plugin system. Adding a vendor = one entry
 // here (+ a model family below if it has proprietary model ids).
@@ -180,7 +181,7 @@ var providers = []provider{
 	{ID: "dashscope", Name: "Alibaba Cloud Model Studio (DashScope / Qwen)", Kind: "llm",
 		Py: []string{"dashscope"}, NPM: []string{"@ai-sdk/alibaba"}, Env: []string{"DASHSCOPE_API_KEY"}, Hosts: []string{`(?:[a-z0-9-]+\.)?dashscope(?:-intl|-us)?\.aliyuncs\.com`, `[a-z0-9-]+\.([a-z]+-[a-z]+-\d)\.maas\.aliyuncs\.com`}, Calls: []string{`\bChatTongyi\(`}},
 	{ID: "minimax", Name: "MiniMax", Kind: "llm", NPM: []string{"@ai-sdk/minimax"}, Env: []string{"MINIMAX_API_KEY"}, Hosts: []string{`api\.minimaxi?\.(?:io|com|chat|cn)`}},
-	{ID: "nebius", Name: "Nebius AI Studio", Kind: "llm", Py: []string{"langchain_nebius", "llama_index.llms.nebius"}, Env: []string{"NEBIUS_API_KEY"}, Hosts: []string{`api\.(?:studio|tokenfactory)\.nebius\.(?:ai|com)`}},
+	{ID: "nebius", Name: "Nebius AI Studio", Kind: "llm", Py: []string{"langchain_nebius", "llama_index.llms.nebius"}, Env: []string{"NEBIUS_API_KEY"}, Hosts: []string{`api\.(?:tokenfactory(?:\.[a-z0-9-]+)?|studio)\.nebius\.(?:com|ai)`}},
 	{ID: "siliconflow", Name: "SiliconFlow", Kind: "llm", Env: []string{"SILICONFLOW_API_KEY"}, Hosts: []string{`api\.siliconflow\.(?:cn|com)`}},
 	{ID: "zhipu", Name: "Zhipu AI / Z.ai (GLM)", Kind: "llm", Pip: []string{"zai-sdk"}, Py: []string{"zhipuai", "zai"}, NPM: []string{"@ai-sdk/zai"}, Env: []string{"ZHIPU_API_KEY", "ZHIPUAI_API_KEY", "ZAI_API_KEY"}, Hosts: []string{`open\.bigmodel\.cn`, `api\.z\.ai`}, Web: []string{`chatglm\.cn`}},
 	{ID: "baichuan", Name: "Baichuan", Kind: "llm", Hosts: []string{`api\.baichuan-ai\.com`}},
@@ -612,7 +613,6 @@ var (
 	npmIndex    = map[string]string{}
 	goIndex     = map[string]string{}
 	envIndex    = map[string]string{}
-	envRe       *regexp.Regexp
 	hostRules   []hostRule
 	vendorCalls []vendorCall
 )
@@ -637,6 +637,8 @@ type litHint struct {
 	lits []string
 	fold bool
 	ok   bool
+	need need
+	low  bool // lits or need read the lowercased line
 }
 
 // may reports whether line (lower: foldLine(line)) can match.
@@ -644,6 +646,11 @@ func (h litHint) may(line, lower string) bool {
 	if !h.ok {
 		return true
 	}
+	return h.any(line, lower) && h.need.in(line, lower)
+}
+
+// any reports whether line holds one of the literals.
+func (h litHint) any(line, lower string) bool {
 	if h.fold {
 		line = lower
 	}
@@ -683,6 +690,8 @@ func hintOf(pat string) litHint {
 			}
 		}
 	}
+	h.need, _ = needOf(re.Simplify())
+	h.low = h.fold || h.need.folds()
 	return h
 }
 
@@ -754,7 +763,7 @@ func hinted(pat string) lineRe {
 
 // in: low is foldLine(line); a rule without (?i) never reads it.
 func (r lineRe) in(line, low string) string {
-	if r.hint.fold && low == "" {
+	if r.hint.low && low == "" {
 		low = foldLine(line)
 	}
 	if r.hint.may(line, low) {
@@ -784,7 +793,6 @@ func pipNorm(s string) string {
 }
 
 func init() {
-	var envs []string
 	for i := range providers {
 		p := &providers[i]
 		byID[p.ID] = p
@@ -803,7 +811,6 @@ func init() {
 		}
 		for _, e := range p.Env {
 			envIndex[e] = p.ID
-			envs = append(envs, regexp.QuoteMeta(e))
 		}
 		for _, h := range p.Hosts {
 			hostRules = append(hostRules, hostRule{hinted(`^` + h + `$`), p.ID, false})
@@ -821,7 +828,9 @@ func init() {
 	for pkg, id := range llamaindexTS {
 		npmIndex["@llamaindex/"+pkg] = id
 	}
-	envRe = regexp.MustCompile(`\b(` + strings.Join(envs, "|") + `)\b`)
+	for pkg, id := range mastraVoice {
+		npmIndex["@mastra/voice-"+pkg] = id
+	}
 	envUpperUnderscore = true
 	for e := range envIndex {
 		envUpperUnderscore = envUpperUnderscore && upperUnderscore(e)
@@ -834,6 +843,9 @@ func init() {
 	}
 	for _, a := range appSignals {
 		appSignalHints = append(appSignalHints, hintOf(a.re.String()))
+	}
+	for _, fm := range families {
+		familyHints = append(familyHints, hintOf(fm.re.String()))
 	}
 	for i := range genericCalls {
 		genericCalls[i].hint = hintOf(genericCalls[i].re.String())
@@ -909,9 +921,10 @@ var genericCalls = []genericCall{
 	gc(`\.responses\.(?:create|parse|stream)\(|\.Responses\.New(?:Streaming)?\(`, "chat / text generation", []string{"openai", "azure-openai", "openrouter", "xai"}, ""),
 	gc(`\.messages\.(?:create|stream|parse)\(|\.Messages\.New(?:Streaming)?\(`, "chat / text generation", []string{"anthropic", "bedrock", "google-vertex"}, ""),
 	gc(`\.embeddings\.create\(|\.Embeddings\.New\(|\.CreateEmbeddings\(`, "embeddings", openaiCompat, ""),
-	gc(`\.images\.(?:generate|edit|create_variation)\(|\.Images\.(?:New|Generate)\(`, "image generation", []string{"openai", "azure-openai", "xai"}, ""),
+	gc(`\.images\.(?:generate|edit|create_variation)\(|\.Images\.(?:New|Generate)\(`, "image generation", []string{"openai", "azure-openai", "xai", "together"}, ""),
+	{re: regexp.MustCompile(`\.images\.create\(`), purpose: "image generation", cands: []string{"together"}, fileOnly: true}, // together-ai (npm)
 	gc(`\.audio\.(?:transcriptions|translations)\.create\(|\.audio\.(?:transcribe|translate)\(`, "speech-to-text", []string{"openai", "azure-openai", "groq"}, ""),
-	gc(`\.audio\.speech(?:\.create)?\(`, "text-to-speech", []string{"openai", "azure-openai"}, ""),
+	gc(`\.audio\.speech(?:\.create)?\(`, "text-to-speech", []string{"openai", "azure-openai", "together"}, ""),
 	// ruby-openai: client.chat(parameters: {...}), client.embeddings(parameters: {...})
 	gc(`\.chat\(\s*parameters:|\.chat\(\)\.create(?:_stream)?\(`, "chat / text generation", openaiCompat, ""),
 	gc(`\.embeddings\(\s*parameters:|\.embeddings\(\)\.create\(`, "embeddings", openaiCompat, ""),
@@ -989,7 +1002,15 @@ var families = []family{
 	{regexp.MustCompile(`^kimi-k\d+(?:\.\d+)*` + seg + unk + `$`), "moonshot", openHosts, "moonshot"},
 	{regexp.MustCompile(`(?i)^minimax-m\d+(?:\.\d+)*` + seg + unk + `$`), "minimax", openHosts, "minimax"},
 	{regexp.MustCompile(`^qwen[\d.]*-(?:vl-|coder-|omni-|mt-)?(?:max|plus|flash|turbo)` + seg + `$`), "dashscope", openHosts, "dashscope"},
-	{regexp.MustCompile(`(?i)^(?:(?:meta-llama|mistralai|qwen|deepseek-ai)/[\w.-]+|google/gemma[\w.-]*|microsoft/phi[\w.-]*|llama-?[234][\w.-]*-(?:instruct|chat|\d+b)[\w.-]*|mixtral-[\w.-]+|qwen[\w.-]*-(?:instruct|chat|\d+b)[\w.-]*)$`), "open", []string{"groq", "together", "fireworks", "openrouter", "replicate", "huggingface", "bedrock", "ollama", "vllm", "tgi", "llamacpp", "hf-local"}, ""},
+	{regexp.MustCompile(`(?i)^(?:(?:meta-llama|mistralai|qwen|deepseek-ai)/[\w.-]+|google/gemma[\w.-]*|microsoft/phi[\w.-]*|llama-?[234][\w.-]*-(?:instruct|chat|\d+b)[\w.-]*|mixtral-[\w.-]+|qwen[\w.-]*-(?:instruct|chat|\d+b)[\w.-]*)$`), "open", []string{"groq", "together", "fireworks", "openrouter", "replicate", "huggingface", "bedrock", "ollama", "vllm", "tgi", "llamacpp", "hf-local", "cerebras"}, ""},
+	// Ids only the Together list in shutdown.go knows (stoppingModels, no pattern): other hosts and local code use the same
+	// names, so they are read as models only next to a Together client.
+	{regexp.MustCompile(`^together_ai/$`), "together", []string{"together"}, ""},
+	{regexp.MustCompile(`^groq/$`), "groq", []string{"groq"}, ""},                     // the same for Groq's list
+	{regexp.MustCompile(`^cerebras/$`), "cerebras", []string{"cerebras"}, ""},         // and for Cerebras'
+	{regexp.MustCompile(`^voyage/rerank-$`), "voyage-rerank", []string{"voyage"}, ""}, // and for Voyage's rerankers: "rerank-2" alone names nobody
+	{regexp.MustCompile(`^elevenlabs/$`), "elevenlabs", []string{"elevenlabs"}, ""},   // and for ElevenLabs' list
+	{regexp.MustCompile(`^mistral/glm-$`), "mistral-glm", []string{"mistral"}, ""},    // and for the GLM models Mistral hosted
 }
 
 // bedrockModel: "anthropic.claude-3-haiku-20240307-v1:0" or a cross-region
@@ -1005,6 +1026,7 @@ var bedrockModel = regexp.MustCompile(`^(?:(us|eu|apac|global|us-gov|au|ca|jp)\.
 var routePrefix = map[string]string{
 	"bedrock": "bedrock", "bedrock_converse": "bedrock", "vertex_ai": "google-vertex", "azure": "azure-openai", "azure_ai": "azure-openai",
 	"groq": "groq", "together_ai": "together", "fireworks_ai": "fireworks", "openrouter": "openrouter", "replicate": "replicate",
+	"togetherai": "together", "fireworks-ai": "fireworks", // Mastra and models.dev
 	"huggingface": "huggingface", "mistral": "mistral", "cohere": "cohere", "cohere_chat": "cohere", "gemini": "google-gemini",
 	"deepseek": "deepseek", "xai": "xai", "x-ai": "xai", "perplexity": "perplexity", "voyage": "voyage", "accounts": "fireworks",
 	"typesafe-ai": "typesafe-ai", // with a jev model only (jevRe)
@@ -1199,6 +1221,14 @@ var lcPrefix = map[string]string{
 	"google_anthropic_vertex": "google-vertex", "bedrock": "bedrock", "bedrock_converse": "bedrock", "azure_openai": "azure-openai",
 	"groq": "groq", "mistralai": "mistral", "fireworks": "fireworks", "together": "together", "ollama": "ollama",
 	"deepseek": "deepseek", "xai": "xai", "perplexity": "perplexity", "cohere": "cohere", "huggingface": "huggingface",
+	"openrouter": "openrouter", "nvidia": "nvidia", "baseten": "baseten",
+}
+
+// hostPrefix: the hosts of other makers' models that LangChain, Pydantic AI, the AI SDK's provider registry ("togetherai:")
+// and Puter put before the maker's id, see hostedVendor.
+var hostPrefix = map[string]string{
+	"together": "together", "togetherai": "together", "groq": "groq", "fireworks": "fireworks", "openrouter": "openrouter",
+	"huggingface": "huggingface", "nvidia": "nvidia", "baseten": "baseten", "deepinfra": "deepinfra",
 }
 
 // pydanticAIMods: Pydantic AI's per-vendor model and provider modules
@@ -1225,6 +1255,7 @@ var pydPrefix = map[string]string{
 	"openai": "openai", "openai-chat": "openai", "openai-responses": "openai", "anthropic": "anthropic", "google-gla": "google-gemini", "google": "google-gemini", // google: Gemini API unless Vertex env is set (#69)
 	"google-vertex": "google-vertex", "groq": "groq", "mistral": "mistral", "cohere": "cohere", "bedrock": "bedrock",
 	"deepseek": "deepseek", "grok": "xai", "huggingface": "huggingface", "cerebras": "cerebras", "moonshotai": "moonshot",
+	"openrouter": "openrouter", "together": "together", "fireworks": "fireworks",
 }
 
 // mastraPrefix: Mastra model-router provider ids (models.dev names), #67.
@@ -1243,11 +1274,26 @@ func mastraVendor(lit string) string {
 	return mastraPrefix[pre]
 }
 
+// pydPrefixRe: the provider put in front of a model from elsewhere, f"openai:{model_str}".
+var pydPrefixRe = regexp.MustCompile(`^([a-z-]+):\{\w*(?i:model)\w*\}$`)
+
+// modelSettingRe: the code before a model id that is the default of a setting:
+// model: str = "x", MODEL = "x", llm_model: str = Field(default="x"),
+// os.getenv("MODEL", "x"), add_argument("--model", default="x"). Not a keyword
+// argument (count(text, model="x")) and not an embedding or speech model.
+var modelSettingRe = regexp.MustCompile(`(?i)(?:^\s*(?:self\.)?(?:(?:default|llm|chat|ai|main|agent|completion|litellm)_)*model(?:_name|_id)?\s*(?::\s*[^=]+)?=\s*(?:\w+\(\s*(?:default\s*=\s*)?|os\.(?:getenv|environ\.get)\(\s*["']\w+["']\s*,\s*)?|(?:add_argument|option)\(\s*["']--(?:llm-)?model(?:-name)?["'].*\bdefault\s*=\s*)$`)
+
+// kwargLineRe: an argument on a line of its own in a call, model="x", (a setting ends the line or has a type).
+var kwargLineRe = regexp.MustCompile(`^\s*\w+\s*=\s*["'][^"']*["']\s*[,)]`)
+
 // pydVendor: the vendor of a Pydantic AI "provider:model" id; "" when it is not one.
 func pydVendor(lit string) string {
 	pre, rest, ok := strings.Cut(lit, ":")
-	if !ok || pydPrefix[pre] == "" || strings.Contains(rest, "/") {
+	if !ok || pydPrefix[pre] == "" {
 		return ""
+	}
+	if strings.Contains(rest, "/") {
+		return hostedVendor(lit)
 	}
 	if _, bare := classifyBare(rest); bare || looksRouted(rest) {
 		return pydPrefix[pre]
@@ -1265,6 +1311,9 @@ var lcSplitRe = regexp.MustCompile(`\bmodel_?[pP]rovider\s*[=:]\s*[A-Za-z_]\w*\s
 // load_chat_model helper, "provider/model"); "" when it is not one.
 func lcVendor(lit string, slash bool) string {
 	pre, rest, ok := strings.Cut(lit, ":")
+	if lcPrefix[pre] != "" && strings.Contains(rest, "/") {
+		return hostedVendor(lit)
+	}
 	if !ok && slash {
 		pre, rest, ok = strings.Cut(lit, "/")
 	}
@@ -1287,6 +1336,12 @@ var vendorPrefixes = map[string]bool{
 
 // gateways receive the data for every model they route.
 var gateways = []string{"vercel-ai-gateway", "openrouter"}
+
+// resellers serve other makers' models, closed ones too, under their own terms and end dates. A model in a file that
+// sends to one is asked for there, not at a maker the repo calls somewhere else. Cloudflare is not in the list: its
+// gateway passes the call on to the maker's own API.
+var resellers = []string{"ai302", "aihubmix", "aimlapi", "anspire", "api2d", "apipie", "cometapi", "edenai", "github-copilot", "github-models",
+	"opencode-zen", "ppio", "ppq", "requesty", "tetrate", "venice", "x6ai"}
 
 // skConnector: a Semantic Kernel C# connector registration on vendor v
 // (AddOpenAIChatCompletion, AddGoogleAIGeminiChatCompletion,

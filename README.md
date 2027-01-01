@@ -50,7 +50,7 @@ Each count comes with the lines behind it. A few of the 14 OpenAI lines from `di
 - `lib/ai/openai.ts:4` model `gpt-6-luna`
 ```
 
-notes-ai-demo is a small app we keep public for this. Output is from v0.5.43. Unedited reports for three bigger public repos are in [`examples/`](examples/).
+notes-ai-demo is a small app we keep public for this. Output is from v0.5.44. Unedited reports for three bigger public repos are in [`examples/`](examples/).
 
 Run it to see which AI vendors and models are in a codebase, where the code calls them, and which ones get prompts or user data. It covers LLM APIs like OpenAI and Anthropic, plus vector stores and tracing tools ([full list](docs/vendors.md)). What each vendor keeps by default is on our [provider pages](https://diasso.dev/providers/), with links to the vendor's own terms.
 
@@ -120,7 +120,43 @@ To catch a pull request that adds a vendor, keep last run's JSON and diff agains
 diasso-scan . --diff previous.json --fail-on-added   # exit 3 if a vendor was added
 ```
 
+Coding agents still write old model names. You can look one up without a scan:
+
+```console
+$ uvx diasso-scan end-date gpt-4o
+gpt-4o: OpenAI stops serving gpt-4o on the OpenAI API on 2027-01-14. OpenAI names gpt-6-luna as the replacement. Source: https://developers.openai.com/api/docs/deprecations (read 2027-01-01).
+```
+
 All flags are in [docs/usage.md](docs/usage.md).
+
+## GitHub Action: hear about it before a model stops
+
+Save this as `.github/workflows/ai-models.yml`:
+
+```yaml
+name: ai-models
+on:
+  schedule:
+    - cron: "0 7 * * 1"   # every Monday
+  workflow_dispatch:
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: diasso-dev/diasso-scan@v0.5.44
+        with:
+          watch: "true"
+```
+
+It opens an issue when a model you call gets an end date. I put the file and line in it, and the new model if the vendor names one. You get a comment if another date comes up later, and the issue closes when you've changed the last one. Dates move, so each run downloads [our list](https://diasso.dev/model-shutdown-dates/). Your code stays in the runner.
+
+Want it stricter? Set `fail-on-ending: "30"`. Then the job just fails when a model you call stops within 30 days, and it does that on pull requests too.
 
 ## GitHub Action: fail a pull request that adds an AI vendor
 
@@ -139,7 +175,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: diasso-dev/diasso-scan@v0.5.43
+      - uses: diasso-dev/diasso-scan@v0.5.44
         with:
           fail-on-added: "true"   # fail a PR that adds a vendor
 ```
@@ -162,11 +198,13 @@ After each scan it also prints a README badge with the number of AI vendors your
 [![AI vendors: 3](https://img.shields.io/badge/AI%20vendors-3-blue)](https://diasso.dev/scan/?repo=owner/repo&src=badge)
 ```
 
-To send the results to Drata from CI, see [docs/drata.md](docs/drata.md). More in [docs/github-action.md](docs/github-action.md). On GitLab, use the [CI component](docs/gitlab-ci.md). Bitbucket, Azure DevOps, Jenkins and CircleCI configs are in [docs/other-ci.md](docs/other-ci.md). There's also a [pre-commit hook](docs/install.md#pre-commit).
+To send the results to Drata from CI, see [docs/drata.md](docs/drata.md). More in [docs/github-action.md](docs/github-action.md). On GitLab, use the [CI component](docs/gitlab-ci.md). Bitbucket, Azure DevOps, Jenkins and CircleCI configs are in [docs/other-ci.md](docs/other-ci.md). There's also a [pre-commit hook](docs/install.md#pre-commit). If you use Semgrep, take the [vendor list as Semgrep rules](docs/semgrep.md).
 
 ## Claude Code, Gemini CLI, Cursor and other agents (MCP)
 
-`diasso-scan mcp` runs the scanner as an MCP server, so you can ask your agent "which AI vendors does this repo send data to?" and it answers from the scan, with file and line. The tools are `scan_ai_vendors`, `ai_subprocessor_table`, `ai_questionnaire_draft` and `ai_bom`. The server is read-only and stays inside the folders you allow.
+`diasso-scan mcp` runs the scanner as an MCP server, so you can ask your agent "which AI vendors does this repo send data to?" and it answers from the scan, with file and line. The tools are `scan_ai_vendors`, `ai_subprocessor_table`, `ai_questionnaire_draft`, `ai_bom` and `model_end_date`. The server is read-only and stays inside the folders you allow.
+
+Your agent can also check a model before it writes the name down. That's `model_end_date`, and there's a line for your `AGENTS.md` in [docs/agents.md](docs/agents.md#agentsmd-snippet).
 
 Claude Code:
 

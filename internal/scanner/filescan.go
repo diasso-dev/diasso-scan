@@ -25,7 +25,7 @@ type fileScan struct {
 	packages map[string]string // gem, nuget, mix, swiftpm: package name -> vendor
 
 	// where a host counts as sent (decideSendable)
-	jsonFile, canSend, jsonBase, camundaREST, locale bool
+	jsonFile, canSend, jsonBase, camundaREST, locale, dataOnly bool
 
 	n8nLines map[int]bool // n8n workflow export: the lines where the line rules still read model ids (n8nNodes)
 
@@ -34,6 +34,7 @@ type fileScan struct {
 
 	// what the file imports (readImports)
 	liteFile     bool // litellm / crewai / dspy
+	pydFile      bool // Pydantic AI
 	aiSDKFile    bool // the "ai" package
 	aiFile       bool // an AI-named module
 	agentSDKFile bool // the Claude Agent SDK
@@ -83,7 +84,7 @@ func scanFile(ctx context.Context, rel, kind string, raw []string) (out []Findin
 	s.readSDKNames()
 	s.configKeys()
 	s.pickRules()
-	s.n8nNodes()
+	s.n8nNodes(ctx)
 	for i, line := range s.lines {
 		if i%256 == 0 && ctx.Err() != nil {
 			return nil, false // the scan was cancelled: ScanContext drops everything
@@ -97,11 +98,32 @@ func scanFile(ctx context.Context, rel, kind string, raw []string) (out []Findin
 		}
 		s.scanLine(i, line)
 	}
+	if s.kind == "py" {
+		s.swarmsAgents()
+		s.agnoModels()
+	}
+	if s.kind == "py" || s.kind == "js" {
+		s.elevenDefaults()
+	}
+	if s.kind == "js" {
+		s.mastraVoices()
+	}
 	if s.code {
 		s.clientFactories()
 	}
+	s.springVoice()
 	s.markLocal()
-	return settleSent(s.out, s.lines), s.cut
+	s.settingModels()
+	s.ghModels()
+	s.entryModels()
+	s.markTranslations()
+	out = settleSent(s.out, s.lines)
+	if s.code && priceFile(rel) {
+		if out = talksToModel(out, s.lines); out == nil {
+			return nil, false
+		}
+	}
+	return out, s.cut
 }
 
 // codeKind: the languages that get the full rules.
@@ -197,6 +219,9 @@ func (s *fileScan) readText() bool {
 			s.lines[i] = userinfoRe.ReplaceAllString(l, "$1")
 		}
 	}
+	if s.kind == "js" {
+		s.lines = plainFetch(s.lines)
+	}
 	// bind: the lines the import rules read names from. A Python import written
 	// over several lines is one line there; every other rule reads lines, so a
 	// finding keeps the line its text is on.
@@ -223,7 +248,7 @@ func (s *fileScan) decideSendable() {
 	s.camundaREST = s.kind == "config" && strings.HasSuffix(strings.ToLower(s.rel), ".json") && strings.Contains(strings.Join(s.raw, "\n"), `"io.camunda:http-json:`)
 	s.locale = localePath(s.rel)
 	if s.locale || s.kind == "config" && apiContract(s.raw) || s.kind == "py" && migrationPath(s.rel) {
-		s.canSend, s.jsonBase, s.camundaREST = false, false, false
+		s.canSend, s.jsonBase, s.camundaREST, s.dataOnly = false, false, false, true
 	}
 }
 
@@ -250,6 +275,7 @@ func (s *fileScan) readImports() {
 		if s.kind == "py" {
 			if m := pyImportRe.FindStringSubmatch(pyImportRe.in(l, "")); m != nil {
 				s.aiFile = s.aiFile || aiModRe.MatchString(m[1]+" "+m[2])
+				s.pydFile = s.pydFile || strings.HasPrefix(m[1]+m[2], "pydantic_ai")
 			}
 		}
 		if s.kind == "go" {
@@ -273,9 +299,13 @@ func (s *fileScan) readSDKNames() {
 		for _, c := range wrapClasses(s.kind, s.lines) {
 			s.out = append(s.out, Finding{File: s.rel, Kind: "wrap-class", Match: c}) // read by resolve; never output
 		}
-		s.sdk = sdkNames(s.kind, s.bind)
-		s.carrierAs, s.carrierAsRe = carrierAliases(s.kind, s.bind, s.sdk)
-		s.cloudAs = cloudAliases(s.kind, s.bind, s.sdk)
+		imports := s.bind
+		if s.kind == "js" {
+			imports = joinJSImports(s.bind)
+		}
+		s.sdk = sdkNames(s.kind, imports)
+		s.carrierAs, s.carrierAsRe = carrierAliases(s.kind, imports, s.sdk)
+		s.cloudAs = cloudAliases(s.kind, imports, s.sdk)
 		if s.kind == "py" {
 			s.liveKit = liveKitNames(s.bind)
 		}
@@ -321,6 +351,10 @@ func (s *fileScan) configKeys() {
 			}
 		}
 		for _, k := range springKeys(s.lines) {
+			if k.voice != "" {
+				s.add(Finding{File: s.rel, Kind: k.voice, spring: k.id}) // read by settleSpring; never output
+				continue
+			}
 			if k.base != "" {
 				b := Finding{File: s.rel, Line: k.line + 1, Kind: "sdk-base", Provider: k.base, Match: "spring-" + k.id}
 				s.add(b) // read by resolve; never output
@@ -374,18 +408,21 @@ func (s *fileScan) pickRules() {
 	if s.code {
 		s.libs = libClientsOf(s.rel, joined)
 	}
-	for _, vc := range vendorCalls {
-		if vc.hint.may(joined, jlow) {
+	hit := rulesIn(joined, jlow) // in the order of ruleHints
+	sigs := hit[len(vendorCalls):]
+	calls := sigs[len(appSignals):]
+	for i, vc := range vendorCalls {
+		if hit[i] {
 			s.fileVC = append(s.fileVC, vc)
 		}
 	}
 	for k := range appSignals {
-		if appSignalHints[k].may(joined, jlow) {
+		if sigs[k] {
 			s.fileSig = append(s.fileSig, k)
 		}
 	}
-	for _, g := range genericCalls {
-		if g.hint.may(joined, jlow) {
+	for i, g := range genericCalls {
+		if calls[i] {
 			s.fileGC = append(s.fileGC, g)
 		}
 	}

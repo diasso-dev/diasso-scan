@@ -65,6 +65,10 @@
     {
       "name": "ai_bom",
       "description": "CycloneDX 1.6 AI bill of materials, as JSON"
+    },
+    {
+      "name": "model_end_date",
+      "description": "When the vendor stops a model, and what it names as the replacement"
     }
   ],
   "compatibility": {

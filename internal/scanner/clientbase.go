@@ -143,13 +143,13 @@ var (
 	// name / value pair over two lines is not read.
 	sdkBaseRe = hinted(`^\s*(?:-\s+|export\s+|ENV\s+)?["']?(?:(OPENAI_(?:API_)?BASE(?:_URL)?)|(ANTHROPIC_BASE_URL))["']?\s*[:=]\s*["']?(?:\$\{\w+:-)?https?://([^/\s"':}]+)(?::(\d+))?`)
 	// ownBaseVarRe: a base-URL value read from the carrier vendor's own override
-	// setting (config.OPENAI_BASE_URL, settings.ANTHROPIC_API_BASE), by carrier:
-	// false = OpenAI, true = Anthropic. ponytail: a name match; a deployment that
-	// points OPENAI_BASE_URL elsewhere is still read as OpenAI, as with
+	// setting (config.OPENAI_BASE_URL, settings.ANTHROPIC_API_BASE,
+	// options?.openaiBaseUrl), by carrier: false = OpenAI, true = Anthropic.
+	// ponytail: a name match; a deployment that points OPENAI_BASE_URL elsewhere is still read as OpenAI, as with
 	// process.env.OPENAI_BASE_URL (optionalRe).
 	ownBaseVarRe = map[bool]*regexp.Regexp{
-		false: regexp.MustCompile(`(?i)\bbase_?url\b["']?\s*[:=]\s*[\w.\[\]"']*\bOPENAI_(?:API_)?BASE(?:_?URL)?\b`),
-		true:  regexp.MustCompile(`(?i)\bbase_?url\b["']?\s*[:=]\s*[\w.\[\]"']*\bANTHROPIC_(?:API_)?BASE(?:_?URL)?\b`),
+		false: regexp.MustCompile(`(?i)\bbase_?url\b["']?\s*[:=]\s*[\w.?\[\]"']*\bOPENAI_?(?:API_?)?BASE(?:_?URL)?\b`),
+		true:  regexp.MustCompile(`(?i)\bbase_?url\b["']?\s*[:=]\s*[\w.?\[\]"']*\bANTHROPIC_?(?:API_?)?BASE(?:_?URL)?\b`),
 	}
 )
 
@@ -224,12 +224,36 @@ var (
 	lc4jImportRe     = regexp.MustCompile(`^\s*import\s+dev\.langchain4j\.`)
 	springAIImportRe = regexp.MustCompile(`^\s*import\s+org\.springframework\.ai\.`)
 	baseURLCallRe    = regexp.MustCompile(`\.baseUrl\(`)
+	apiKeyCallRe     = regexp.MustCompile(`\.apiKey\(`)
 	lc4jVendorName   = map[string]string{"VertexAiGemini": "google-vertex", "GoogleAiGemini": "google-gemini", "VoyageAi": "voyage", "ZhipuAi": "zhipu", "Qwen": "dashscope", "QianFan": "baidu-qianfan", "GitHubModels": "github-models", "WorkersAi": "cloudflare-ai", "Watsonx": "ibm-watsonx"}
 	// lc4jStoreName: only stores and search engines that are always a hosted
 	// service. Qdrant, Milvus, Chroma and the like can run on your own host and
 	// count through their cloud host names instead.
 	lc4jStoreName = map[string]string{"Pinecone": "pinecone", "AzureAiSearch": "azure-search", "Tavily": "tavily", "SearchApi": "searchapi"}
 )
+
+// lc4jVendor: the vendor of a LangChain4j model class, without its ChatModel ending ("" = not known).
+func lc4jVendor(class string) string {
+	if id := lc4jVendorName[class]; id != "" {
+		return id
+	}
+	if strings.HasPrefix(class, "Bedrock") {
+		return "bedrock" // BedrockAnthropicMessageChatModel
+	}
+	return classVendor(class)
+}
+
+// builderChain: the text of a builder from line i up to its .build().
+func builderChain(lines []string, i int) string {
+	var chain strings.Builder
+	for j := i; j < len(lines) && j < i+30; j++ {
+		chain.WriteString(lines[j] + "\n")
+		if strings.Contains(lines[j], ".build()") || strings.HasSuffix(strings.TrimSpace(lines[j]), ";") {
+			break
+		}
+	}
+	return chain.String()
+}
 
 // javaClient is the vendor-call for a Java SDK client builder. A .baseUrl(...)
 // in the builder chain (up to .build()) redirects it like any SDK base URL. An
@@ -251,10 +275,8 @@ func javaClient(f func(kind, prov, match string) Finding, m []string, lines []st
 		}
 		if m[3] != "" {
 			id = lc4jStoreName[m[3]]
-		} else if id = lc4jVendorName[m[2]]; id == "" && strings.HasPrefix(m[2], "Bedrock") {
-			id = "bedrock" // BedrockAnthropicMessageChatModel
-		} else if id == "" {
-			id = classVendor(m[2])
+		} else {
+			id = lc4jVendor(m[2])
 		}
 		if id == "" {
 			return Finding{}, false
@@ -269,20 +291,21 @@ func javaClient(f func(kind, prov, match string) Finding, m []string, lines []st
 		}
 	}
 	v := f("vendor-call", id, strings.TrimSuffix(m[0], "("))
-	var chain strings.Builder
-	for j := i; j < len(lines) && j < i+30; j++ {
-		chain.WriteString(lines[j] + "\n")
-		if strings.Contains(lines[j], ".build()") || strings.HasSuffix(strings.TrimSpace(lines[j]), ";") {
-			break
-		}
-	}
-	if b := javaBackendRe.FindStringSubmatch(chain.String()); b != nil && id == "anthropic" {
+	chain := builderChain(lines, i)
+	if b := javaBackendRe.FindStringSubmatch(chain); b != nil && id == "anthropic" {
 		v.Provider, v.carrier = map[string]string{"Bedrock": "bedrock", "Vertex": "google-vertex"}[b[1]], id
 		v.Match += " with a " + b[0]
 		return v, true
 	}
-	if loc := baseURLCallRe.FindStringIndex(chain.String()); loc != nil {
-		sdkRedirect(&v, "baseUrl="+chain.String()[loc[1]:])
+	if loc := baseURLCallRe.FindStringIndex(chain); loc != nil {
+		w := "baseUrl=" + chain[loc[1]:]
+		// A class that speaks one maker's own API keeps the maker when its key goes
+		// along (sdkRedirect). OpenAI's and Anthropic's API is what others copy:
+		// ruoyi-ai calls MiniMax with an AnthropicChatModel.
+		if k := apiKeyCallRe.FindStringIndex(chain); k != nil && id != "openai" && id != "anthropic" {
+			w += "\napiKey=" + chain[k[1]:]
+		}
+		sdkRedirect(&v, w)
 		return v, true
 	}
 	if id == "openai" || id == "anthropic" {

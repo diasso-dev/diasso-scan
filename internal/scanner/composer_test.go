@@ -8,7 +8,8 @@ import (
 func TestComposerMentions(t *testing.T) {
 	for pkg, id := range map[string]string{
 		"openai-php/client": "openai", "openai-php/laravel": "openai",
-		"laravel/ai": "laravel-ai",
+		"laravel/ai":       "laravel-ai",
+		"anthropic-ai/sdk": "anthropic", "google-gemini-php/client": "google-gemini", "orhanerday/open-ai": "openai",
 	} {
 		t.Run(pkg, func(t *testing.T) {
 			inv, _ := scanTree(t, map[string]string{"composer.json": `{

@@ -5,7 +5,7 @@
   "files_scanned": 7,
   "code_files_analysed": 5,
   "files_skipped_by_type": 1,
-  "rules_version": 48,
+  "rules_version": 49,
   "providers": [
     {
       "id": "bedrock",
@@ -51,7 +51,7 @@
           "date": "2026-11-30",
           "replacement": "claude-sonnet-5-6",
           "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-          "text": "Anthropic stops serving claude-sonnet-4-5 on the Claude API on 2026-11-30. Anthropic names claude-sonnet-5-6 as the replacement. Source: https://platform.claude.com/docs/en/about-claude/model-deprecations (read 2026-12-30)."
+          "text": "Anthropic stops serving claude-sonnet-4-5 on the Claude API on 2026-11-30. Anthropic names claude-sonnet-5-6 as the replacement. Source: https://platform.claude.com/docs/en/about-claude/model-deprecations (read 2027-01-01)."
         }
       ],
       "regions": [],
@@ -97,7 +97,7 @@
           "date": "2027-01-14",
           "replacement": "gpt-6-luna",
           "source": "https://developers.openai.com/api/docs/deprecations",
-          "text": "OpenAI stops serving gpt-4o-mini, gpt-4o-mini-2024-07-18 on the OpenAI API on 2027-01-14. OpenAI names gpt-6-luna as the replacement. Source: https://developers.openai.com/api/docs/deprecations (read 2026-12-30)."
+          "text": "OpenAI stops serving gpt-4o-mini, gpt-4o-mini-2024-07-18 on the OpenAI API on 2027-01-14. OpenAI names gpt-6-luna as the replacement. Source: https://developers.openai.com/api/docs/deprecations (read 2027-01-01)."
         }
       ],
       "regions": [],

@@ -1,7 +1,7 @@
 {
   "name": "diasso-scan",
   "displayName": "Diasso Scan",
-  "version": "0.5.43",
+  "version": "0.5.44",
   "description": "Lists the AI vendors and models a repo uses, with the file and line for each. Also drafts an AI subprocessor list and answers to the AI section of a security questionnaire.",
   "author": {
     "name": "Diasso",

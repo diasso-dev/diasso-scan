@@ -5,7 +5,7 @@
   "files_scanned": 7,
   "code_files_analysed": 5,
   "files_skipped_by_type": 1,
-  "rules_version": 48,
+  "rules_version": 49,
   "providers": [
     {
       "id": "google-gemini",
@@ -27,7 +27,8 @@
           "date": "2026-12-01",
           "replacement": "gemini-3.5-flash-lite",
           "source": "https://ai.google.dev/gemini-api/docs/deprecations",
-          "text": "From 2026-12-01, Google answers calls to gemini-2.5-flash on the Gemini API with gemini-3.5-flash-lite. Source: https://ai.google.dev/gemini-api/docs/deprecations (read 2026-12-30)."
+          "text": "From 2026-12-01, Google answers calls to gemini-2.5-flash on the Gemini API with gemini-3.5-flash-lite. Source: https://ai.google.dev/gemini-api/docs/deprecations (read 2027-01-01).",
+          "rerouted": true
         }
       ],
       "regions": [],
@@ -66,7 +67,7 @@
           "date": "2027-01-14",
           "replacement": "gpt-6-luna",
           "source": "https://developers.openai.com/api/docs/deprecations",
-          "text": "OpenAI stops serving gpt-4o on the OpenAI API on 2027-01-14. OpenAI names gpt-6-luna as the replacement. Source: https://developers.openai.com/api/docs/deprecations (read 2026-12-30)."
+          "text": "OpenAI stops serving gpt-4o on the OpenAI API on 2027-01-14. OpenAI names gpt-6-luna as the replacement. Source: https://developers.openai.com/api/docs/deprecations (read 2027-01-01)."
         }
       ],
       "regions": [],

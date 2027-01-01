@@ -7,5 +7,6 @@ diasso-scan lists the AI vendors and models this code uses, with the file and li
 
 - With the diasso-scan MCP server connected, call `scan_ai_vendors` (JSON with file:line evidence), `ai_bom` (CycloneDX JSON), `ai_subprocessor_table` (markdown table) or `ai_questionnaire_draft` (draft answers).
 - Without it, run `diasso-scan . --out /tmp/diasso-scan` and read `AI-SUBPROCESSORS.md` and `ai-questionnaire-draft.md` there. Install: `go install github.com/diasso-dev/diasso-scan@latest`.
+- Before you write or change a model name in code, call `model_end_date`, or run `diasso-scan end-date MODEL`. Don't use a model that has stopped or is about to.
 - Only "called in code" vendors are subprocessors. List the "mentioned" and "unlisted endpoint" rows as items to confirm.
 - Code can't show contract terms, DPAs or retention settings. Say so, and leave policy answers for a person to fill in.

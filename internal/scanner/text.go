@@ -42,8 +42,8 @@ var (
 // rest so line numbers still point into the file (bench bug 7): Svelte / Vue /
 // Astro <script> blocks and Astro frontmatter; notebook code cells, each JSON
 // string decoded on its own line. ponytail: line-based (one tag or one source
-// string per line, the layout nbformat and component files use); a notebook
-// written on one line is read as nothing.
+// string per line, the layout nbformat and component files use); nbCells reads
+// a notebook written another way.
 func scriptLines(name string, raw []string) []string {
 	ext := strings.ToLower(path.Ext(name))
 	if ext != ".svelte" && ext != ".vue" && ext != ".astro" && ext != ".ipynb" {
@@ -96,6 +96,91 @@ func scriptLines(name string, raw []string) []string {
 		out[i] = rest
 	}
 	return out
+}
+
+// nbPackedRe: a cell's source on one line: a string with line breaks in it, or a list.
+var nbPackedRe = regexp.MustCompile(`"source"[ \t]*:[ \t]*(?:"[^\n]*\\n|\[[ \t]*")`)
+
+// nbCells reads a notebook as JSON, for one that is not laid out one source
+// string per line (a whole notebook or a cell on one line). at[i] is the line
+// of the file that lines[i] is on. Not a notebook, or cut off: nothing.
+func nbCells(data []byte) (lines []string, at []int) {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	row, seen := 1, int64(0) // the line that byte seen is on
+	var walk func(depth int) bool
+	walk = func(depth int) bool {
+		t, err := dec.Token()
+		d, open := t.(json.Delim)
+		if err != nil || depth > 8 { // worksheets, sheet, cells, cell: a notebook is not deeper
+			return false
+		}
+		if !open {
+			return true
+		}
+		var kind any
+		var src json.RawMessage
+		var end int64
+		for dec.More() {
+			if d == '[' {
+				if !walk(depth + 1) {
+					return false
+				}
+				continue
+			}
+			key, err := dec.Token()
+			if err != nil {
+				return false
+			}
+			var skip json.RawMessage
+			switch key {
+			case "cells", "worksheets":
+				if !walk(depth + 1) {
+					return false
+				}
+				continue
+			case "cell_type":
+				err = dec.Decode(&kind)
+			case "source", "input": // input: nbformat 3
+				err = dec.Decode(&src)
+				end = dec.InputOffset()
+			default:
+				err = dec.Decode(&skip)
+			}
+			if err != nil {
+				return false
+			}
+		}
+		if _, err := dec.Token(); err != nil {
+			return false
+		}
+		if kind != "code" {
+			return true
+		}
+		start := end - int64(len(src))
+		for part := json.NewDecoder(bytes.NewReader(src)); ; {
+			t, err := part.Token()
+			if err != nil {
+				return true // the end of src
+			}
+			s, ok := t.(string)
+			if !ok {
+				continue
+			}
+			off := start + part.InputOffset()
+			row += bytes.Count(data[seen:off], []byte("\n"))
+			seen = off
+			for _, l := range strings.Split(strings.TrimSuffix(s, "\n"), "\n") {
+				if c := strings.TrimSpace(l); strings.HasPrefix(c, "!") || strings.HasPrefix(c, "%") {
+					l = "" // shell and magic lines, as in nbString
+				}
+				lines, at = append(lines, l), append(at, row)
+			}
+		}
+	}
+	if !walk(0) {
+		return nil, nil
+	}
+	return lines, at
 }
 
 // nbString decodes one notebook source string; shell and magic lines (!pip,
@@ -451,22 +536,15 @@ func literals(s string) []string {
 }
 
 // literalsAt: the string literals in s and the offset of each, at its
-// opening quote. One regex pass, none on a line without a quote.
+// opening quote.
 func literalsAt(s string) (lits []string, at []int) {
 	if !strings.ContainsAny(s, "\"'`") {
 		return nil, nil
 	}
-	for _, m := range literalRe.FindAllStringSubmatchIndex(s, -1) {
-		lit := ""
-		for g := 2; g < len(m); g += 2 {
-			if m[g] >= 0 {
-				lit += s[m[g]:m[g+1]]
-			}
+	for start, end, ok := nextLiteral(s, 0); ok; start, end, ok = nextLiteral(s, end) {
+		if end-start >= 4 { // two characters or more between the quotes
+			lits, at = append(lits, s[start+1:end-1]), append(at, start)
 		}
-		if len(lit) < 2 {
-			continue
-		}
-		lits, at = append(lits, lit), append(at, m[0])
 	}
 	return lits, at
 }

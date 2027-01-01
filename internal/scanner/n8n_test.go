@@ -243,3 +243,80 @@ func TestN8nTypedModels(t *testing.T) {
 		}
 	}
 }
+
+// n8nCode is a Code node holding source.
+func n8nCode(typ, key, source string) string {
+	b, _ := json.Marshal(map[string]string{key: source})
+	return n8nNode(typ, string(b), "")
+}
+
+// A Code node that calls a vendor by itself is a call, with its model and end
+// date, as an HTTP Request node is (asked by a reader on Bluesky, 12-31). The
+// shapes are the ones public workflows use (nusquama/n8nworkflows.xyz 15885614).
+func TestN8nCodeNodeCalls(t *testing.T) {
+	const code, tool, fn = "n8n-nodes-base.code", "@n8n/n8n-nodes-langchain.toolCode", "n8n-nodes-base.function"
+	const helper = "const r = await this.helpers.httpRequest({\n  method: 'POST',\n  url: 'https://api.openai.com/v1/chat/completions',\n  headers: { Authorization: `Bearer ${$env.KEY}` },\n  body: { model: 'gpt-4o', messages: [{ role: 'user', content: $json.text }] },\n  json: true\n});\nreturn [{ json: r }];"
+	cases := []struct {
+		name, node, id, model string // id "": no call
+	}{
+		{"helpers.httpRequest", n8nCode(code, "jsCode", helper), "openai", "gpt-4o"},
+		{"code tool of an agent", n8nCode(tool, "jsCode", helper), "openai", "gpt-4o"},
+		{"old Function node", n8nCode(fn, "functionCode", helper), "openai", "gpt-4o"},
+		{"options object, helpers.request", n8nCode(code, "jsCode", "const body = { model: \"claude-sonnet-4-20250514\", messages };\nconst options = {\n  method: 'POST',\n  url: 'https://api.anthropic.com/v1/messages',\n  body: body, json: true\n};\nconst r = await this.helpers.request(options);\nreturn r;"), "anthropic", "claude-sonnet-4-20250514"},
+		{"$http", n8nCode(code, "jsCode", "const r = await $http.request({ method: 'POST', url: 'https://api.anthropic.com/v1/messages', body: { model: 'claude-sonnet-4-20250514' } });"), "anthropic", "claude-sonnet-4-20250514"},
+		{"fetch", n8nCode(code, "jsCode", "const r = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', body: JSON.stringify({ model: 'gpt-4o' }) });"), "openai", "gpt-4o"},
+		{"constant, then fetch", n8nCode(code, "jsCode", "const AI = 'https://api.openai.com/v1/chat/completions';\nconst r = await fetch(AI, { method: 'POST', body: JSON.stringify({ model: 'gpt-4o' }) });"), "openai", "gpt-4o"},
+		{"Python", n8nCode(code, "pythonCode", "import requests\nr = requests.post('https://api.openai.com/v1/chat/completions', json={'model': 'gpt-4o'})\nreturn [{'json': r.json()}]"), "openai", "gpt-4o"},
+		{"SDK", n8nCode(code, "jsCode", "const OpenAI = require('openai');\nconst c = new OpenAI({ apiKey: $env.KEY });\nconst r = await c.chat.completions.create({ model: 'gpt-4o', messages });"), "openai", "gpt-4o"},
+		{"commented out", n8nCode(code, "jsCode", "// "+strings.ReplaceAll(helper, "\n", "\n// ")+"\nreturn items;"), "", ""},
+		{"a link in text", n8nCode(code, "jsCode", "const note = 'Get a key: https://api.openai.com/v1 and pay';\nreturn [{ json: { note, model: 'gpt-4o' } }];"), "", ""},
+		{"disabled", strings.TrimSuffix(n8nCode(code, "jsCode", helper), "}") + `,"disabled":true}`, "", ""},
+		{"another service", n8nCode(code, "jsCode", "return await this.helpers.httpRequest({ url: 'https://api.acme.example/v1/orders' });"), "", ""},
+	}
+	for _, c := range cases {
+		indented := n8nExport(c.node)
+		var min bytes.Buffer
+		json.Compact(&min, []byte(indented))
+		for _, body := range []string{indented, min.String()} {
+			inv, _ := scanTree(t, map[string]string{"flows/bot.json": body})
+			got := n8nRows(inv)
+			if c.id == "" {
+				if len(got) != 0 {
+					t.Errorf("%s: calls %q, want none", c.name, got)
+				}
+				continue
+			}
+			line := strings.Count(body[:strings.Index(body, `Code":`)], "\n") + 1
+			if len(got) == 0 || !strings.HasPrefix(got[0], fmt.Sprint(line, " ", c.id)) {
+				t.Errorf("%s: calls %q, want %s on line %d", c.name, got, c.id, line)
+			}
+			if p := providerOf(inv, c.id); p == nil || !p.Subprocessor || !slices.Equal(p.Models, []string{c.model}) || len(p.Shutdowns) != 1 {
+				t.Errorf("%s: %s = %+v", c.name, c.id, p)
+			}
+		}
+	}
+}
+
+// An address a Code node only writes down is a call when an HTTP Request node
+// takes its address from the data, and a link when nothing requests it
+// (nusquama/n8nworkflows.xyz: a Langfuse prompt link in a chat message).
+func TestN8nCodeNodeAddressPassedOn(t *testing.T) {
+	node := n8nCode("n8n-nodes-base.code", "jsCode", "const apiUrl = 'https://api.openai.com/v1/chat/completions';\nreturn [{ json: { apiUrl, body: { model: 'gpt-4o' } } }];")
+	link := n8nCode("n8n-nodes-base.code", "jsCode", "const promptBaseUrl = 'https://cloud.langfuse.com/project/x1/prompts/';\nreturn [{ json: { link: promptBaseUrl + $json.name } }];")
+	const http = "n8n-nodes-base.httpRequest"
+	for _, c := range []struct {
+		name  string
+		nodes []string
+		calls int
+	}{
+		{"requested by the next node", []string{node, n8nNode(http, `{"url":"={{ $json.apiUrl }}"}`, "")}, 1},
+		{"that node is disabled", []string{node, n8nNode(http, `{"url":"={{ $json.apiUrl }}"}`, `,"disabled":true`)}, 0},
+		{"the only request goes elsewhere", []string{node, n8nNode(http, `{"url":"=https://api.acme.example/{{ $json.id }}"}`, "")}, 0},
+		{"a link", []string{link}, 0},
+	} {
+		inv, _ := scanTree(t, map[string]string{"flows/bot.json": n8nExport(c.nodes...)})
+		if got := n8nRows(inv); len(got) != c.calls {
+			t.Errorf("%s: calls %q, want %d", c.name, got, c.calls)
+		}
+	}
+}

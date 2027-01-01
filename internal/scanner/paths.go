@@ -56,7 +56,7 @@ func packageDir(root, dir string) string {
 	return dir
 }
 
-// isTestFile: test sources, Storybook stories and model price / cost tables
+// isTestFile: test sources, Storybook stories and price / cost tables in data files
 // are skipped like test directories: they name vendors and model ids without
 // sending anything to them.
 func isTestFile(rel string) bool {
@@ -104,16 +104,17 @@ var envListRe = regexp.MustCompile(`["'][A-Z][A-Z0-9]*_[A-Z0-9_]+["']`)
 var testDataRe = regexp.MustCompile(`(?:^|[_.-])test_?data\.\w+$|test[_-]?utils?\.\w+$`) // + providerTestUtils.ts, test_utils.py (bench v0.3.0 V6); ponytail: substring, so latestutils.ts is a test too
 
 // testNameRe: foo.test.ts, foo.spec.js, foo.servertest.ts, foo.gatewaye2e.ts,
-// foo.stories.tsx; model-prices.json, model_pricing.py, modelCosts.ts.
-var testNameRe = regexp.MustCompile(`\.(?:\w*test|spec|\w*e2e|stories|story|fixtures?|golden)\.[a-z]+$|(?:^|[^a-z])(?:model|token|llm)?[_.-]?(?:prices?|pricing|costs?)(?:[_.-]\w+)?\.(?:json|ya?ml|csv|ts|js|py|go)$`)
+// foo.stories.tsx; model-prices.json, llm_costs.yaml. A price table in code is
+// read (priceFile).
+var testNameRe = regexp.MustCompile(`\.(?:\w*test|spec|\w*e2e|stories|story|fixtures?|golden)\.[a-z]+$|(?:^|[^a-z])(?:model|token|llm)?[_.-]?(?:prices?|pricing|costs?)(?:[_.-]\w+)?\.(?:json|ya?ml|csv)$`)
 
 // devConfigRe: test runner and CI config files, and Django development /
 // test settings (Zulip's dev_settings.py, bench run 9 X12). local_settings.py
 // is often the production override, so it is not here.
-// catalogRe: model price lists and model catalogs (defaultPrices.ts,
+// catalogRe: model price lists and model catalogs (defaultPrices.json,
 // model-catalog.json): a table of every model a vendor sells, used to show
 // costs, not what the product calls (QA F3).
-var catalogRe = regexp.MustCompile(`prices?\.(?:json|ya?ml|csv|[cm]?[jt]s|py|go)$|(?:model|llm)s?[_.-]?catalog[\w.-]*\.(?:json|ya?ml|[cm]?[jt]s|py|go)$`)
+var catalogRe = regexp.MustCompile(`prices?\.(?:json|ya?ml|csv)$|(?:model|llm)s?[_.-]?catalog[\w.-]*\.(?:json|ya?ml|[cm]?[jt]s|py|go)$`)
 
 // sampleSeedRe: sample payloads and seed scripts (samples.ts, seed-ai-spans.mts):
 // made-up data, not the product's own calls (QA F1, F3).
@@ -124,6 +125,12 @@ var sampleSeedRe = regexp.MustCompile(`^(?:samples?|seed(?:s|er|ers|ing)?)(?:[._
 var (
 	devDirRe     = regexp.MustCompile(`(?:^|[_-])evals?(?:$|[_-])|^evaluations?$|[_-]tests$|^integration[_-]?tests?$|^community[_-]?(?:pieces|nodes|integrations|plugins|connectors|extensions|tools)$`)
 	catalogDirRe = regexp.MustCompile(`^(?:pieces|nodes|integrations|plugins|connectors|extensions|tools|providers)$`)
+)
+
+// webRootRe, webScriptRe: a folder a web server hands out, and a file a browser runs.
+var (
+	webRootRe   = regexp.MustCompile(`^(?:public|static|www|wwwroot)$`)
+	webScriptRe = regexp.MustCompile(`\.(?:[cm]?js|jsx|tsx?)$`)
 )
 
 var devConfigRe = regexp.MustCompile(`^(?:pytest\.ini|tox\.ini|noxfile\.py|\.coveragerc|\.gitlab-ci\.ya?ml|\.travis\.ya?ml|azure-pipelines\.ya?ml|bitbucket-pipelines\.ya?ml|cloudbuild\.ya?ml|\.pre-commit-config\.ya?ml|(?:docker-)?compose[._-](?:test|ci|e2e)\w*\.ya?ml|jest\.config\.\w+|vitest\.config\.\w+|playwright\.config\.\w+|(?:dev|development|test)_settings\.py|settings_(?:dev|development|test)\.py)$`)
@@ -176,7 +183,7 @@ func devPath(rel string) bool {
 	if m := jvmMainRe.FindStringIndex(dir + "/"); m != nil {
 		dir = dir[:m[1]-1]
 	}
-	dirs := strings.Split(dir, "/")
+	dirs, asWritten := strings.Split(dir, "/"), strings.Split(path.Dir(rel), "/")
 	for i, d := range dirs {
 		// QA A1, W2: a catalog of community integrations (each piece uses a
 		// key the customer connects), eval and integration-test folders.
@@ -193,6 +200,13 @@ func devPath(rel string) bool {
 		if src, ok := strings.CutPrefix(d, "source-"); ok && (i > 0 && dirs[i-1] == "connectors" || i == 0 && byID[strings.TrimSuffix(src, "-native")] != nil) ||
 			d == "sources" && i > 0 && strings.HasSuffix(dirs[i-1], "_sources") {
 			return true
+		}
+		// public/scripts/openai.js: the browser loads it (SillyTavern), so it is the product.
+		if d == "scripts" && i > 0 && webRootRe.MatchString(dirs[i-1]) && webScriptRe.MatchString(strings.ToLower(path.Base(rel))) {
+			continue
+		}
+		if csFile(rel) && asWritten[i] == "Scripts" { // Unity: the product's own code
+			continue
 		}
 		switch {
 		// Any dot-folder (.github, .claude, .agents, .circleci, .devcontainer):

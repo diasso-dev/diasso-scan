@@ -127,10 +127,14 @@ func (l *lineScan) carrierClient(loc []int) {
 		return // the client handed in is read on its own line
 	}
 	to := carrierBase(name, w, l.lines)
+	if to.set && to.host == "" && !to.optional && !customCarrier(name) && ownDefault(name, l.rel, l.lines, l.i) {
+		to.optional = true
+	}
 	if !to.set && placeholderKey(w) {
 		return // OpenAI({ apiKey: 'unused' }) with no base URL: a stub (#45); with one, W1 redirects it
 	}
 	byok := keyPassedIn(w, l.envLines())
+	swarms := shown != "" && l.sdk[shown] == "" // not an alias of the SDK's class: one of swarm_models
 	if to.optional && !customCarrier(name) {
 		// createAnthropic({ baseURL: process.env.X }): the SDK's own
 		// vendor unless the setting is present.
@@ -138,14 +142,14 @@ func (l *lineScan) carrierClient(loc []int) {
 		v.Match += " (endpoint may be overridden by config)"
 		v.Flags, v.byok = []string{"endpoint-override"}, byok
 		if shown != "" {
-			v.Match = shown + strings.TrimPrefix(v.Match, name)
+			v.apart, v.Match = swarms, shown+strings.TrimPrefix(v.Match, name)
 		}
 		l.add(v)
 	}
 	v := carrierCall(l.f, name, to.host, to.port, to.set)
 	v.byok = byok
 	if shown != "" {
-		v.Match = shown + strings.TrimPrefix(v.Match, name)
+		v.apart, v.Match = swarms, shown+strings.TrimPrefix(v.Match, name)
 	}
 	l.add(v)
 }

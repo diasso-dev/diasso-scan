@@ -39,6 +39,10 @@ func classifyModel(lit string) (Finding, bool) {
 			return model, true
 		}
 	}
+	if id := hostedVendor(lit); id != "" {
+		model.Provider = id
+		return model, true
+	}
 	if pre, rest, ok := strings.Cut(lit, "/"); ok && rest != "" {
 		_, bare := classifyBare(rest)
 		if vendorPrefixes[pre] && (bare || looksRouted(rest)) {
@@ -74,6 +78,17 @@ func classifyModel(lit string) (Finding, bool) {
 	return Finding{}, false
 }
 
+// hostedVendor: the host in "together:meta-llama/Llama-3.3-70B-Instruct-Turbo", its name and a colon before the maker's own
+// id with its slash; "" when it is not one. Only for hosts of other makers' models: "anthropic:a/b" is nobody's model id.
+func hostedVendor(lit string) string {
+	pre, rest, ok := strings.Cut(lit, ":")
+	id := hostPrefix[pre]
+	if !ok || id == "" || !strings.Contains(rest, "/") || !looksRouted(rest) && !endedAt(id, hostedID(id, lit)) {
+		return ""
+	}
+	return id
+}
+
 // makerModel: "openai/gpt-5", what follows "openrouter/" in a model id.
 func makerModel(s string) bool {
 	pre, rest, ok := strings.Cut(s, "/")
@@ -99,6 +114,14 @@ var (
 // Hugging Face (bench bug 8). ponytail: a list of names, extend as needed.
 var openWeightsRe = regexp.MustCompile(`(?i)^(?:\w*gemma|(?:flan-|m|by|umt)?t5|bert|electra|vit|siglip|owlv(?:it|2)|pegasus|gpt-oss|whisper-(?:tiny|base|small|medium|large)|clip-vit)\b`)
 
+var loadCallRe = regexp.MustCompile(`\b(?:from_pretrained|from_single_file|SentenceTransformer|CrossEncoder|HuggingFaceEmbeddings?|HuggingFaceBgeEmbeddings|FlagModel|pipeline|snapshot_download|hf_hub_download)\([^()]*$`)
+
+// loadsWeights: the literal at column at of line i sits in a call that loads the model on this machine, so no host gets it.
+// ponytail: the call opens at most three lines up.
+func loadsWeights(lines []string, i, at int) bool {
+	return loadCallRe.MatchString(strings.Join(lines[max(0, i-3):i], "\n") + "\n" + lines[i][:min(at, len(lines[i]))])
+}
+
 // keptModelRe: the models Anthropic lists as Covered Models. Their prompts and answers are kept for about 30 days on every
 // platform unless the company is approved for zero data retention on them (support.claude.com, article 15425695, read 2026-12-29).
 // ponytail: a list of names; a new Covered Model needs a new entry here and in site/scan/scan.js.
@@ -107,8 +130,9 @@ var keptModelRe = regexp.MustCompile(`(?i)\bclaude-(?:opus-5[.-]6|fable-5|mythos
 func keptModel(id string) bool { return keptModelRe.MatchString(id) }
 
 func classifyBare(s string) (string, bool) {
-	for _, fm := range families {
-		if fm.re.MatchString(s) {
+	low := foldLine(s)
+	for i, fm := range families {
+		if familyHints[i].may(s, low) && fm.re.MatchString(s) {
 			return fm.name, true
 		}
 	}

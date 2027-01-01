@@ -7,7 +7,10 @@ import "strings"
 // themselves are listed here.
 var composerProviders = map[string]string{
 	"openai-php/client": "openai", "openai-php/laravel": "openai",
-	"laravel/ai": "laravel-ai",
+	"laravel/ai":       "laravel-ai",
+	"anthropic-ai/sdk": "anthropic", "mozex/anthropic-php": "anthropic", "mozex/anthropic-laravel": "anthropic",
+	"google-gemini-php/client": "google-gemini", "google-gemini-php/laravel": "google-gemini", "gemini-api-php/client": "google-gemini",
+	"orhanerday/open-ai": "openai",
 }
 
 // composerDep is one package declared in composer.json, with the line it is

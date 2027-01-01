@@ -5,7 +5,7 @@
   "files_scanned": 5,
   "code_files_analysed": 3,
   "files_skipped_by_type": 0,
-  "rules_version": 48,
+  "rules_version": 49,
   "providers": [
     {
       "id": "azure-openai",
@@ -75,7 +75,7 @@
           "date": "2027-01-14",
           "replacement": "gpt-6-luna",
           "source": "https://developers.openai.com/api/docs/deprecations",
-          "text": "OpenAI stops serving gpt-4.1 on the OpenAI API on 2027-01-14. OpenAI names gpt-6-luna as the replacement. Source: https://developers.openai.com/api/docs/deprecations (read 2026-12-30)."
+          "text": "OpenAI stops serving gpt-4.1 on the OpenAI API on 2027-01-14. OpenAI names gpt-6-luna as the replacement. Source: https://developers.openai.com/api/docs/deprecations (read 2027-01-01)."
         }
       ],
       "regions": [],

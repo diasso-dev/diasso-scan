@@ -69,6 +69,7 @@ type libClients struct {
 	cs, csAnth, csGenai, php, phpLaravel, strands, adk, mem0, mem0Cfg, lcOpenAI bool
 	jvmGenai, jvmCohere                                                         bool
 	strandsCls                                                                  map[string]string // OpenAIModel -> openai
+	phpSDK                                                                      *phpFile
 }
 
 func libClientsOf(rel, joined string) (c libClients) {
@@ -83,6 +84,7 @@ func libClientsOf(rel, joined string) (c libClients) {
 	case ".php":
 		c.php = strings.Contains(joined, "OpenAI::")
 		c.phpLaravel = strings.Contains(joined, `OpenAI\Laravel\Facades\OpenAI`)
+		c.phpSDK = phpFileOf(joined)
 	case ".py", ".ipynb":
 		c.strands = strandsRe.MatchString(joined)
 		c.adk = adkRe.MatchString(joined)
@@ -191,6 +193,9 @@ func (c libClients) find(line string, lines []string, i int, f func(kind, prov, 
 				}
 			}
 		}
+	}
+	if c.phpSDK != nil {
+		out = append(out, c.phpSDK.find(line, lines, i, f)...)
 	}
 	if c.php {
 		if m := phpClientRe.FindStringSubmatchIndex(line); m != nil {

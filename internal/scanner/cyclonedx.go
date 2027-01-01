@@ -298,7 +298,7 @@ func cdxBuild(inv *Inventory) cdxBOM {
 			}
 		}
 		for _, e := range p.Shutdowns { // no sentence: its tense would change the serial number
-			addProp(&s.Props, "diasso:model_shutdown", strings.Join(e.Models, ", ")+" "+e.Date+" "+e.Source)
+			addProp(&s.Props, "diasso:model_shutdown", either(len(e.Models) > 0, strings.Join(e.Models, ", "), "all models")+" "+e.Date+" "+e.Source+either(e.Dev, " (dev only)", ""))
 		}
 		// Services have no evidence field in CycloneDX: file:line goes in properties.
 		for _, f := range byProv[p.ID] {
