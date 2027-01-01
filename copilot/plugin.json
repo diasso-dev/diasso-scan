@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "diasso-scan",
+  "displayName": "Diasso Scan",
+  "version": "0.5.44",
+  "description": "Checks when a vendor shuts an AI model down before you write its name in code, and finds the AI models and vendors a repo already calls, with file and line.",
+  "author": {
+    "name": "Diasso",
+    "url": "https://diasso.dev"
+  },
+  "homepage": "https://github.com/diasso-dev/diasso-scan",
+  "repository": "https://github.com/diasso-dev/diasso-scan",
+  "license": "MIT",
+  "keywords": ["llm", "llm-models", "model-deprecation", "ai-vendors", "ai-bom"],
+  "privacyPolicyUrl": "https://diasso.dev/privacy.html"
+}
