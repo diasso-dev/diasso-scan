@@ -168,6 +168,7 @@ This table is generated from the rule table in `internal/scanner/rules.go`, and 
 | Firecrawl | Web search and scraping APIs |
 | Google Programmable Search (Custom Search JSON API) | Web search and scraping APIs |
 | GroundRoute (search API) | Web search and scraping APIs |
+| JigsawStack | Model, speech and document APIs |
 | Jina AI (Reader / Search / Embeddings) | Web search and scraping APIs |
 | Kagi Search API | Web search and scraping APIs |
 | Keenable (search API) | Web search and scraping APIs |
