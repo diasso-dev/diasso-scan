@@ -363,6 +363,9 @@ func (w *walker) merge() *Inventory {
 		if own.vendor(p.ID) {
 			inv.Providers[i].Note = strings.TrimSpace(p.Note + " " + ownVendorNote)
 		}
+		if h, ok := strings.CutPrefix(p.ID, "endpoint:"); ok && p.ID != configEndpoint && own.has(h) {
+			inv.Providers[i].Note = strings.TrimSpace(p.Note + " " + ownHostNote)
+		}
 	}
 	return inv
 }

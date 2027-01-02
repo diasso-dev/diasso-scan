@@ -7,12 +7,12 @@
     "url": "https://github.com/diasso-dev/diasso-scan",
     "source": "github"
   },
-  "version": "0.5.48",
+  "version": "0.5.49",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "diasso-scan",
-      "version": "0.5.48",
+      "version": "0.5.49",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
@@ -26,7 +26,7 @@
     },
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/diasso-dev/diasso-scan/releases/download/v0.5.48/diasso-scan-0.5.48.mcpb",
+      "identifier": "https://github.com/diasso-dev/diasso-scan/releases/download/v0.5.49/diasso-scan-0.5.49.mcpb",
       "fileSha256": "0000000000000000000000000000000000000000000000000000000000000000",
       "transport": {
         "type": "stdio"

@@ -5,7 +5,7 @@
   "files_scanned": 5,
   "code_files_analysed": 3,
   "files_skipped_by_type": 0,
-  "rules_version": 52,
+  "rules_version": 53,
   "providers": [
     {
       "id": "azure-openai",

@@ -13,7 +13,7 @@ import (
 // after a ? or before an @ in a URL may not come out in a finding.
 // Run: go test ./internal/scanner -fuzz FuzzScanFile -fuzztime 60s
 func FuzzScanFile(f *testing.F) {
-	names := []string{"a.py", "a.ts", "a.go", "a.rb", "a.rs", "a.java", "a.cs", "a.php", "a.kt", "a.swift", "a.dart", "a.ex",
+	names := []string{"a.py", "a.ts", "a.go", "a.rb", "a.rs", "a.java", "a.cs", "a.php", "a.kt", "a.swift", "a.dart", "a.ex", "a.c", "a.h", "a.cpp", "a.ino",
 		"package.json", "requirements.txt", "pyproject.toml", "go.mod", "Cargo.toml", "Gemfile", "pom.xml", ".env.example", "config.yaml", "mcp.json"}
 	filepath.WalkDir("testdata", func(p string, d os.DirEntry, err error) error {
 		if err == nil && !d.IsDir() && !strings.Contains(p, "golden") {

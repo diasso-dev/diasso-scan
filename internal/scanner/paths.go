@@ -70,6 +70,9 @@ func isTestFile(rel string) bool {
 	if classTestRe.MatchString(name) && (!jvmMainRe.MatchString(rel) || strings.Contains(name, "Fixture")) || classTestDirRe.MatchString(path.Dir(rel)) && classExtRe.MatchString(name) {
 		return true
 	}
+	if cTestRe.MatchString(low) {
+		return true
+	}
 	// Rust: tests.rs / foo_tests.rs / test_cases_09.rs hold #[cfg(test)] modules
 	// (cloud run 9 Z2); test_data.py and
 	// _test_data.py build fake responses (report-50 hand check).
@@ -82,6 +85,9 @@ func isTestFile(rel string) bool {
 // ModelSignInFixture.swift). Case matters: Latest.java and Contest.php are
 // product code.
 var classTestRe = regexp.MustCompile(`(?:Tests?|Fixtures?)(?:\+\w+)?\.(?:java|kt|cs|php|swift)$`)
+
+// cTestRe: C and C++ tests: client_test.cc, test-chat.cpp, test_client.c.
+var cTestRe = regexp.MustCompile(`(?:^(?:unit)?tests?[_-].*|[_-](?:unit)?tests?)\.(?:c|cc|cpp|cxx|h|hh|hpp)$`)
 
 // jvmMainRe: a Maven / Gradle main source set compiles into the artifact, so a
 // FooTest.java there is product code (langchain4j-examples' runnable demos, #61;
@@ -338,7 +344,8 @@ func fileKind(rel string) string {
 		return "py"
 	case ".go":
 		return "go"
-	case ".java", ".kt", ".kts", ".cs", ".php", ".swift", ".clj", ".cljs", ".cljc":
+	case ".java", ".kt", ".kts", ".cs", ".php", ".swift", ".clj", ".cljs", ".cljc",
+		".c", ".h", ".cpp", ".cc", ".cxx", ".hpp", ".hh", ".ino":
 		// ponytail: no parser for these; they get the language-neutral line
 		// rules (hosts, base URLs, env names, model ids, vendor calls) with Go's
 		// comment handling. The upgrade is a per-language import table.
@@ -349,7 +356,7 @@ func fileKind(rel string) string {
 		return "rs"
 	case ".sql": // schema DDL: key columns and the pgvector extension only
 		return "sql"
-	case ".yaml", ".yml", ".toml", ".json", ".ini", ".cfg", ".conf", ".properties", ".tf", ".tfvars", ".hcl", ".prisma":
+	case ".yaml", ".yml", ".toml", ".json", ".ini", ".cfg", ".conf", ".hocon", ".properties", ".tf", ".tfvars", ".hcl", ".prisma":
 		return "config"
 	}
 	return ""
@@ -360,7 +367,7 @@ var elixirConfigRe = regexp.MustCompile(`(?:^|/)config/(?:config|dev|prod|releas
 
 // otherLang: source languages the scanner does not analyse. They are counted
 // so the reports can say the result is incomplete.
-var otherLang = map[string]string{".scala": "Scala", ".ex": "Elixir", ".exs": "Elixir", ".dart": "Dart", ".cpp": "C++", ".cc": "C++"}
+var otherLang = map[string]string{".scala": "Scala", ".ex": "Elixir", ".exs": "Elixir", ".dart": "Dart"}
 
 // repoFileKind flags files whose presence answers a question by itself:
 // lockfiles and dependency updaters (AI-39), CODEOWNERS (AI-72).

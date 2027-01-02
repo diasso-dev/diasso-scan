@@ -56,9 +56,10 @@ type provider struct {
 // 49 = v0.5.44,
 // 50 = v0.5.45,
 // 51 = v0.5.46,
-// 52 = v0.5.47
+// 52 = v0.5.47,
+// 53 = v0.5.49
 // (inventories before v0.2.0 carry no version).
-const RulesVersion = 52
+const RulesVersion = 53
 
 // ponytail: a static table, not a plugin system. Adding a vendor = one entry
 // here (+ a model family below if it has proprietary model ids).
@@ -211,6 +212,9 @@ var providers = []provider{
 		Hosts: []string{`api\.netmind\.ai`}, Calls: []string{`\bChatNetmind\(`, `\bNetmindEmbeddings\(`}},
 	{ID: "nomic", Name: "Nomic", Kind: "llm", Py: []string{"nomic", "langchain_nomic"}, Env: []string{"NOMIC_API_KEY"},
 		Hosts: []string{`api-atlas\.nomic\.ai`}, Calls: []string{`\bNomicEmbeddings\(`}},
+	{ID: "mixedbread", Name: "Mixedbread", Kind: "llm", Py: []string{"mixedbread", "mixedbread_ai", "llama_index.postprocessor.mixedbreadai_rerank", "llama_index.embeddings.mixedbreadai"},
+		NPM: []string{"@mixedbread/sdk", "@mixedbread-ai/sdk", "mixedbread-ai-provider", "@langchain/mixedbread-ai"}, Env: []string{"MXBAI_API_KEY", "MIXEDBREAD_API_KEY"}, Hosts: []string{`api\.mixedbread\.(?:com|ai)`},
+		Calls: []string{`\b(?:Async)?Mixedbread\(`, `\b(?:Async)?MixedbreadAI(?:Client|Rerank|Reranker|Embeddings?)?\(`}},
 	{ID: "nvidia", Name: "NVIDIA API Catalog (NIM)", Kind: "llm", Py: []string{"langchain_nvidia_ai_endpoints"}, Env: []string{"NVIDIA_API_KEY"},
 		Hosts: []string{`(?:integrate|ai)\.api\.nvidia\.com`}, Calls: []string{`\bChatNVIDIA\(`, `\bNVIDIAEmbeddings\(`}},
 	{ID: "ai21", Name: "AI21 Labs", Kind: "llm", NPM: []string{"ai21"}, Py: []string{"ai21", "langchain_ai21"}, Env: []string{"AI21_API_KEY"},
@@ -981,7 +985,7 @@ var genericCalls = []genericCall{
 	// AWS SDK for Rust: the same operations through the client type, bedrock::Client::converse_stream(&client) (Zed).
 	gc(`\binvoke_model(?:_with_(?:response|bidirectional)_stream)?\(|(?:\.|::)converse(?:_stream)?\(|\bInvokeModel(?:WithResponseStream)?Command\b|\bConverse(?:Stream)?Command\b|\.InvokeModel(?:WithResponseStream)?\(|\.Converse(?:Stream)?\(`, "chat / text generation", []string{"bedrock"}, ""),
 	gc(`\.chat\.(?:complete|complete_async|stream)\(`, "chat / text generation", []string{"mistral"}, ""),
-	gc(`\.rerank\(`, "reranking", []string{"cohere", "voyage"}, ""),
+	gc(`\.rerank\(`, "reranking", []string{"cohere", "voyage", "mixedbread"}, ""),
 	gc(`\breplicate\.(?:run|stream|async_run)\(`, "model inference", []string{"replicate"}, ""),
 	// Generic method names (this.chatCompletion(...)): the Hugging Face client
 	// must be imported or constructed in the same file.
@@ -1045,6 +1049,8 @@ var families = []family{
 	{regexp.MustCompile(`(?i)^mimo-v\d+(?:\.\d+)*` + seg + unk + `$`), "xiaomi-mimo", openHosts, "xiaomi-mimo"},
 	{regexp.MustCompile(`^qwen[\d.]*-(?:vl-|coder-|omni-|mt-)?(?:max|plus|flash|turbo)` + seg + `$`), "dashscope", openHosts, "dashscope"},
 	{regexp.MustCompile(`(?i)^(?:(?:meta-llama|mistralai|qwen|deepseek-ai)/[\w.-]+|google/gemma[\w.-]*|microsoft/phi[\w.-]*|llama-?[234][\w.-]*-(?:instruct|chat|\d+b)[\w.-]*|mixtral-[\w.-]+|qwen[\w.-]*-(?:instruct|chat|\d+b)[\w.-]*)$`), "open", []string{"groq", "together", "fireworks", "openrouter", "replicate", "huggingface", "bedrock", "ollama", "vllm", "tgi", "llamacpp", "hf-local", "cerebras"}, ""},
+	// Mixedbread's weights are open and run anywhere, so a name counts only next to its client.
+	{regexp.MustCompile(`^(?:mixedbread-ai/)?(?:deepset-)?mxbai-(?:embed|rerank|wholembed)-(?:[a-z0-9]+-){0,2}v\d+(?:\.\d+)?(?:-listwise)?(?:-large-exp-preview)?$`), "mixedbread", []string{"mixedbread"}, ""},
 	// Ids only the Together list in shutdown.go knows (stoppingModels, no pattern): other hosts and local code use the same
 	// names, so they are read as models only next to a Together client.
 	{regexp.MustCompile(`^together_ai/$`), "together", []string{"together"}, ""},

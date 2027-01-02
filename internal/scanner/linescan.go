@@ -29,7 +29,7 @@ func (s *fileScan) scanLine(i int, line string) {
 	}
 	// Comments are not evidence (commented-out code, docs, TODOs).
 	t := strings.TrimSpace(line)
-	if t == "" || strings.HasPrefix(t, "#") || strings.HasPrefix(t, "//") || strings.HasPrefix(t, "/*") || strings.HasPrefix(t, "* ") {
+	if t == "" || strings.HasPrefix(t, "#") && !(cFile(s.rel) && cDefineRe.MatchString(t)) || strings.HasPrefix(t, "//") || strings.HasPrefix(t, "/*") || strings.HasPrefix(t, "* ") {
 		return
 	}
 	l.low, l.hosts, l.vseen = foldLine(line), map[string]bool{}, map[string]bool{}

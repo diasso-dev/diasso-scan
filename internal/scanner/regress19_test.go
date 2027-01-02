@@ -129,7 +129,7 @@ func TestV042S3S4S11(t *testing.T) {
 	inv, out := scanTree(t, map[string]string{
 		"platform/settings.py": "from pydantic import BaseSettings\nimport openai\n\nclass Settings(BaseSettings):\n    helicone_api_base: str = \"https://oai.hconeai.com/v1\"\n\nclient = openai.OpenAI(base_url=Settings().helicone_api_base)\n",
 		"codex/base_url.rs":    "const FEDRAMP_CHATGPT_BASE_URL: &str = \"https://gov.chatgpt.com/backend-api/\";\n",
-		"native/a.cpp":         "int main() { return 0; }\n",
+		"native/a.dart":        "int main() { return 0; }\n",
 	})
 	if tierOf(inv, "endpoint:oai.hconeai.com") != "" || tierOf(inv, "helicone") == "" {
 		t.Errorf("oai.hconeai.com: helicone %q, unlisted %q", tierOf(inv, "helicone"), tierOf(inv, "endpoint:oai.hconeai.com"))
@@ -137,7 +137,7 @@ func TestV042S3S4S11(t *testing.T) {
 	if tierOf(inv, "endpoint:gov.chatgpt.com") != "" || tierOf(inv, "openai") == "" {
 		t.Errorf("gov.chatgpt.com: openai %q, unlisted %q", tierOf(inv, "openai"), tierOf(inv, "endpoint:gov.chatgpt.com"))
 	}
-	if !strings.Contains(out, "Ruby, Rust, Java, Kotlin, C#, PHP and Swift") {
+	if !strings.Contains(out, "Ruby, Rust, Java, Kotlin, C#, PHP, Swift, C and C++") {
 		t.Errorf("Incomplete banner still lists only Python, JS/TS and Go")
 	}
 }

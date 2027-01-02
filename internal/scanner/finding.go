@@ -60,6 +60,7 @@ type Finding struct {
 	open      bool      // call: LiteLLM-style, the model comes from a variable and the file names no address for it
 	loaded    bool      // model: named in a call that loads the weights here (from_pretrained, SentenceTransformer)
 	set       bool      // model: a Claude name that isn't on Anthropic's list, and the code sets it as the model (setsModel)
+	compared  bool      // model: the code only looks for this name in a model it is given (comparedModel), it sends nothing here
 	setting   bool      // model: the default of a model setting (model: str = "gpt-4o", --model default="gpt-4o")
 	fileOnly  bool      // call shape attributed only within its own file
 	multi     bool      // generic call shared by several vendors: placed within its own file only
@@ -77,6 +78,7 @@ type Finding struct {
 	defEP     string    // vendor-call: the SDK ("openai", "anthropic") of a client whose code names no address: the model id or the deployment's base URL says where it goes (resolve)
 	agentRun  bool      // vendor-call: an OpenAI Agents SDK run (dropped when the repo gives its agents another model provider)
 	factory   string    // call: its receiver came from this function, imported from the repo's own code (clientFor)
+	moved     bool      // import: the SDK's client in this file goes to another address the code names, so no call belongs to its vendor
 	sdkResp   bool      // vendor-call: AI SDK openai("model") with no store setting in the file (Responses API from @ai-sdk/openai 2.x)
 	own       string    // vendor-call: the class is imported from the repo's own code (kept only if a "wrap-class" of that name exists)
 	pkg       string    // sdk-base: the folder of the package the setting belongs to (packageDir)

@@ -10,15 +10,16 @@ import (
 
 var (
 	// A list, set or table on the right of a plain name. Not a call: retiredModel = client.create({...}) sends its model.
-	goneListRe = regexp.MustCompile(`^\s*(?:(?:export|const|let|var|public|private|static|readonly|final)\s+)*(\w+)\s*(?::[^=]*)?=\s*` +
-		`(?:new\s+(?:Set|Map)(?:<[^()]*>)?\(|(?:frozenset|set|tuple|dict|Object\.freeze)\(|map\[string\][\w\[\]]*\{|\[\]string\{|[\[{(])`)
+	goneListRe = regexp.MustCompile(`^\s*(?:(?:export|const|let|var|pub(?:\([^)]*\))?|public|private|static|readonly|final)\s+)*(\w+)\s*(?::[^=]*)?=\s*` +
+		`&?(?:new\s+(?:Set|Map)(?:<[^()]*>)?\(|(?:frozenset|set|tuple|dict|Object\.freeze)\(|map\[string\][\w\[\]]*\{|\[\]string\{|[\[{(])`)
 	goneNameRe = regexp.MustCompile(`(?i)retired|deprecated|discontinued|obsolete|removed|sunset`)
 	// The models in NON_DEPRECATED_MODELS and DEPRECATED_PARAMS_BY_MODEL are still in use.
 	keptNameRe = regexp.MustCompile(`(?i)un_?(?:retired|deprecated|removed)|no[nt]_?(?:retired|deprecated|discontinued|obsolete|removed|sunset)|(?:by|per|for)_?model|param`)
 )
 
 // goneModels: for each line of such a list, where on the line it starts and ends. ponytail: a list that is a property
-// of an object or class (this.retiredModels = [...]) is read as before.
+// of an object or class (this.retiredModels = [...]) is read as before. In a list of tuples, like Rust's
+// ("openai", "gpt-4o", "gpt-6-luna"), the new name gets no date either: nothing says which one is new.
 func goneModels(lines []string) map[int][2]int {
 	var gone map[int][2]int
 	for i := 0; i < len(lines); i++ {

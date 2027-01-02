@@ -455,6 +455,7 @@ func structSent(lines []string, j int, l string, at, end int) bool {
 }
 
 func sentPre(pre string, loose bool) bool {
+	pre = fmtMacroRe.ReplaceAllString(pre, "") // url: format!("https://api.x.com/{model}")
 	if baseKeyRe.MatchString(pre) || loose && (envKeyRe.MatchString(pre) || urlKeyRe.MatchString(pre) && !docKeyRe.MatchString(pre)) {
 		return true
 	}

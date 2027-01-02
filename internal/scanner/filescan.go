@@ -81,6 +81,9 @@ func scanFile(ctx context.Context, rel, kind string, raw []string) (out []Findin
 	if !s.readText() {
 		return s.out, s.cut
 	}
+	if cFile(rel) && !cWorthReading(s.raw, s.lines) {
+		return s.out, s.cut
+	}
 	s.decideSendable()
 	s.readImports()
 	s.readSDKNames()

@@ -487,7 +487,7 @@ func header(w *strings.Builder, inv *Inventory, what string) {
 		fmt.Fprintf(w, ">\n> %s\n", s)
 	}
 	if u := unanalysedText(inv); u != "" {
-		fmt.Fprintf(w, ">\n> **Incomplete:** %s were not analysed (the scanner reads Python and Jupyter notebooks, JavaScript / TypeScript with Svelte, Vue and Astro components, Go, Ruby, Rust, Java, Kotlin, C#, PHP and Swift). AI vendors called from those files are not in this report.\n", u)
+		fmt.Fprintf(w, ">\n> **Incomplete:** %s were not analysed (the scanner reads Python and Jupyter notebooks, JavaScript / TypeScript with Svelte, Vue and Astro components, Go, Ruby, Rust, Java, Kotlin, C#, PHP, Swift, C and C++). AI vendors called from those files are not in this report.\n", u)
 	}
 	w.WriteString("\n")
 }

@@ -78,7 +78,7 @@ func TestCSharpAddressBigFile(t *testing.T) {
 	b.WriteString("}\n")
 	start := time.Now()
 	scanTree(t, one("src/A.cs", b.String()))
-	if d := time.Since(start); d > 20*time.Second {
+	if d := time.Since(start); d > time.Minute { // 0.4 s normally, 23 s with -race in a slow container
 		t.Errorf("took %v", d)
 	}
 }

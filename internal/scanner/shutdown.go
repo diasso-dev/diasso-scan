@@ -297,6 +297,23 @@ var shutdownVendors = map[string]struct {
 		{"2027-09-01", "rerank-3-lite", "rerank-2.5-lite", false},
 		{"2027-09-01", "", "rerank-2 rerank-2-lite", false},
 	}},
+	// The "Retirement" column. On January 2, 2027 the page still called the seven of January 1 "Deprecated", so the text says that
+	// the day has passed. The ids in the docs carry "mixedbread-ai/". All but the two listwise ones have open weights: a name without a call to the API has no day.
+	"mixedbread": {"Mixedbread", "Mixedbread API", "https://www.mixedbread.com/docs/production/model-lifecycle", []shutdownRow{
+		{"2027-01-01", "mxbai-rerank-large-v2", "mxbai-rerank-base-v2 mxbai-rerank-large-v1 mxbai-rerank-base-v1 mxbai-rerank-xsmall-v1", false},
+		{"2027-01-01", "mxbai-embed-large-v1", "mxbai-embed-2d-large-v1 deepset-mxbai-embed-de-large-v1", false},
+		{"2027-01-01", "mxbai-rerank-v3.1-listwise", "mxbai-rerank-v2-listwise-large-exp-preview", true},
+		{"2026-09-28", "mxbai-rerank-v3.1-listwise", "mxbai-rerank-v3-listwise", true},
+	}},
+	// Moonshot's changelog gives a month and no day, so these are the last day of it and the text names the month. Of the last three
+	// its pricing page says "We plan to retire all K2 series models by the end of December 2026". Only its own API: other hosts run the open weights.
+	"moonshot": {"Moonshot AI", "Moonshot API", "https://platform.kimi.ai/docs/platform-changelog", []shutdownRow{
+		{"2026-12-31", "kimi-k3.1-pro", "kimi-k2.7-code kimi-k2.7-code-highspeed kimi-k2.6", false},
+		{"2026-08-31", "kimi-k3", "kimi-k2.5 moonshot-v1-8k moonshot-v1-32k moonshot-v1-128k moonshot-v1-auto moonshot-v1-8k-vision-preview moonshot-v1-32k-vision-preview moonshot-v1-128k-vision-preview", false},
+		{"2026-05-31", "kimi-k3", "kimi-k2-0905-preview kimi-k2-0711-preview kimi-k2-turbo-preview kimi-k2-thinking kimi-k2-thinking-turbo", false},
+		{"2026-01-31", "", "kimi-latest", false},
+		{"2025-11-30", "", "kimi-thinking-preview", false},
+	}},
 	// Cerebras hosts other makers' models. Its page says "Deprecated" with a day, and its catalog of "all models available" no
 	// longer has them. The replacement is left out when that one is on the list too. Dedicated Inference has its own endpoint
 	// ids, so a plain id is Shared Inference.
@@ -543,6 +560,7 @@ var rowSource = map[string]string{
 	"grok-code-fast-1":           "https://docs.x.ai/developers/migration/may-15-retirement",
 	"grok-imagine-image-quality": "https://docs.x.ai/developers/migration/imagine-image-quality-nov-2",
 	"scribe_v1":                  "https://elevenlabs.io/docs/changelog",
+	"kimi-k2.7-code":             "https://platform.kimi.ai/docs/pricing/chat",
 }
 
 // fireworksNoted: the entries that say "is deprecated from serverless" and give no day. The date is the entry's own.
@@ -553,7 +571,7 @@ var fireworksNoted = map[string]bool{"2026-08-14": true, "2026-06-26": true, "20
 var groqTiers = map[string]bool{"2026-07-17": true, "2026-08-16": true, "2026-09-14": true}
 
 // pageRead: the pages read on another day than shutdownsRead.
-var pageRead = map[string]string{"together": "2026-12-31", "groq": "2026-12-31", "cohere": "2026-12-31", "voyage": "2026-12-31", "cerebras": "2026-12-31", "fireworks": "2027-01-01", "xiaomi-mimo": "2027-01-02"}
+var pageRead = map[string]string{"together": "2026-12-31", "groq": "2026-12-31", "cohere": "2026-12-31", "voyage": "2026-12-31", "cerebras": "2026-12-31", "fireworks": "2027-01-01", "xiaomi-mimo": "2027-01-02", "mixedbread": "2027-01-02", "moonshot": "2027-01-02"}
 
 const geminiChangelog = "https://ai.google.dev/gemini-api/docs/changelog"
 
@@ -724,7 +742,7 @@ func datedModels(ms []string, set func(string) bool) []string {
 // opts.model ?? "x". Not model == "x", and not "x" in model.
 var (
 	shortSetRe      = regexp.MustCompile("(?i)model(?:_?(?:id|name))?[\"'`]?\\s*(?:(?::\\s*[\\w.\\[\\]| ?]+)?=>?|:=?|[(,])\\s*[\"'`]?$")
-	shortDefaultRe  = regexp.MustCompile("(?i)model.*(?:\\?\\?=?|\\?:|\\|\\|=?|\\bor)\\s*$")
+	shortDefaultRe  = regexp.MustCompile(`(?i)model.*(?:\?\?=?|\?:|\|\|=?|\bor)\s*$`)
 	shortComparedRe = regexp.MustCompile("^(?:[\"'`][^\"'`]*[\"'`])\\s*(?:(?:not\\s+)?in\\b|[=!]=|=>|:)")
 )
 
@@ -776,12 +794,14 @@ func shutdowns(provider string, models []string) []Shutdown {
 		}
 		// Only the date is known: that OpenAI batch still answered on December 20 (openhack issue 80), and Mistral's page was read hours after Codestral's day. DeepSeek only announced it. Microsoft's page still calls
 		// its past ones "Deprecated", and Google's says "will be shut down" for all partner models but Claude Sonnet 4.5.
-		announced := logged && !off || provider == "openai" && r.date >= "2026-12-11" || provider == "mistral" && r.date == "2026-12-31" || provider == "deepseek" ||
+		announced := logged && !off || provider == "openai" && r.date >= "2026-12-11" || provider == "mistral" && r.date == "2026-12-31" || provider == "deepseek" || provider == "mixedbread" ||
 			provider == "azure-openai" || provider == "google-vertex" && (r.date == "2026-10-20" || partner && first != "claude-sonnet-4-5")
 		what, passed, early := strings.Join(s.Models, ", ")+" on the "+v.api, now().UTC().Format(time.DateOnly) > r.date, provider == "google-gemini" && !announced
 		switch {
 		case provider == "assemblyai":
 			s.Text = assemblyText(what, r, now().UTC().Format(time.DateOnly) > r.date)
+		case provider == "moonshot":
+			s.Text = moonshotText(what, r.date, passed)
 		case r.rerouted:
 			s.Text = fmt.Sprintf("From %s, %s answers calls to %s with %s.", r.date, v.company, what, r.replacement)
 		case provider == "fireworks" && fireworksNoted[r.date]:
@@ -802,6 +822,9 @@ func shutdowns(provider string, models []string) []Shutdown {
 			if provider == "mistral" { // its lifecycle page: a call to a retired model fails, or the replacement answers it
 				s.Text += " Old calls may go to that one."
 			}
+			if provider == "moonshot" { // its parameter reference, read 2027-01-02: "passing any other value returns an error"
+				s.Text += " It returns an error for any temperature but 1.0."
+			}
 			if provider == "openai" {
 				for _, m := range s.Models {
 					if t := otherEndpoint[m[strings.LastIndexAny(m, "/:")+1:]]; t != "" && !strings.Contains(s.Text, t) {
@@ -815,6 +838,12 @@ func shutdowns(provider string, models []string) []Shutdown {
 		}
 		if provider == "elevenlabs" && contains(s.Models, "scribe_v1") {
 			s.Text += " Its models page suggests scribe_v2 instead of the old one."
+		}
+		if provider == "mixedbread" && r.replacement == "mxbai-embed-large-v1" {
+			s.Text += " The embeddings of the two models don't fit together, so embed your documents again."
+		}
+		if provider == "mixedbread" && first == "mxbai-rerank-v3-listwise" { // answered by v3.1, but the page suggests a newer one
+			s.Text += " Its page says to use mxbai-rerank-v4 instead."
 		}
 		if provider == "groq" && groqTiers[r.date] {
 			s.Text += " This is for the free and developer tiers: Groq says enterprise customers with a committed-spend contract are not affected."
@@ -844,6 +873,19 @@ func shutdowns(provider string, models []string) []Shutdown {
 		out = append(out, s)
 	}
 	return out
+}
+
+// moonshotText names the month, because Moonshot gives no day. Of the models of December 2026 it only said that they would go.
+func moonshotText(what, date string, passed bool) string {
+	d, _ := time.Parse(time.DateOnly, date)
+	month := d.Format("January 2006")
+	switch {
+	case date < "2026-12-31":
+		return fmt.Sprintf("Moonshot AI stopped serving %s in %s.", what, month)
+	case passed:
+		return fmt.Sprintf("Moonshot AI said it would stop serving %s by the end of %s, and that has passed.", what, month)
+	}
+	return fmt.Sprintf("Moonshot AI stops serving %s by the end of %s.", what, month)
 }
 
 // devShutdowns is shutdowns for models called only outside the product. files: model -> the first file that calls it.

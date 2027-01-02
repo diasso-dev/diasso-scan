@@ -15,7 +15,7 @@ Or install it with `pipx install diasso-scan`. The [PyPI package](https://pypi.o
 We're not on the npm registry yet, but `npx` can run the package from our GitHub release:
 
 ```
-npx https://github.com/diasso-dev/diasso-scan/releases/download/v0.5.48/diasso-scan-0.5.48.tgz .
+npx https://github.com/diasso-dev/diasso-scan/releases/download/v0.5.49/diasso-scan-0.5.49.tgz .
 ```
 
 It's about 19 MB, because it holds the binary for every platform. It needs Node 18 or later and runs no install script.
@@ -56,7 +56,7 @@ Run `scoop update diasso-scan` to get new releases. The bucket installs the zip 
 Linux, macOS and Windows, amd64 and arm64, from the [releases page](https://github.com/diasso-dev/diasso-scan/releases). Check the archive against `checksums.txt`. Set `p` to `darwin_arm64` (Apple silicon), `darwin_amd64` (Intel Mac), `linux_amd64` or `linux_arm64`:
 
 ```
-v=0.5.48 p=darwin_arm64
+v=0.5.49 p=darwin_arm64
 curl -sSLO https://github.com/diasso-dev/diasso-scan/releases/download/v$v/diasso-scan_${v}_$p.tar.gz
 curl -sSLO https://github.com/diasso-dev/diasso-scan/releases/download/v$v/checksums.txt
 shasum -a 256 -c checksums.txt --ignore-missing   # Linux: sha256sum -c --ignore-missing checksums.txt
@@ -76,7 +76,7 @@ The image `registry.gitlab.com/diasso-dev1/diasso-scan` is the release binary on
 docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/src" registry.gitlab.com/diasso-dev1/diasso-scan .
 ```
 
-The reports end up in `./diasso-scan` in your repo. Pass `-u` so the scan runs as you. Then it can write there, and the files are yours. Each release gets its own tag, like `:v0.5.48`. Use `latest` for the newest one. It's built in [our GitLab project](https://gitlab.com/diasso-dev1/diasso-scan) from the same release files, after a checksum check.
+The reports end up in `./diasso-scan` in your repo. Pass `-u` so the scan runs as you. Then it can write there, and the files are yours. Each release gets its own tag, like `:v0.5.49`. Use `latest` for the newest one. It's built in [our GitLab project](https://gitlab.com/diasso-dev1/diasso-scan) from the same release files, after a checksum check.
 
 ## GitHub Action
 
@@ -89,7 +89,7 @@ To run the scan from [pre-commit](https://pre-commit.com), add this to `.pre-com
 ```yaml
 repos:
   - repo: https://github.com/diasso-dev/diasso-scan
-    rev: v0.5.48
+    rev: v0.5.49
     hooks:
       - id: diasso-scan
         args: [--diff, .github/ai-subprocessors.json, --fail-on-added]   # optional: fail a commit that adds a vendor

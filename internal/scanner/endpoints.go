@@ -112,11 +112,14 @@ func (l *lineScan) urlSent(u *urlRead) {
 	if u.canSend && !u.sent && l.code && u.id != "" && !webHost(u.host) && (returnedAndSent(l.lines, l.i, u.pre) || tableSent(l.lines, l.i, u.pre)) {
 		u.sent = true // fetch(runtimeUrl(region)), with runtimeUrl returning this URL; fetch(HOSTS[name])
 	}
-	if u.canSend && !u.sent && l.kind == "go" && !csFile(l.rel) && u.id != "" && !siteRoot && !webHost(u.host) && !modelListPathRe.MatchString(u.path) && goSent(l.lines, l.i, u.at[0]) {
+	if u.canSend && !u.sent && l.kind == "go" && !csFile(l.rel) && !cFile(l.rel) && u.id != "" && !siteRoot && !webHost(u.host) && !modelListPathRe.MatchString(u.path) && goSent(l.lines, l.i, u.at[0]) {
 		u.sent = true // u, err := url.Parse("https://..."); a POST request with u.String()
 	}
 	if u.canSend && !u.sent && u.id != "" && !siteRoot && !webHost(u.host) && !modelListPathRe.MatchString(u.path) && csFile(l.rel) && csSent(l.lines, l.i, u.at[0]) {
 		u.sent = true // public string BaseUri { get; set; } = "https://..."; await PostJson(client, "https://...", body)
+	}
+	if u.canSend && !u.sent && u.id != "" && !siteRoot && !webHost(u.host) && !modelListPathRe.MatchString(u.path) && cFile(l.rel) && cSent(l.lines, l.i, u.pre) {
+		u.sent = true // http.begin("https://..."); curl_easy_setopt(curl, CURLOPT_URL, CHAT_URL)
 	}
 	if u.canSend && !u.sent {
 		u.name = assignedName(l.lines, l.i, u.text, u.at[0])
@@ -202,6 +205,8 @@ func (l *lineScan) urlKind(u *urlRead, e *Finding) {
 	if e.Kind == "host" && u.canSend && l.code && !webHost(u.host) && !strings.HasPrefix(u.id, "endpoint:") && !modelListPathRe.MatchString(u.path) && !modelCatalogFileRe.MatchString(u.path) {
 		if fn := returnedBy(l.lines, l.i, u.pre); fn != "" {
 			e.xname, e.xregion = fn+"(", u.region
+		} else if cFile(l.rel) {
+			e.xname, e.xregion = cName(u.pre), u.region
 		} else if jvmFile(l.rel) {
 			e.xenum, e.xregion = enumAddress(l.lines, l.i, strings.Index(l.line, u.text[u.at[0]:u.at[1]])), u.region
 		} else if m := phpFormRe.FindStringSubmatch(u.pre); m != nil && path.Ext(l.rel) == ".php" {
@@ -260,12 +265,15 @@ func (l *lineScan) stringLiterals() {
 			e := l.f("host", id, host)
 			if !sure {
 				// stays a mention
-			} else if l.canSend && sentAt(l.lines, l.i, l.line, litAt[li], true) {
+			} else if l.canSend && (sentAt(l.lines, l.i, l.line, litAt[li], true) || cFile(l.rel) && cSent(l.lines, l.i, valuePrefix(l.line, litAt[li]))) {
 				e.Kind = "endpoint"
 			} else if l.canSend {
 				if e.assign = assignedName(l.lines, l.i, l.line, litAt[li]); e.assign != "" {
 					e.Kind = "endpoint"
 				}
+			}
+			if e.Kind == "host" && sure && l.canSend && cFile(l.rel) && !webHost(e.Match) {
+				e.xname = cName(valuePrefix(l.line, litAt[li]))
 			}
 			if e.Kind == "endpoint" || !webHost(e.Match) {
 				l.add(e)
@@ -290,9 +298,18 @@ func (l *lineScan) stringLiterals() {
 			mf.lcVal = codeValue(l.kind, l.line, litAt[li], lit)
 			mf.setting = l.kind == "py" && mf.lcVal && modelSettingRe.MatchString(valuePrefix(l.line, litAt[li])) && !kwargLineRe.MatchString(l.line)
 			mf.set = shortClaudeID(lit) != "" && setsModel(l.line, litAt[li])
+			mf.compared = l.code && comparedModel(l.line, litAt[li], litAt[li]+len(lit)+2)
 			mf.liteProxy = l.proxyModel[l.i] != ""
 			mf.loaded = l.code && strings.Contains(lit, "/") && loadsWeights(l.lines, l.i, litAt[li])
 			l.add(mf)
+		}
+	}
+	if l.kind == "go" && l.readsModels() {
+		for _, at := range bodyModels(l.line) {
+			if mf, ok := classifyModel(l.line[at[0]:at[1]]); ok {
+				mf.File, mf.Line, mf.lcVal = l.rel, l.ln, true
+				l.add(mf)
+			}
 		}
 	}
 }

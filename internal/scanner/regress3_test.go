@@ -162,8 +162,8 @@ func TestGate3AzureViaOpenAISDK(t *testing.T) {
 	wantTiers(t, inv, map[string]string{"azure-openai": TierCalled})
 }
 
-// M2: source in a language the scanner does not read (Scala, Elixir, C++) is
-// counted and the reports say it was not analysed. PHP, Java, Kotlin, C# and
+// M2: source in a language the scanner does not read (Scala, Elixir, Dart) is
+// counted and the reports say it was not analysed. PHP, Java, Kotlin, C#, C, C++ and
 // Swift are read with the line rules since v0.5.7, so they are not counted.
 func TestGate3UnanalysedLanguages(t *testing.T) {
 	inv, out := scanTree(t, map[string]string{"app/models/ApiService.php": "<?php $URL_OPEN_AI = \"https://api.openai.com/\";\n",

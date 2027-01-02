@@ -99,6 +99,7 @@ This table is generated from the rule table in `internal/scanner/rules.go`, and 
 | MinerU cloud (PDF parsing) | Model, speech and document APIs |
 | MiniMax | Model, speech and document APIs |
 | Mistral AI | Model, speech and document APIs |
+| Mixedbread | Model, speech and document APIs |
 | ModelBest (MiniCPM API) | Model, speech and document APIs |
 | ModelScope API-Inference (Alibaba) | Model, speech and document APIs |
 | Moonshot AI (Kimi) | Model, speech and document APIs |

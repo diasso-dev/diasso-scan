@@ -35,7 +35,7 @@ func sentElsewhere(ctx context.Context, held []*Finding, src []srcFile) {
 		var text string
 		var lines []string
 		for _, f := range held {
-			if f.Kind != "host" || f.File == s.rel || fileKind(f.File) != s.kind {
+			if f.Kind != "host" || f.File == s.rel || fileKind(f.File) != s.kind || cFile(f.File) != cFile(s.rel) {
 				continue
 			}
 			name, call := strings.CutSuffix(f.xname, "(")
@@ -51,6 +51,12 @@ func sentElsewhere(ctx context.Context, held []*Finding, src []srcFile) {
 			}
 			if lines == nil {
 				lines = codeLines(s.kind, text)
+			}
+			if cFile(s.rel) { // a header's constant in a file that includes it
+				if cIncludes(text, path.Base(f.File)) && cNameSent(lines, name, 2) {
+					f.Kind, f.Region = "endpoint", f.xregion
+				}
+				continue
 			}
 			for _, local := range importedAs(s, f.File, name, strings.Join(lines, "\n")) {
 				if call && callSent(lines, -1, local) || !call && nameSent(local, -1, lines, true) >= 0 {

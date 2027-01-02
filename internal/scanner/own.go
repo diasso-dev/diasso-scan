@@ -11,6 +11,9 @@ import (
 // mem0 or langfuse really calls its own cloud, but the reader is told.
 const ownVendorNote = "This vendor is named like the scanned repo or its package scope: if it is your own product, these calls go to your own service, not a subprocessor."
 
+// ownHostNote: an AI client is pointed at a host named like the project.
+const ownHostNote = "This host is named like the scanned repo or its homepage: if it is your own service, it is not a subprocessor."
+
 // vendor: the vendor's id, Python module or package name, or npm scope or
 // name matches one of the project's own names (repo folder, npm scope, root
 // package name). ponytail: names only; a fork named like a vendor gets the note too.
@@ -140,7 +143,8 @@ func (o ownSet) drop(all []Finding) []Finding {
 		}
 		// The project's own hosted AI service (Zammad's ai.zammad.com, #41) receives
 		// a self-hosting customer's data: an ai. / llm. host stays an unlisted endpoint.
-		if ok && f.Provider != configEndpoint && o.has(h) && !(f.Kind == "endpoint" && ownAIHostRe.MatchString(h)) {
+		// So does the host an AI SDK's client is pointed at: without it the call counts for the SDK's maker.
+		if ok && f.Provider != configEndpoint && f.carrier == "" && o.has(h) && !(f.Kind == "endpoint" && ownAIHostRe.MatchString(h)) {
 			continue
 		}
 		kept = append(kept, f)

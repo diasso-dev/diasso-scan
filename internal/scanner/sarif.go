@@ -124,7 +124,7 @@ func (s Shutdown) at(f Finding) bool {
 		return f.Kind == "vendor-call" || f.Kind == "call" || f.Kind == "endpoint"
 	}
 	m := f.calledModel()
-	return m != "" && slices.Contains(s.Models, m)
+	return m != "" && !f.compared && slices.Contains(s.Models, m)
 }
 
 // calledModel is the model id this line names.

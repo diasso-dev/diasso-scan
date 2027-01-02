@@ -86,7 +86,7 @@ func summarize(fs []Finding) []Provider {
 		if f.Kind == "model" {
 			m = f.Match
 		}
-		if !f.Dev || m == "" || f.Provider == "" || !devCall[f.Provider+" "+f.File] {
+		if !f.Dev || m == "" || f.compared || f.Provider == "" || !devCall[f.Provider+" "+f.File] {
 			continue
 		}
 		if devModels[f.Provider] == nil {
@@ -94,6 +94,12 @@ func summarize(fs []Finding) []Provider {
 		}
 		if devModels[f.Provider][m] == "" {
 			devModels[f.Provider][m] = f.File
+		}
+	}
+	sent := map[string]bool{} // models that product code does more with than compare
+	for _, f := range fs {
+		if !f.Dev && !f.compared && (f.Kind == "model" || f.Kind == "call") {
+			sent[f.Provider+" "+either(f.Kind == "call", f.Model, f.Match)] = true
 		}
 	}
 	set, devSet := map[string]bool{}, map[string]bool{} // short Claude names the code sets as the model, see datedModels
@@ -205,9 +211,12 @@ func summarize(fs []Finding) []Provider {
 			sort.Strings(*s)
 		}
 		if p.Subprocessor {
-			p.Shutdowns = shutdowns(id, datedModels(p.Models, func(m string) bool { return set[id+" "+m] }))
+			p.Shutdowns = shutdowns(id, slices.DeleteFunc(datedModels(p.Models, func(m string) bool { return set[id+" "+m] }),
+				func(m string) bool { return prod[id] && !sent[id+" "+m] }))
 			for _, m := range p.Models { // said once, about the product
-				delete(devModels[id], m)
+				if !prod[id] || sent[id+" "+m] {
+					delete(devModels[id], m)
+				}
 			}
 		}
 		maps.DeleteFunc(devModels[id], func(m, _ string) bool { return shortClaudeID(m) != "" && !devSet[id+" "+m] })

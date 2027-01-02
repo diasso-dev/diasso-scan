@@ -1,7 +1,7 @@
 {
   "name": "diasso-scan",
   "displayName": "Diasso Scan",
-  "version": "0.5.48",
+  "version": "0.5.49",
   "description": "Finds the AI models in your code that get shut off, with the file and line. Also lists the AI vendors your code calls. Can draft an AI subprocessor list and answers to the AI section of a security questionnaire.",
   "author": {
     "name": "Diasso",

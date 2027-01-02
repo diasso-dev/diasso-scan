@@ -4,6 +4,25 @@ All notable changes to Diasso Scan, called ai-inventory before v0.4.0. Versions 
 
 ## Unreleased
 
+## v0.5.49 (2027-01-02)
+
+- C, C++ and Arduino code is read now. Before, we skipped those files and said there were no AI calls. If your ESP32 talks to OpenAI, you see the vendor, the model and its end date, also when the whole request is one long string like `"{\"model\": \"gpt-4o-mini\"}"`. It works with the OpenAI-ESP32 library too. In big C++ projects a scan takes longer than before, for DuckDB 21 seconds and not 7.
+- If your Java, Kotlin, Go, PHP or Swift code writes the whole request as text, like `"{\"model\": \"gpt-4o\"}"`, you get the model and its end date now. Before, we only named the vendor.
+- Models and keys in `.hocon` files count now, as in the agent networks of neuro-san.
+- If your code reads web pages through Bright Data, the scan names it now. It knows the Python and Node packages and the address. Thanks to nikhiljangid120.
+- If you turn PDFs into text with Datalab, the scan names it now. It knows the Python package and the address. Thanks to Kswami3.
+- If your code gives web tasks to Skyvern, the scan names it now. It knows the Python and Node packages and the address. The same package can talk to a server you run yourself, and the row says so. Thanks to isMeeet.
+- If you check recordings for deepfakes with Resemble AI, the scan names it now. Their open tool resemble-enhance runs on your own machine and gives no row. Thanks to isMeeet.
+- If your app talks to people with an Ultravox voice agent, the scan names it now. It knows the JavaScript and Python clients and the address. If you run their open model yourself, you don't get a row. Thanks to gravion-ux.
+- If your code searches the web with Valyu, the scan names it now. It knows the Python and Node packages, the tools for the AI SDK and the address. Thanks to Ankitkumar1141.
+- If you call Kimi models at Moonshot's own API, the scan tells you now which ones are gone. `kimi-k2.5` and all `moonshot-v1` models went in August 2026, and Moonshot says such a call gives a 404. `kimi-k2.6` and `kimi-k2.7-code` were due to go by the end of December. Moonshot only gives the month, so the note does too. It also tells you that the new models return an error for any temperature but 1.0. If another company runs the model for you, you don't get this note. `end-date` and the MCP server know these models too.
+- If you rerank or embed with Mixedbread, the scan names it now, and the models that are past their end date. Seven had their last day on December 31, like `mxbai-rerank-large-v1`, and LlamaIndex's Mixedbread reranker still starts with that one. If you run the open weights yourself, you get no note. `end-date` and the MCP server know these models too.
+- If your Rust app keeps old model names in a list like `const RETIRED_MODELS: &[&str] = &["gpt-4o"]`, to move people off them, those names get no end date now. We already did this for JavaScript, Python and Go. `diasso-scan lint` failed on such a list before, and the code was right.
+- If your code only checks for a model name, like `if (model === "gpt-4o")` or `if "gpt-4o" in model:`, that line gives no end date now. Before, `lint` and the weekly check warned about it, also when your app sends something else. If the name is also set somewhere, you still get the date, with the line that sets it. A list of whole names like `["gpt-4o", "gpt-4.1"].includes(model)` keeps its date too, because people can often choose those.
+- If your repo or folder has the same name as the AI host you call, like `OpenAI(base_url="https://api.clod.io/v1")` in a folder called `clod`, we said you call OpenAI. That was wrong. Now you see the host itself, to check by hand, and a note that it may be your own service.
+- If you point another vendor's client at a different address, like `createMistral({ baseURL: "https://..." })` from the AI SDK, the calls in that file don't count for Mistral any more. OpenAI, Anthropic and Gemini clients already worked like this.
+- If your Rust code builds the address with `format!` inside a request, like `url: format!("https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent")`, it counts as a call now. Before, we only said the address is in the file, so a Gemini model that's gone got no note.
+
 ## v0.5.48 (2027-01-02)
 
 - New: `diasso-scan lint .` only prints the lines that call a model that has stopped or stops in the next 90 days. There is a MegaLinter plugin and a pre-commit hook for it, see docs/megalinter.md.

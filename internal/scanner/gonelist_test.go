@@ -37,6 +37,9 @@ func TestModelsInARetiredListAreNotCalled(t *testing.T) {
 		"python dict":                            {"app/models.py", pyTop + "RETIRED_MODELS: dict[str, str] = {\n    \"gpt-4o\": \"gpt-6-luna\",\n}\n" + pyCall, nil},
 		"go map":                                 {"llm/models.go", "package llm\n\nimport \"github.com/openai/openai-go\"\n\nvar client = openai.NewClient()\n\nvar retiredModels = map[string]string{\n\t\"gpt-4o\": \"gpt-6-luna\",\n}\n", nil},
 
+		"rust table, provider, old and new": {"src/storage.rs", "const RETIRED_DEFAULT_MODELS: &[(&str, &str, &str)] = &[\n    // Shuts down on 2027-01-14.\n    (\"openai\", \"gpt-4o-mini\", \"gpt-6-luna\"),\n];\nconst URL: &str = \"https://api.openai.com/v1/responses\";\n", nil},
+		"rust list for the crate":           {"src/models.rs", "pub(crate) static RETIRED_MODELS: [&str; 2] = [\"gpt-4o\", \"gpt-4.1\"];\nconst URL: &str = \"https://api.openai.com/v1/responses\";\n", nil},
+
 		// The new name is sent, so its own date still counts.
 		"replacement that stops too":  {"src/models.ts", jsTop + "const RETIRED_MODELS = {\n  'gpt-4o': 'gpt-4.1',\n};\n" + jsCall, []string{"gpt-4.1"}},
 		"old name still used below":   {"src/speech.mjs", jsTop + "const RETIRED_MODELS = new Set(['tts-1']);\nexport const say = (t) => openai.audio.speech.create({ model: 'tts-1', input: t });\n", []string{"tts-1"}},
@@ -45,6 +48,7 @@ func TestModelsInARetiredListAreNotCalled(t *testing.T) {
 		"not deprecated":              {"src/models.ts", jsTop + "const NON_DEPRECATED_MODELS = ['gpt-4o'];\n" + jsCall, []string{"gpt-4o"}},
 		"old parameters, live models": {"app/models.py", pyTop + "_DEPRECATED_PARAMS_BY_MODEL: dict[str, set[str]] = {\n    \"gpt-4o\": {\"temperature\"},\n}\n" + pyCall, []string{"gpt-4o"}},
 		"undeprecated":                {"src/models.ts", jsTop + "const undeprecatedModels = ['gpt-4o'];\n" + jsCall, []string{"gpt-4o"}},
+		"rust list of live models":    {"src/models.rs", "const MODELS: &[&str] = &[\"gpt-4o\"];\nconst URL: &str = \"https://api.openai.com/v1/responses\";\n", []string{"gpt-4o"}},
 		"plain list":                  {"src/models.ts", jsTop + "const MODELS = ['gpt-4o'];\n" + jsCall, []string{"gpt-4o"}},
 		"a call, not a list":          {"src/models.ts", jsTop + "const retiredModel = await openai.responses.create({ model: 'gpt-4o', input: 'hi' });\n", []string{"gpt-4o"}},
 	} {
@@ -52,4 +56,20 @@ func TestModelsInARetiredListAreNotCalled(t *testing.T) {
 			t.Errorf("%s: models with an end date = %q, want %q", name, got, c.want)
 		}
 	}
+}
+
+// Rust: a request struct whose address is built with format!, like { url: format!("https://.../{model}:generateContent") },
+// is a call, as it is with a plain string. Before, a dead Gemini model in such an app got no date.
+func TestRustFormatInAnAddressField(t *testing.T) {
+	rs := func(field string) map[string]string {
+		return one("src/ai.rs", "fn build(model: &str) -> HttpRequest {\n    HttpRequest {\n        "+field+",\n        body: json!({}),\n    }\n}\n")
+	}
+	const gem = `"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"`
+	checkCalled(t, []calledCase{
+		{"one line", rs("url: format!(" + gem + ")"), "google-gemini"},
+		{"own line", rs("url: format!(\n            " + gem + "\n        )"), "google-gemini"},
+		{"a link to the docs", rs("docs_url: format!(" + gem + ")"), ""},
+		{"a message", rs("text: format!(" + gem + ")"), ""},
+		{"printed", rs("text: say(format!(" + gem + "))"), ""},
+	})
 }

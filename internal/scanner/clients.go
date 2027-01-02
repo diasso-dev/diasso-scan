@@ -67,12 +67,17 @@ func csNewRe(name string) *regexp.Regexp {
 // libClients: which of the rules below a file switches on.
 type libClients struct {
 	cs, csAnth, csGenai, php, phpLaravel, strands, adk, mem0, mem0Cfg, lcOpenAI bool
-	jvmGenai, jvmCohere                                                         bool
+	jvmGenai, jvmCohere, c, cOAI                                                bool
 	strandsCls                                                                  map[string]string // OpenAIModel -> openai
 	phpSDK                                                                      *phpFile
 }
 
 func libClientsOf(rel, joined string) (c libClients) {
+	if cFile(rel) {
+		c.cOAI = cOAIUseRe.MatchString(joined)
+		c.c = c.cOAI || strings.Contains(joined, "openai_speech")
+		return c
+	}
 	switch strings.ToLower(path.Ext(rel)) {
 	case ".cs":
 		c.cs = csUsingRe.MatchString(joined) && !csAzureRe.MatchString(joined)
@@ -111,6 +116,9 @@ func (c libClients) find(line string, lines []string, i int, f func(kind, prov, 
 		}
 		out = append(out, f("vendor-call", id, match))
 		return &out[len(out)-1]
+	}
+	if c.c {
+		return cClient(line, lines, c.cOAI, f)
 	}
 	if c.cs {
 		if m := csClientRe.FindStringSubmatchIndex(line); m != nil {

@@ -152,15 +152,17 @@ func (r *resolver) redirects() {
 			if r.repoRedir[f.carrier] == "" {
 				r.repoRedir[f.carrier] = f.Provider
 			}
-		case (f.Kind == "vendor-call" || f.Kind == "endpoint") && carriers[f.Provider]:
+		case f.Kind == "vendor-call" || f.Kind == "endpoint":
 			set2(r.direct, f.File, f.Provider)
 		}
 	}
 	for i := range r.all {
 		f := &r.all[i]
-		if f.Kind == "import" && carriers[f.Provider] && !r.direct[f.File][f.Provider] {
-			if t := r.redir[f.File][f.Provider]; t != "" && t != "*" {
+		if t := r.redir[f.File][f.Provider]; f.Kind == "import" && t != "" && t != "*" && !r.direct[f.File][f.Provider] {
+			if carriers[f.Provider] {
 				f.Provider = t
+			} else { // createMistral({ baseURL: "https://other.host" }): Mistral stays mentioned, but the calls in the file aren't its own
+				f.moved = t != configEndpoint
 			}
 		}
 	}
@@ -249,7 +251,7 @@ func (r *resolver) anchors() {
 	for _, f := range r.all {
 		// A host string is not a client: it never places a call or a model.
 		// Nor does a model_provider= keyword: it names one call's vendor, not a client in the file.
-		if f.Provider == "" || f.Kind == "flag" || f.Kind == "model" || f.Kind == "host" || kindOf(f.Provider) == "framework" || f.aiOnly || f.local || f.lcKw || f.espKw {
+		if f.Provider == "" || f.Kind == "flag" || f.Kind == "model" || f.Kind == "host" || kindOf(f.Provider) == "framework" || f.aiOnly || f.local || f.lcKw || f.espKw || f.moved {
 			continue
 		}
 		if !contains(r.fileSet[f.File], f.Provider) {
@@ -668,6 +670,7 @@ func sortUnique(out []Finding) []Finding {
 		if i > 0 {
 			p := out[i-1]
 			if p.File == f.File && p.Line == f.Line && p.Provider == f.Provider && p.Kind == f.Kind && p.Match == f.Match && p.Model == f.Model { // two nodes of a one-line n8n export differ only in the model
+				dedup[len(dedup)-1].compared = dedup[len(dedup)-1].compared && f.compared // m === "x" ? "x" : y
 				continue
 			}
 		}
