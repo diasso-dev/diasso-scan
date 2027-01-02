@@ -141,6 +141,7 @@ This table is generated from the rule table in `internal/scanner/rules.go`, and 
 | Together AI | Model, speech and document APIs |
 | TwelveLabs | Model, speech and document APIs |
 | TypeSafe AI | Model, speech and document APIs |
+| Ultravox | Model, speech and document APIs |
 | Unstructured (hosted API) | Model, speech and document APIs |
 | Upstage | Model, speech and document APIs |
 | Vapi | Model, speech and document APIs |
