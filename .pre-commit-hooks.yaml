@@ -4,3 +4,9 @@
   entry: diasso-scan
   language: golang
   pass_filenames: false
+- id: diasso-scan-lint
+  name: AI models that stop
+  description: Fail when the code calls an AI model that has stopped or stops in the next 90 days.
+  entry: diasso-scan lint
+  language: golang
+  pass_filenames: false

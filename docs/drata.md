@@ -54,7 +54,7 @@ Push exits with 1 when Drata rejects the key (401 or 403), when the plan lacks C
 Store the key as a repository secret, then:
 
 ```yaml
-- uses: diasso-dev/diasso-scan@v0.5.47
+- uses: diasso-dev/diasso-scan@v0.5.48
   with:
     drata-token: ${{ secrets.DRATA_API_KEY }}
     drata-connection-id: "123"

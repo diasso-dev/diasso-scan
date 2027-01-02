@@ -62,6 +62,36 @@ func settleLiveKit(root string, fs []Finding) []Finding {
 	return out
 }
 
+// liveKitOldRe: the names that openai.TTS() refuses on OpenAI's own address from 1.9.8 on (_validate_model in its tts.py,
+// read 2027-01-02).
+var liveKitOldRe = regexp.MustCompile(`["'](tts-1|tts-1-hd|gpt-4o-mini-tts(?:-2025-03-20|-2025-12-15)?)["']`)
+
+// liveKitOldVoice: the first of those names written in the call, or "".
+// ponytail: a name that comes from a constant isn't followed, and one set later (update_options) isn't seen.
+func liveKitOldVoice(args string) string {
+	args = strings.TrimPrefix(args, "(")
+	if m := liveKitOldRe.FindStringSubmatch(args[:len(callArgs(quotedBlank(args)))]); m != nil {
+		return m[1]
+	}
+	return ""
+}
+
+// liveKitNamed adds to the date of such a voice what LiveKit needs: the update and the new name together. Everybody
+// else needs new code, and the note says so before this.
+func liveKitNamed(ss []Shutdown, fs []Finding) {
+	for i, s := range ss {
+		for _, f := range fs {
+			if f.Provider != "openai" || f.liveVoice == "" || f.Dev != s.Dev || !contains(s.Models, f.liveVoice) {
+				continue
+			}
+			text, source, _ := strings.Cut(s.Text, " Source: ")
+			ss[i].Text = text + " With LiveKit's openai.TTS(), at " + mdCode(f.File+":"+strconv.Itoa(f.Line)) + ", you don't need new code: update to livekit-plugins-openai 1.9.8 or newer and change the name, both together." +
+				" That release raises an error for the old name, and an older one can't use the new name. Listen to it first: the new model may change the words, and it has other voices. Source: " + source
+			break
+		}
+	}
+}
+
 // liveKitPin: the file that decides which release the code in dir gets, and the first release it leaves out. nil if
 // there is none, or if two files in one folder don't agree on the voice.
 func liveKitPin(root, dir string) (string, release) {

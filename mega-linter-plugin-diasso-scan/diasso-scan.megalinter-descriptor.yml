@@ -1,0 +1,47 @@
+# MegaLinter plugin: https://github.com/diasso-dev/diasso-scan/blob/main/docs/megalinter.md
+descriptor_id: AI
+descriptor_type: other
+descriptor_flavors:
+  - all_flavors
+lint_all_files: true
+install:
+  dockerfile:
+    - RUN pip3 install --no-cache-dir --break-system-packages diasso-scan==0.5.48
+linters:
+  - linter_name: diasso-scan
+    linter_text: |-
+      **diasso-scan lint** prints the lines of your code that call an AI model its vendor has stopped, or stops in the next 90 days. Each line has the day and the replacement the vendor names.
+
+      It has the dates of 18 vendors, with Azure OpenAI, Amazon Bedrock and Vertex AI on their own. It only reads files: no network, and nothing gets executed.
+    linter_url: &url https://github.com/diasso-dev/diasso-scan
+    linter_repo: *url
+    linter_rules_url: https://diasso.dev/model-shutdown-dates/
+    linter_rules_configuration_url: https://github.com/diasso-dev/diasso-scan/blob/main/docs/megalinter.md
+    linter_rules_ignore_config_url: https://github.com/diasso-dev/diasso-scan/blob/main/docs/megalinter.md#skip-a-folder
+    linter_spdx_license: MIT
+    linter_speed: 4
+    cli_lint_mode: project
+    cli_lint_extra_args:
+      - lint
+      - "."
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: '(?m)^.+?:\d+: model-end-date '
+    cli_version_arg_name: "--version"
+    can_output_sarif: true
+    cli_sarif_args:
+      - "--format"
+      - "sarif"
+    examples:
+      - "diasso-scan lint ."
+      - "diasso-scan lint . --days 30"
+      - "diasso-scan lint . --format sarif"
+    native_install:
+      method: pip
+      packages:
+        - diasso-scan==0.5.48
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64

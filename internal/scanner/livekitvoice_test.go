@@ -80,3 +80,52 @@ func TestLiveKitSpeechDefault(t *testing.T) {
 		}
 	}
 }
+
+// A voice named in LiveKit's openai.TTS() needs the update and the new name together: 1.9.8 takes the new one without
+// other code, and raises an error for the old ones on OpenAI's own address.
+func TestLiveKitSpeechNamed(t *testing.T) {
+	old := now
+	now = func() time.Time { return time.Date(2027, 1, 2, 12, 0, 0, 0, time.UTC) }
+	t.Cleanup(func() { now = old })
+	const imp = "from livekit.plugins import openai\n\n"
+	const plain = "from openai import OpenAI\nc = OpenAI()\nr = c.audio.speech.create(model=\"tts-1\", voice=\"alloy\", input=q)\n"
+	for _, c := range []struct {
+		name, file, src string
+		more            map[string]string
+		want            string // the place the note names, "" = no word on LiveKit
+	}{
+		{"a name", "app/bot.py", imp + "t = openai.TTS(model=\"tts-1\", voice=\"ash\")\n", nil, "`app/bot.py:3`"},
+		{"over several lines", "app/bot.py", imp + "t = openai.TTS(\n    voice=\"ash\",\n    model='gpt-4o-mini-tts',\n)\n", nil, "`app/bot.py:3`"},
+		{"the default of a setting", "app/bot.py", imp + "t = openai.TTS(model=os.getenv(\"VOICE_MODEL\", \"tts-1-hd\"))\n", nil, "`app/bot.py:3`"},
+		{"two calls, the first is named", "app/bot.py", imp + "t = openai.TTS(model=\"tts-1\")\nu = openai.TTS(model=\"tts-1\")\n", nil, "`app/bot.py:3`"},
+		{"only in an example", "examples/bot.py", imp + "t = openai.TTS(model=\"tts-1\")\n", nil, "`examples/bot.py:3`"},
+		{"the new name", "app/bot.py", imp + "t = openai.TTS(model=\"gpt-realtime-2.1-mini\")\n", nil, ""},
+		{"another server", "app/bot.py", imp + "t = openai.TTS(model=\"tts-1\", base_url=\"http://localhost:8880/v1\")\n", nil, ""},
+		{"Azure", "app/bot.py", imp + "t = openai.TTS.with_azure(model=\"tts-1\")\n", nil, ""},
+		{"the name is in the next call", "app/bot.py", imp + "t = openai.TTS(model=MODEL)\nlog(\"tts-1\")\n", nil, ""},
+		{"OpenAI's own client", "app/say.py", plain, nil, ""},
+		{"product without LiveKit, example with it", "app/say.py", plain, map[string]string{"examples/bot.py": imp + "t = openai.TTS(model=\"tts-1\")\n"}, ""},
+	} {
+		files := map[string]string{c.file: c.src}
+		for k, v := range c.more {
+			files[k] = v
+		}
+		inv, _ := scanTree(t, files)
+		var text string
+		for _, p := range inv.Providers {
+			for _, s := range p.Shutdowns {
+				text += s.Text + "\n"
+			}
+		}
+		if c.want == "" {
+			if strings.Contains(text, "LiveKit") {
+				t.Errorf("%s: %q, want no word on LiveKit", c.name, text)
+			}
+			continue
+		}
+		if n := strings.Count(text, "LiveKit"); n != 1 || !strings.Contains(text, "With LiveKit's openai.TTS(), at "+c.want+", you don't need new code") ||
+			!strings.Contains(text, "livekit-plugins-openai 1.9.8") || !strings.Contains(text, " Source: https://") {
+			t.Errorf("%s: %q, want the LiveKit sentence once, at %s", c.name, text, c.want)
+		}
+	}
+}

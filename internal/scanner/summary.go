@@ -213,6 +213,7 @@ func summarize(fs []Finding) []Provider {
 		maps.DeleteFunc(devModels[id], func(m, _ string) bool { return shortClaudeID(m) != "" && !devSet[id+" "+m] })
 		p.Shutdowns = append(p.Shutdowns, devShutdowns(id, devModels[id])...)
 		if id == "openai" {
+			liveKitNamed(p.Shutdowns, fs)
 			p.Shutdowns = append(p.Shutdowns, translationsEnded(p, fs)...)
 		}
 		if id == "assemblyai" {

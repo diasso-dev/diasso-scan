@@ -50,7 +50,7 @@ Each count comes with the lines behind it. A few of the 14 OpenAI lines from `di
 - `lib/ai/openai.ts:4` model `gpt-6-luna`
 ```
 
-notes-ai-demo is a small app we keep public for this. Output is from v0.5.47. Unedited reports for three bigger public repos are in [`examples/`](examples/).
+notes-ai-demo is a small app we keep public for this. Output is from v0.5.48. Unedited reports for three bigger public repos are in [`examples/`](examples/).
 
 Run it to see which AI vendors and models are in a codebase, where the code calls them, and which ones get prompts or user data. It covers LLM APIs like OpenAI and Anthropic, plus vector stores and tracing tools ([full list](docs/vendors.md)). What each vendor keeps by default is on our [provider pages](https://diasso.dev/providers/), with links to the vendor's own terms.
 
@@ -149,7 +149,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: diasso-dev/diasso-scan@v0.5.47
+      - uses: diasso-dev/diasso-scan@v0.5.48
         with:
           watch: "true"
 ```
@@ -175,7 +175,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: diasso-dev/diasso-scan@v0.5.47
+      - uses: diasso-dev/diasso-scan@v0.5.48
         with:
           fail-on-added: "true"   # fail a PR that adds a vendor
 ```
@@ -198,7 +198,7 @@ After each scan it also prints a README badge with the number of AI vendors your
 [![AI vendors: 3](https://img.shields.io/badge/AI%20vendors-3-blue)](https://diasso.dev/scan/?repo=owner/repo&src=badge)
 ```
 
-To send the results to Drata from CI, see [docs/drata.md](docs/drata.md). More in [docs/github-action.md](docs/github-action.md). On GitLab, use the [CI component](docs/gitlab-ci.md). Bitbucket, Azure DevOps, Jenkins and CircleCI configs are in [docs/other-ci.md](docs/other-ci.md). There's also a [pre-commit hook](docs/install.md#pre-commit). If you use Semgrep, take the [vendor list as Semgrep rules](docs/semgrep.md).
+To send the results to Drata from CI, see [docs/drata.md](docs/drata.md). More in [docs/github-action.md](docs/github-action.md). On GitLab, use the [CI component](docs/gitlab-ci.md). Bitbucket, Azure DevOps, Jenkins and CircleCI configs are in [docs/other-ci.md](docs/other-ci.md). There's also a [pre-commit hook](docs/install.md#pre-commit) and a [MegaLinter plugin](docs/megalinter.md). If you use Semgrep, take the [vendor list as Semgrep rules](docs/semgrep.md).
 
 ## Claude Code, Gemini CLI, Cursor and other agents (MCP)
 

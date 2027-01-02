@@ -4,12 +4,19 @@ All notable changes to Diasso Scan, called ai-inventory before v0.4.0. Versions 
 
 ## Unreleased
 
+## v0.5.48 (2027-01-02)
+
+- New: `diasso-scan lint .` only prints the lines that call a model that has stopped or stops in the next 90 days. There is a MegaLinter plugin and a pre-commit hook for it, see docs/megalinter.md.
+
 ## v0.5.47 (2027-01-02)
 
 - If you make voiceovers with Murf, the scan names it now. It knows the Python package and the address, also the ones per region like `in.api.murf.ai`. Thanks to 77sorryz.
 - If you change videos or a live camera stream with Decart, the scan names it now. It knows the Node and Python packages and the address. Thanks to TurkishTM.
 - If your code asks for `claude-sonnet-4`, `claude-3-5-sonnet` or `claude-opus-4.1`, you get the day that model stopped. Anthropic only lists the long names, like `claude-sonnet-4-20250514`, so we said nothing before. The note tells you which long name the day belongs to. We only do this where you set the name as your model, not where you compare it or keep it in a table. `end-date` and the MCP server know these names too.
 - If your Python code gets its models through Esperanto, like podcast-creator does, the scan finds them now. Before, it said there were no AI calls.
+- If you call Xiaomi's MiMo models, you see their names now, and which ones are gone. `mimo-v2.5-pro` and `mimo-v2.5` have given an error since October 21, and that's still the default in some big projects. `end-date` and the MCP server know them too.
+- If your LiveKit agent has `openai.TTS(model="tts-1")` or one of the other voices that stop on January 6, we said you need new code. With LiveKit you don't. Update their OpenAI plugin to 1.9.8 and change the name at the same time. Only the update gives you an error, and only the new name doesn't work either. The note says so now, with the line.
+- Xiaomi's batch address, like `batch-api-sgp.xiaomimimo.com`, counts as Xiaomi now. Before, it was an unlisted endpoint.
 
 ## v0.5.46 (2027-01-02)
 
@@ -24,8 +31,6 @@ All notable changes to Diasso Scan, called ai-inventory before v0.4.0. Versions 
 - For some OpenAI models a new name alone gives you an error, and we didn't say so. `gpt-realtime-2.1-mini`, the replacement for `tts-1` and `gpt-4o-mini-tts`, doesn't work on `/v1/audio/speech`. For `whisper-1` OpenAI names two models, and only `gpt-transcribe` works on `/v1/audio/transcriptions`. And `gpt-3.5-turbo-instruct` ran on `/v1/completions`, where `gpt-5.6-terra` doesn't. The note tells you now.
 - If your LiveKit agent speaks with `openai.TTS()` and you never picked a model, you get `gpt-4o-mini-tts` up to release 1.9.7 of their OpenAI plugin. That one stops on January 6. The scan shows you the line now, when your lock file or requirements keep you on such a release. From 1.9.8 on LiveKit uses a newer model, so updating is enough. If nothing in your repo says which release you have, we say nothing.
 - When the weekly check can't download our newest dates, it uses the ones in the release. That's a warning on the run now, so you see it. It was only a line in the log.
-- If you call Xiaomi's MiMo models, you see their names now, and which ones are gone. `mimo-v2.5-pro` and `mimo-v2.5` have given an error since October 21, and that's still the default in some big projects. `end-date` and the MCP server know them too.
-- Xiaomi's batch address, like `batch-api-sgp.xiaomimimo.com`, counts as Xiaomi now. Before, it was an unlisted endpoint.
 
 ## v0.5.45 (2027-01-01)
 

@@ -51,6 +51,10 @@ func runScanner(args []string, stdout io.Writer) error {
 		}
 		return nil
 	}
+	// `lint` prints the lines to change and writes no report; a folder of that name is ./lint.
+	if len(args) > 0 && args[0] == "lint" {
+		return runLint(args[1:], stdout)
+	}
 	fset := flag.NewFlagSet("diasso-scan", flag.ContinueOnError)
 	version := fset.Bool("version", false, "print the version and exit")
 	out := fset.String("out", "diasso-scan", "directory to write the reports into")
@@ -62,7 +66,7 @@ func runScanner(args []string, stdout io.Writer) error {
 	failOnAdded := fset.Bool("fail-on-added", false, "with --diff, exit 3 when a provider was added, as a subprocessor, unlisted endpoint or customer-key provider (CI change-notice gate)")
 	failOnEnding := fset.Int("fail-on-ending", -1, "exit 4 when product code calls a model that its vendor stops within this many `days`, or already stopped (0: only those past their date)")
 	fset.Usage = func() {
-		fmt.Fprintf(fset.Output(), "Usage: diasso-scan [PATH] [flags]\n\nScans PATH (default: the current directory) and writes the reports into --out.\nSubcommands: end-date MODEL... (when a vendor stops a model), mcp (MCP server), push drata (send the report to Drata; see push drata -h).\n\nFlags:\n")
+		fmt.Fprintf(fset.Output(), "Usage: diasso-scan [PATH] [flags]\n\nScans PATH (default: the current directory) and writes the reports into --out.\nSubcommands: end-date MODEL... (when a vendor stops a model), lint (only the lines that call a model that stops; see lint -h), mcp (MCP server), push drata (send the report to Drata; see push drata -h).\n\nFlags:\n")
 		fset.PrintDefaults()
 	}
 	var ignore globList
@@ -97,26 +101,12 @@ func runScanner(args []string, stdout io.Writer) error {
 	if len(pos) == 1 {
 		root = pos[0]
 	}
-	abs, err := filepath.Abs(root)
+	abs, err := scanRoot(root)
 	if err != nil {
 		return err
 	}
-	if st, err := os.Stat(abs); err != nil && githubURLRe.MatchString(root) {
-		return fmt.Errorf("this scans a folder on your disk. For a public GitHub repo, open %s", githubURLRe.ReplaceAllString(root, "https://diasso.dev/scan/?repo=$1/$2"))
-	} else if errors.Is(err, fs.ErrNotExist) {
-		return fmt.Errorf("%s: no such path", root)
-	} else if err != nil {
+	if err := ignore.check(); err != nil {
 		return err
-	} else if !st.IsDir() {
-		return fmt.Errorf("%s: not a directory", root)
-	}
-	// Report paths are always slash paths, and path.Match reads `\` as an
-	// escape, so a Windows-style `app\api\*` would silently match nothing.
-	for i, g := range ignore {
-		ignore[i] = strings.ReplaceAll(g, `\`, "/")
-		if _, err := path.Match(ignore[i], ""); err != nil {
-			return fmt.Errorf("--ignore %q: %v", g, err)
-		}
 	}
 	var prev *scanner.Inventory
 	if *diff != "" { // read before writing: --diff may point into --out
@@ -270,6 +260,36 @@ func runScanner(args []string, stdout io.Writer) error {
 	return ending
 }
 
+// scanRoot is the absolute path of the folder to scan.
+func scanRoot(root string) (string, error) {
+	abs, err := filepath.Abs(root)
+	if err != nil {
+		return "", err
+	}
+	if st, err := os.Stat(abs); err != nil && githubURLRe.MatchString(root) {
+		return "", fmt.Errorf("this scans a folder on your disk. For a public GitHub repo, open %s", githubURLRe.ReplaceAllString(root, "https://diasso.dev/scan/?repo=$1/$2"))
+	} else if errors.Is(err, fs.ErrNotExist) {
+		return "", fmt.Errorf("%s: no such path", root)
+	} else if err != nil {
+		return "", err
+	} else if !st.IsDir() {
+		return "", fmt.Errorf("%s: not a directory", root)
+	}
+	return abs, nil
+}
+
+// check turns the globs into slash paths: report paths are always slash paths, and path.Match reads `\` as an
+// escape, so a Windows-style `app\api\*` would silently match nothing.
+func (ignore globList) check() error {
+	for i, g := range ignore {
+		ignore[i] = strings.ReplaceAll(g, `\`, "/")
+		if _, err := path.Match(ignore[i], ""); err != nil {
+			return fmt.Errorf("--ignore %q: %v", g, err)
+		}
+	}
+	return nil
+}
+
 // releaseVersion overrides the stamped version: scripts/regen_examples.sh
 // builds with -ldflags "-X main.releaseVersion=vX.Y.Z" so the example reports
 // carry the version they are released with.
@@ -279,7 +299,7 @@ var releaseVersion string
 // the checklist in scripts/build_scanner_export.sh). pre-commit builds the
 // hook from a tagless shallow clone, so Go stamps a pseudo-version
 // (v0.0.0-20261223075945-1b2c34060b76); the header shows this instead.
-const lastRelease = "v0.5.47"
+const lastRelease = "v0.5.48"
 
 // pseudoRe: a Go pseudo-version (vX.Y.Z-[pre.]yyyymmddhhmmss-<12 hex>).
 var pseudoRe = regexp.MustCompile(`^v\d+\.\d+\.\d+-(?:[\w.]+\.)?(?:0\.)?\d{14}-[0-9a-f]{12}(?:\+dirty)?$`)

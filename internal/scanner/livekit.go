@@ -73,6 +73,7 @@ func (l *lineScan) liveKitCall(c sdkUse) {
 		v.defEP = "openai" // OPENAI_BASE_URL moves it
 		if cls == "TTS" && with == "" {
 			l.liveKitSpeech(c)
+			v.liveVoice = liveKitOldVoice(c.args)
 		}
 	}
 	if !l.vseen[v.Provider] {

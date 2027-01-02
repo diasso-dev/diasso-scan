@@ -26,6 +26,8 @@ type (
 		Level     string     `json:"level"`
 		Message   sarifText  `json:"message"`
 		Locations []sarifLoc `json:"locations"`
+		date      string     // the model's last day
+		file      string     // as written, the location has it as a URI
 	}
 	sarifLoc struct {
 		Physical struct {
@@ -42,6 +44,10 @@ type (
 // WriteSARIF writes one result for each line that calls a model with an end date. dir is the scanned folder's path
 // from the repository root ("" when it is the root), because GitHub wants paths from there.
 func WriteSARIF(w io.Writer, inv *Inventory, dir string) error {
+	return writeSARIF(w, inv, sarifResults(inv, dir))
+}
+
+func sarifResults(inv *Inventory, dir string) []sarifResult {
 	today := now().UTC().Format(time.DateOnly)
 	results, seen := []sarifResult{}, map[string]bool{}
 	calls := map[string]bool{} // outside the product, a name counts only in a file that calls the vendor (summary.go)
@@ -63,12 +69,12 @@ func WriteSARIF(w io.Writer, inv *Inventory, dir string) error {
 				if f.Provider != p.ID || f.Dev != s.Dev || !s.at(f) || s.Dev && !calls[p.ID+" "+f.File] {
 					continue
 				}
-				r := sarifResult{RuleID: sarifRule, Level: level, Message: sarifText{s.Text}, Locations: make([]sarifLoc, 1)}
+				r := sarifResult{RuleID: sarifRule, Level: level, Message: sarifText{s.Text}, Locations: make([]sarifLoc, 1), date: s.Date, file: path.Join(dir, f.File)}
 				if m := f.calledModel(); m != "" {
 					r.Message.Text = m + ": " + s.Text
 				}
 				at := &r.Locations[0].Physical
-				at.Artifact.URI = (&url.URL{Path: path.Join(dir, f.File)}).String()
+				at.Artifact.URI = (&url.URL{Path: r.file}).String()
 				at.Region.Start = max(f.Line, 1)
 				key := fmt.Sprint(at.Artifact.URI, ":", at.Region.Start, " ", r.Message.Text)
 				if !seen[key] {
@@ -78,6 +84,10 @@ func WriteSARIF(w io.Writer, inv *Inventory, dir string) error {
 			}
 		}
 	}
+	return results
+}
+
+func writeSARIF(w io.Writer, inv *Inventory, results []sarifResult) error {
 	driver := map[string]any{
 		"name":           "Diasso Scan",
 		"informationUri": "https://github.com/diasso-dev/diasso-scan",

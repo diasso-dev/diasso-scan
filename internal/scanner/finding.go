@@ -39,6 +39,7 @@ type Finding struct {
 	toEnglish bool      // call, endpoint: it goes to OpenAI's /v1/audio/translations
 	libNote   string    // model: not in the code, the default of a library's class called without one; the sentence for the note
 	liveKit   bool      // model: the default of LiveKit's openai.TTS(), which depends on the release (settleLiveKit)
+	liveVoice string    // vendor-call: the ending voice named in LiveKit's openai.TTS() (liveKitNamed)
 	voice     string    // model: the half of Mastra's OpenAIVoice it is the default of; voice-use: the half a file uses (settleVoices)
 	spring    string    // the half of Spring AI's voice models it is about, or "named" (settleSpring)
 	needUse   bool      // model: counts only if the package uses that half
