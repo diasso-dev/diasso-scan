@@ -86,7 +86,7 @@ func WriteSARIF(w io.Writer, inv *Inventory, dir string) error {
 			"name":             "ModelEndDate",
 			"shortDescription": sarifText{"AI model with an end date"},
 			"fullDescription":  sarifText{"The vendor of this model stops it on the date in the message, or already did. Calls to it fail after that."},
-			"help":             sarifText{"Change the model name to the one the vendor names as the replacement, and try it before you switch. Some settings may not work with the new model."},
+			"help":             sarifText{"Change the model name to the one the vendor names as the replacement, and try it before you switch. Some settings may not work with the new model. If the message says that it needs new code, the name alone is not enough."},
 			"helpUri":          "https://diasso.dev/model-shutdown-dates/",
 		}},
 	}

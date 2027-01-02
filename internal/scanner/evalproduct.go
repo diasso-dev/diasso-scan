@@ -56,8 +56,11 @@ func shippedEval(p string) bool {
 }
 
 // readManifest: a manifest of a normal size, else nil.
-func readManifest(p string) []byte {
-	if info, err := os.Lstat(p); err != nil || !info.Mode().IsRegular() || info.Size() > maxFileSize {
+func readManifest(p string) []byte { return readUpTo(p, maxFileSize) }
+
+// readUpTo: a regular file of at most size bytes, else nil. No links: they can lead out of the repo.
+func readUpTo(p string, size int64) []byte {
+	if info, err := os.Lstat(p); err != nil || !info.Mode().IsRegular() || info.Size() > size {
 		return nil
 	}
 	data, err := os.ReadFile(p)

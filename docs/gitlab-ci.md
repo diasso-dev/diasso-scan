@@ -1,12 +1,12 @@
 # GitLab CI
 
-This component adds a job that downloads a diasso-scan release, checks it against its `checksums.txt` and scans your checkout. Reports stay in your pipeline as a job artifact.
+This component adds a job that downloads a diasso-scan release, checks it against its `checksums.txt` and scans your checkout. The log shows the date when a vendor is about to switch off a model you call. Reports stay in your pipeline as a job artifact.
 
 It's in the [GitLab CI/CD Catalog](https://gitlab.com/explore/catalog/diasso-dev1/diasso-scan-ci). On GitLab.com, add this to `.gitlab-ci.yml`:
 
 ```yaml
 include:
-  - component: gitlab.com/diasso-dev1/diasso-scan-ci/diasso-scan@0.5.45
+  - component: gitlab.com/diasso-dev1/diasso-scan-ci/diasso-scan@0.5.46
     inputs:
       fail-on-added: true   # optional: fail an MR or a branch that adds a vendor
 ```
@@ -15,7 +15,7 @@ Self-managed GitLab can't see that catalog, so use `remote:` there. It pulls the
 
 ```yaml
 include:
-  - remote: https://raw.githubusercontent.com/diasso-dev/diasso-scan/v0.5.45/templates/diasso-scan.yml
+  - remote: https://raw.githubusercontent.com/diasso-dev/diasso-scan/v0.5.46/templates/diasso-scan.yml
     inputs:
       fail-on-added: true   # optional: fail an MR or a branch that adds a vendor
 ```
@@ -41,7 +41,7 @@ Now it compares with the MR's own target branch. If your other jobs only run in 
 
 | Input | Default | What it does |
 |---|---|---|
-| `version` | `0.5.45` | diasso-scan release to run. |
+| `version` | `0.5.46` | diasso-scan release to run. |
 | `path` | `.` | Folder to scan, relative to the checkout. |
 | `baseline` | none | Repo path of a committed `ai-subprocessors.json`. Without it, the job scans the target branch and compares with that. |
 | `fail-on-added` | `false` | Fail the job when the MR or branch adds a vendor. |

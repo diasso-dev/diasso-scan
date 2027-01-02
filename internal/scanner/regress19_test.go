@@ -59,10 +59,10 @@ func TestV042R2LiteLLMRoute(t *testing.T) {
 		"app/resources/model-settings.yml": "- name: cohere_chat/command-a-03-2025\n  edit_format: diff\n",
 		"app/models.py":                    "from app.llm import litellm\n\ndef send(**kwargs):\n    return litellm.completion(**kwargs)\n",
 	}
-	inv, out := scanTree(t, files)
+	inv, _ := scanTree(t, files)
 	wantTiers(t, inv, map[string]string{"cohere": TierMentioned})
 	files["app/llm.py"] = "import litellm\n"
-	inv, out = scanTree(t, files)
+	inv, out := scanTree(t, files)
 	wantTiers(t, inv, map[string]string{"cohere": TierCalled})
 	if !strings.Contains(out, "LiteLLM sends to this provider") {
 		t.Errorf("LiteLLM route evidence not named in the report")

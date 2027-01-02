@@ -10,6 +10,7 @@ import (
 var (
 	shortNameRe   = regexp.MustCompile(`^(?:o[13]|ada|babbage|curie|davinci)$`)
 	shortModelRe  = regexp.MustCompile("(?i)(?:model(?:_?(?:id|name))?|\\bengine)[\"']?\\s*[:=(]\\s*[\"'`]?$")
+	joinedRe      = regexp.MustCompile("\\+\\s*[\"'`]?$")
 	shortInCallRe = regexp.MustCompile("(?i)\\b(?:model(?:_?(?:id|name))?|engine)[\"']?\\s*[:=(]\\s*[\"'`](o[13]|ada|babbage|curie|davinci)[\"'`]")
 )
 

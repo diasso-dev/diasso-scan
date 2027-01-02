@@ -346,7 +346,7 @@ func (w *walker) merge() *Inventory {
 				sl.fs[i].pkg = packageDir(w.root, path.Dir(sl.rel))
 			}
 		}
-		all = append(all, sl.fs...)
+		all = append(all, settleLiveKit(w.root, sl.fs)...)
 	}
 	kept := all[:0]
 	for _, f := range all {

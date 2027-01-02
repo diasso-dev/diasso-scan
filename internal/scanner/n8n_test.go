@@ -81,7 +81,7 @@ func TestN8nWorkflow(t *testing.T) {
 				}
 			}
 			for _, p := range inv.Providers {
-				if (p.Shutdowns != nil) != (p.Subprocessor && (p.ID == "openai" || p.ID == "anthropic" || p.ID == "google-gemini") && len(p.Models) > 0) {
+				if (p.Shutdowns != nil) != (p.Subprocessor && (p.ID == "openai" || p.ID == "anthropic" || p.ID == "google-gemini" || p.ID == "azure-openai" || p.ID == "bedrock") && len(p.Models) > 0) {
 					t.Errorf("%s: %s models %v have end dates %v", c.name, p.ID, p.Models, p.Shutdowns)
 				}
 			}
@@ -202,7 +202,7 @@ func TestN8nHTTPRequest(t *testing.T) {
 				}
 			}
 			id, model, _ := strings.Cut(c.want, " ")
-			if p := providerOf(inv, id); model != "" && (len(p.Shutdowns) > 0) != (id != "openrouter" && id != "azure-openai") {
+			if p := providerOf(inv, id); model != "" && (len(p.Shutdowns) > 0) != (id != "openrouter") {
 				t.Errorf("%s: end dates %v", c.name, p.Shutdowns)
 			}
 		}
@@ -232,7 +232,7 @@ func TestN8nTypedModels(t *testing.T) {
 			p := providerOf(inv, tail.id)
 			if p == nil || p.Tier != tail.tier || !slices.Equal(p.Models, want) {
 				t.Errorf("%s: %+v", tail.id, p)
-			} else if (len(p.Shutdowns) > 0) != (tail.id == "openai" && tail.tier == TierCalled) {
+			} else if (len(p.Shutdowns) > 0) != (tail.tier == TierCalled) {
 				t.Errorf("%s %s: end dates %v", tail.id, tail.tier, p.Shutdowns)
 			}
 			for _, f := range inv.Findings {

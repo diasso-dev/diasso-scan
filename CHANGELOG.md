@@ -4,6 +4,20 @@ All notable changes to Diasso Scan, called ai-inventory before v0.4.0. Versions 
 
 ## Unreleased
 
+## v0.5.46 (2027-01-02)
+
+- If you read documents with Mindee, the scan names it now. It works with the Node and Python packages, and when you call the address yourself. Thanks to TurkishTM.
+- If an agent of yours opens web pages with Anchor Browser, the scan shows it now. Thanks to TurkishTM.
+- If you call your models through Azure OpenAI, Amazon Bedrock or Vertex AI, you get end dates too now. They're the cloud's own dates, because those are often different. `gpt-4o` stops on January 14 at OpenAI, but on April 14 on Azure. `end-date` and the MCP server know them too.
+- For Phi-4 on Azure and Claude Sonnet 4.5 on Vertex AI the note also tells you which model Microsoft and Google name instead.
+- On Azure your code only has the name of your deployment. If you named it after the model, you get the date, and we ask you to check the version. With another name we can't tell.
+- Bedrock sometimes has another day in some regions. Then the note says so.
+- A default model written as `provider + "/gpt-4o"` is found now. We only looked at whole names before, so this one slipped through.
+- TwelveLabs models, `deepseek.v3.1` and `moonshotai.kimi-k2-thinking` on Bedrock are found now. We skipped those names before. The same goes for OpenAI's `gpt-image-2.6-flare`, `gpt-image-2.6-sunburst` and `gpt-realtime-translate`.
+- For some OpenAI models a new name alone gives you an error, and we didn't say so. `gpt-realtime-2.1-mini`, the replacement for `tts-1` and `gpt-4o-mini-tts`, doesn't work on `/v1/audio/speech`. For `whisper-1` OpenAI names two models, and only `gpt-transcribe` works on `/v1/audio/transcriptions`. And `gpt-3.5-turbo-instruct` ran on `/v1/completions`, where `gpt-5.6-terra` doesn't. The note tells you now.
+- If your LiveKit agent speaks with `openai.TTS()` and you never picked a model, you get `gpt-4o-mini-tts` up to release 1.9.7 of their OpenAI plugin. That one stops on January 6. The scan shows you the line now, when your lock file or requirements keep you on such a release. From 1.9.8 on LiveKit uses a newer model, so updating is enough. If nothing in your repo says which release you have, we say nothing.
+- When the weekly check can't download our newest dates, it uses the ones in the release. That's a warning on the run now, so you see it. It was only a line in the log.
+
 ## v0.5.45 (2027-01-01)
 
 - If you look at the Security tab on GitHub, your ending models can be there too now. Use `sarif: "true"` in the Action, or `--sarif` if you run the scan on your own, and then upload the file. I added the whole job to the docs so you can just copy it.

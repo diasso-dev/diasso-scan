@@ -7,7 +7,7 @@ import (
 
 // LiveKit Agents' OpenAI plugin: openai.TTS(), openai.LLM(), openai.STT() on
 // "from livekit.plugins import openai". A call without a model gets no model
-// here: the defaults changed between releases (TTS tts-1 -> gpt-4o-mini-tts,
+// here, but for TTS (livekitvoice.go): the defaults changed between releases (TTS tts-1 -> gpt-4o-mini-tts,
 // STT whisper-1 -> gpt-4o-mini-transcribe, LLM gpt-4o -> gpt-4.1; read in
 // livekit-plugins-openai 0.10.0 to 1.9.7, 2026-12-30).
 
@@ -71,6 +71,9 @@ func (l *lineScan) liveKitCall(c sdkUse) {
 	}
 	if v.Provider == "openai" {
 		v.defEP = "openai" // OPENAI_BASE_URL moves it
+		if cls == "TTS" && with == "" {
+			l.liveKitSpeech(c)
+		}
 	}
 	if !l.vseen[v.Provider] {
 		l.vseen[v.Provider] = true

@@ -5,7 +5,7 @@
   "files_scanned": 5,
   "code_files_analysed": 3,
   "files_skipped_by_type": 0,
-  "rules_version": 50,
+  "rules_version": 51,
   "providers": [
     {
       "id": "azure-openai",
@@ -18,6 +18,17 @@
       ],
       "models": [
         "gpt-4o"
+      ],
+      "model_shutdowns": [
+        {
+          "models": [
+            "gpt-4o"
+          ],
+          "date": "2027-04-14",
+          "replacement": "gpt-6-luna (regional deployments: gpt-5.1)",
+          "source": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule",
+          "text": "Microsoft stops serving gpt-4o on the Azure OpenAI and Foundry API on 2027-04-14. Microsoft names gpt-6-luna (regional deployments: gpt-5.1) as the replacement. On Azure this is the name of a deployment, so check which model and version it runs. Version 2024-05-13 already stops on 2027-01-14. Source: https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule (read 2027-01-01)."
+        }
       ],
       "regions": [],
       "endpoints": [
@@ -41,6 +52,17 @@
       ],
       "models": [
         "gemini-2.0-flash"
+      ],
+      "model_shutdowns": [
+        {
+          "models": [
+            "gemini-2.0-flash"
+          ],
+          "date": "2026-06-01",
+          "replacement": "gemini-3.5-flash-lite",
+          "source": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
+          "text": "Google stops serving gemini-2.0-flash on the Vertex AI API on 2026-06-01. Google names gemini-3.5-flash-lite as the replacement. Source: https://docs.cloud.google.com/gemini/platform/models/model-versions (read 2027-01-01)."
+        }
       ],
       "regions": [
         "europe-west4"

@@ -286,7 +286,7 @@ runs:
         dates="$RUNNER_TEMP/diasso-dates.json"
         if ! curl -fsS --proto '=https' --max-time 20 --max-filesize 2000000 -A diasso-scan-action -o "$dates" https://diasso.dev/model-shutdown-dates/dates.json 2> /dev/null ||
            ! jq -e '.models | type == "array"' "$dates" > /dev/null 2>&1; then
-          echo "::notice::watch: could not read the newest dates, using the ones in this version."
+          echo "::warning::watch: could not read the newest dates, using the ones in this version."
           echo '{"models":[]}' > "$dates"
         fi
         # The scanner's own sentence, and for a model it has no date for (or another one) the newest list.

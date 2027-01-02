@@ -1,6 +1,6 @@
 # Use Diasso Scan from an AI agent
 
-`diasso-scan mcp` runs the scanner as an MCP server over stdio. A coding agent can use it to answer "which AI vendors and models does this repo use?" or "where do we call an LLM?", with the file and line for each. It can also draft an AI subprocessor list and the AI section of a security questionnaire.
+`diasso-scan mcp` runs the scanner as an MCP server over stdio. A coding agent can ask it "is any AI model in this repo about to be shut off?" and gets the date, with the file and line. It also answers "which AI vendors and models does this repo use?" and "where do we call an LLM?". It can also draft an AI subprocessor list and the AI section of a security questionnaire.
 
 The server reads files only. It never runs the scanned code, calls a vendor or opens a network connection, and it writes nothing to disk.
 

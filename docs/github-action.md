@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: diasso-dev/diasso-scan@v0.5.45
+      - uses: diasso-dev/diasso-scan@v0.5.46
         with:
           fail-on-added: "true"   # optional: fail a PR that adds a vendor
 ```
@@ -67,7 +67,7 @@ jobs:
 
 Run the Action once a week with `watch: "true"`. The [README has the whole file](../README.md#github-action-hear-about-it-before-a-model-stops). It opens an issue when product code calls a model that has an end date, and a new date adds a comment to it. Close the issue if you don't want to fix it, and you only hear from it again when there's a new date.
 
-It reads the model name from your code. If the name comes from a database or a secret, it can't know. Azure OpenAI, Bedrock and Vertex AI set their own dates, so those calls aren't in it. Pull requests are skipped.
+It reads the model name from your code. If the name comes from a database or a secret, it can't know. Azure OpenAI, Bedrock and Vertex AI set their own dates, and a call there gets that one. On Azure your code has the name of a deployment, so we can only give a date if you named it after the model. Pull requests are skipped.
 
 GitHub turns off scheduled jobs in a public repo after 60 days without a commit.
 
@@ -91,7 +91,7 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@v7
-      - uses: diasso-dev/diasso-scan@v0.5.45
+      - uses: diasso-dev/diasso-scan@v0.5.46
         id: scan
         with:
           sarif: "true"
@@ -115,7 +115,7 @@ Set `comment: "true"` and the Action also puts the new vendors in a PR comment. 
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: diasso-dev/diasso-scan@v0.5.45
+      - uses: diasso-dev/diasso-scan@v0.5.46
         with:
           comment: "true"
 ```

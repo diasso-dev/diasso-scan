@@ -28,7 +28,7 @@ func TestShutdownOutsideProduct(t *testing.T) {
 		{"named in one script, called in another", map[string]string{"scripts/a.py": "NAMES = [\"gpt-4o\"]\n", "scripts/b.py": py("gpt-6-luna")}, nil, "", ""},
 		{"five files: three named", map[string]string{"scripts/a.py": py("gpt-4o"), "scripts/b.py": py("gpt-4o-mini"), "scripts/c.py": py("gpt-4.1"), "scripts/d.py": py("gpt-4.1-mini"), "scripts/e.py": py("gpt-4o-2024-08-06")}, []string{" and 2 more."}, "", TierMentioned},
 		{"live model", map[string]string{"scripts/a.py": py("gpt-6-luna")}, nil, "", TierMentioned},
-		{"azure sets its own dates", map[string]string{"scripts/a.py": "from openai import AzureOpenAI\nc = AzureOpenAI(azure_endpoint=\"https://x.openai.azure.com\")\nr = c.chat.completions.create(model=\"gpt-4o\", messages=m)\n"}, nil, "", ""},
+		{"azure sets its own dates", map[string]string{"scripts/a.py": "from openai import AzureOpenAI\nc = AzureOpenAI(azure_endpoint=\"https://x.openai.azure.com\")\nr = c.chat.completions.create(model=\"gpt-4o\", messages=m)\n"}, []string{"on the Azure OpenAI and Foundry API on 2027-04-14."}, "on the OpenAI API", ""},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			inv, _ := scanTree(t, c.files)

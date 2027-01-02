@@ -2,7 +2,7 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:c1a565d4-35bf-5ed1-b42f-5c7479456bbe",
+  "serialNumber": "urn:uuid:16623e60-a778-5f45-87c6-f13dcb25a3c7",
   "version": 1,
   "metadata": {
     "timestamp": "1970-01-01T00:00:00Z",
@@ -28,7 +28,7 @@
     "properties": [
       {
         "name": "diasso:rules-version",
-        "value": "50"
+        "value": "51"
       }
     ]
   },
@@ -424,6 +424,10 @@
         {
           "name": "diasso:region",
           "value": "eu-west-1"
+        },
+        {
+          "name": "diasso:model_shutdown",
+          "value": "eu.anthropic.claude-3-haiku-20240307-v1:0 2026-09-10 https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html"
         },
         {
           "name": "diasso:evidence",

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"maps"
 	"os"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -29,8 +30,8 @@ type shutdownRow struct {
 // shutdownsRead is the day every page below was read. A later date can still move, so the text never says "stopped" for one.
 const shutdownsRead = "2027-01-01"
 
-// shutdownVendors is keyed by provider id: only calls to the vendor's own API. Azure OpenAI, Bedrock, Vertex AI and
-// the gateways set their own dates, so they have no entry. Together, Groq, Cerebras and Fireworks do have one: they host other makers' models. Ids are exactly the ones each page lists, less OpenAI's and Mistral's agents, the "-completions" and "ft-" names, and those stopped before September 2024.
+// shutdownVendors is keyed by provider id: only calls to that vendor's API. Azure, Bedrock and Vertex AI set their own dates
+// for other makers' models, so they have their own rows. The gateways have no entry. Together, Groq, Cerebras and Fireworks do have one: they host other makers' models. Ids are exactly the ones each page lists, less OpenAI's and Mistral's agents, the "-completions" and "ft-" names, and those stopped before September 2024.
 // ponytail: a hand-kept table; read the four pages again before a release and move shutdownsRead.
 var shutdownVendors = map[string]struct {
 	company, api, source string
@@ -370,7 +371,163 @@ var shutdownVendors = map[string]struct {
 		{"2027-02-01", "assemblyai-stt-3-7-realtime-agent", "universal-3-5-pro", true},
 		{"2027-02-01", "assemblyai-stt-3-7", "universal-3-pro", true},
 	}},
+	// Bedrock: models it launched before September 7, 2026. Newer ones have their day on their own model card, none had one yet
+	// when this was read. Days go by region: the row has the one of most regions, bedrockRegions the others. Left out:
+	// marengo-embed-3-0, which only goes in Seoul. Two names for one model: the second is the one on bedrock-mantle.
+	"bedrock": {"Amazon", "Amazon Bedrock API", "https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html", []shutdownRow{
+		{"2027-05-23", "", "anthropic.claude-opus-4-5-20251101-v1:0", false},
+		{"2027-05-09", "", "stability.sd3-5-large-v1:0 stability.stable-conservative-upscale-v1:0 stability.stable-image-control-sketch-v1:0 stability.stable-image-control-structure-v1:0 stability.stable-image-core-v1:1 stability.stable-creative-upscale-v1:0 stability.stable-image-erase-object-v1:0 stability.stable-fast-upscale-v1:0 stability.stable-image-inpaint-v1:0 stability.stable-outpaint-v1:0 stability.stable-image-remove-background-v1:0 stability.stable-image-search-recolor-v1:0 stability.stable-image-search-replace-v1:0 stability.stable-image-style-guide-v1:0 stability.stable-style-transfer-v1:0 stability.stable-image-ultra-v1:1", false},
+		{"2027-04-08", "", "anthropic.claude-sonnet-4-5-20250929-v1:0", false},
+		{"2027-03-30", "", "deepseek.r1-v1:0 deepseek.v3-v1:0 deepseek.v3.1 google.gemma-3-12b-it google.gemma-3-27b-it google.gemma-3-4b-it meta.llama3-70b-instruct-v1:0 meta.llama3-8b-instruct-v1:0 meta.llama3-1-70b-instruct-v1:0 meta.llama3-1-8b-instruct-v1:0 meta.llama3-3-70b-instruct-v1:0 meta.llama4-maverick-17b-instruct-v1:0 meta.llama4-scout-17b-instruct-v1:0 minimax.minimax-m2 minimax.minimax-m2.1 mistral.devstral-2-123b mistral.mistral-7b-instruct-v0:2 mistral.mixtral-8x7b-instruct-v0:1 mistral.voxtral-mini-3b-2507 mistral.voxtral-small-24b-2507 moonshot.kimi-k2-thinking moonshotai.kimi-k2-thinking nvidia.nemotron-nano-12b-v2 nvidia.nemotron-nano-9b-v2 qwen.qwen3-coder-30b-a3b-v1:0 qwen.qwen3-coder-30b-a3b-instruct qwen.qwen3-coder-480b-a35b-v1:0 qwen.qwen3-coder-480b-a35b-instruct zai.glm-4.7 zai.glm-4.7-flash", false},
+		{"2027-03-22", "", "twelvelabs.pegasus-1-2-v1:0", false},
+		{"2027-03-21", "", "writer.palmyra-x5-v1:0", false},
+		{"2027-03-09", "", "writer.palmyra-x4-v1:0", false},
+		{"2027-01-08", "", "anthropic.claude-opus-4-1-20250805-v1:0", false},
+		{"2026-11-30", "", "twelvelabs.marengo-embed-2-7-v1:0", false},
+		{"2026-11-26", "", "ai21.jamba-1-5-large-v1:0 ai21.jamba-1-5-mini-v1:0", false},
+		{"2026-11-13", "", "anthropic.claude-3-sonnet-20240229-v1:0 anthropic.claude-3-5-sonnet-20240620-v1:0 anthropic.claude-3-5-sonnet-20241022-v2:0 anthropic.claude-3-7-sonnet-20250219-v1:0", false},
+		{"2026-10-14", "", "anthropic.claude-sonnet-4-20250514-v1:0", false},
+		{"2026-09-30", "", "amazon.nova-canvas-v1:0 amazon.nova-reel-v1:0 amazon.nova-reel-v1:1", false},
+		{"2026-09-14", "", "amazon.nova-sonic-v1:0", false},
+		{"2026-09-10", "", "anthropic.claude-3-haiku-20240307-v1:0", false},
+		{"2026-08-19", "", "cohere.command-r-v1:0 cohere.command-r-plus-v1:0", false},
+		{"2026-07-07", "", "meta.llama3-1-405b-instruct-v1:0 meta.llama3-2-11b-instruct-v1:0 meta.llama3-2-1b-instruct-v1:0 meta.llama3-2-3b-instruct-v1:0 meta.llama3-2-90b-instruct-v1:0", false},
+	}},
+	// Azure: the last day of any version, azureVersions has the earlier ones. Left out: days in 2028, previews without a named
+	// replacement (their day is a "not sooner than"), gpt-chat-latest and model-router (they move on by themselves), and
+	// Microsoft's, Nixtla's and NTT's own models. Fine-tuned models have later days.
+	"azure-openai": {"Microsoft", "Azure OpenAI and Foundry API", "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule", []shutdownRow{
+		{"2027-11-09", "", "gpt-realtime-translate gpt-realtime-whisper", false},
+		{"2027-11-04", "", "gpt-image-2.6-flare gpt-image-2.6-sunburst Kimi-K3.1-Pro", false},
+		{"2027-11-02", "DeepSeek-V4.1-Flash", "DeepSeek-V3.2", false},
+		{"2027-11-01", "DeepSeek-V4-Pro", "DeepSeek-V3.2-Speciale", false},
+		{"2027-10-26", "", "gpt-5.5 gpt-6.1-terra", false},
+		{"2027-10-05", "", "grok-4.7", false},
+		{"2027-10-01", "", "mistral-ocr-4-0", false},
+		{"2027-09-21", "", "gpt-5.4-mini gpt-5.4-nano", false},
+		{"2027-09-15", "", "gpt-oss-120b", false},
+		{"2027-09-14", "Cohere-rerank-v5-fast", "Cohere-rerank-v4.0-fast", false},
+		{"2027-09-14", "Cohere-rerank-v5-pro", "Cohere-rerank-v4.0-pro", false},
+		{"2027-09-09", "", "gpt-image-2.5-flare gpt-image-2.5-sunburst", false},
+		{"2027-09-07", "", "gpt-5.4-pro", false},
+		{"2027-09-02", "", "gpt-5.4", false},
+		{"2027-09-01", "", "claude-opus-4-8", false},
+		{"2027-08-24", "", "gpt-5.3-codex gpt-audio-1.5", false},
+		{"2027-08-10", "", "Cohere-Embed-V5-Fast Cohere-Embed-V5-Pro Cohere-rerank-v5-fast Cohere-rerank-v5-pro", false},
+		{"2027-07-13", "", "gpt-5-mini gpt-5.1 gpt-5.2-codex", false},
+		{"2027-07-08", "", "claude-opus-5", false},
+		{"2027-06-30", "", "claude-sonnet-5", false},
+		{"2027-06-15", "gpt-transcribe or gpt-live-transcribe", "gpt-4o-mini-transcribe", false},
+		{"2027-06-15", "its own voices, like MAI-Voice-2.1,", "gpt-4o-mini-tts", false},
+		{"2027-06-15", "gpt-audio-1.5", "gpt-audio-mini", false},
+		{"2027-06-15", "gpt-realtime-2.1-mini", "gpt-realtime-mini", false},
+		{"2027-06-08", "", "gpt-5.2", false},
+		{"2027-06-01", "Cohere-embed-v5-fast or Cohere-embed-v5-pro", "embed-v-4-0", false},
+		{"2027-05-19", "", "grok-4-1-fast-non-reasoning grok-4-1-fast-reasoning", false},
+		{"2027-05-18", "", "gpt-5.1-codex-max", false},
+		{"2027-05-15", "", "gpt-5.1-codex gpt-5.1-codex-mini", false},
+		{"2027-04-15", "its own models, like MAI-Transcribe-2.5,", "gpt-4o-transcribe-diarize", false},
+		{"2027-04-14", "gpt-6-luna (regional deployments: gpt-5.1)", "gpt-4o", false},
+		{"2027-04-14", "gpt-6-luna (regional deployments: gpt-5-mini)", "gpt-4o-mini gpt-4.1-mini", false},
+		{"2027-04-14", "", "gpt-4.1 gpt-4.1-nano", false},
+		{"2027-04-07", "", "gpt-5-pro", false},
+		{"2027-04-06", "", "claude-opus-4-7", false},
+		{"2027-04-06", "gpt-audio-1.5", "gpt-audio-mini-2025-10-06", false},
+		{"2027-04-06", "gpt-realtime-2.1-mini", "gpt-realtime-mini-2025-10-06", false},
+		{"2027-03-17", "", "gpt-5-codex", false},
+		{"2027-03-02", "gpt-audio-1.5", "gpt-audio", false},
+		{"2027-03-02", "gpt-realtime-2.1", "gpt-realtime", false},
+		{"2027-03-01", "gpt-image-2.6-flare", "gpt-image-1-mini gpt-image-1.5", false},
+		{"2027-03-01", "gpt-image-2.6-flare or gpt-image-2.6-sunburst", "gpt-image-2", false},
+		{"2027-02-26", "gpt-transcribe or gpt-live-transcribe", "gpt-4o-transcribe whisper", false},
+		{"2027-02-22", "claude-opus-5-5", "claude-opus-4-5", false},
+		{"2027-02-15", "Cohere-embed-v5-fast or Cohere-embed-v5-pro", "Cohere-embed-v3-english Cohere-embed-v3-multilingual", false},
+		{"2027-02-15", "mistral-large-4-latest", "Codestral-2501", false},
+		{"2027-02-15", "mistral-ocr-4-0", "mistral-document-ai-2512", false},
+		{"2027-02-15", "mistralai-mistral-small-4-119b-2603", "mistral-small-2503", false},
+		{"2027-02-15", "Command A+ from the Hugging Face collection", "cohere-command-a", false},
+		{"2027-02-09", "", "gpt-5 gpt-5-nano", false},
+		{"2027-02-03", "", "Llama-3.3-70B-Instruct Llama-4-Maverick-17B-128E-Instruct-FP8 Llama-4-Scout-17B-16E-Instruct grok-4 grok-code-fast-1", false},
+		{"2027-01-20", "gpt-transcribe or gpt-live-transcribe", "gpt-4o-mini-transcribe-2025-03-20", false},
+		{"2027-01-20", "its own voices, like MAI-Voice-2.1,", "gpt-4o-mini-tts-2025-03-20 tts tts-hd", false},
+		{"2027-01-20", "gpt-realtime-2.1", "gpt-realtime-2", false},
+		{"2027-01-20", "", "FLUX.2-flex FLUX.2-pro", false},
+		{"2027-01-17", "microsoft--phi-4 on Foundry Managed Compute", "Phi-4 Phi-4-mini-instruct Phi-4-mini-reasoning Phi-4-multimodal-instruct Phi-4-reasoning", false},
+		{"2027-01-14", "gpt-5.1", "gpt-4o-2024-05-13", false},
+		{"2027-01-05", "", "FLUX-1.1-pro FLUX.1-Kontext-pro", false},
+		{"2026-12-09", "mistral-medium-3-5", "mistral-medium-2505", false},
+		{"2026-12-09", "ministral-ministral-4b-instruct", "Ministral-3B", false},
+		{"2026-11-30", "claude-sonnet-5-5", "claude-sonnet-4-5", false},
+		{"2026-11-19", "gpt-5.6-sol", "o1 o1-pro o3 o3-pro o3-deep-research", false},
+		{"2026-11-19", "gpt-5.6-terra", "o3-mini o4-mini", false},
+		{"2026-11-17", "", "codex-mini", false},
+		{"2026-10-16", "Command A+ from the Hugging Face collection", "Cohere-command-a-plus-05-2026", false},
+	}},
+	// Vertex AI: two pages, the one for Claude and Jamba is in shutdowns(). Left out: days with "or later" behind them. Gemini 2.5
+	// is still in the list of available models on December 25, after its day, so the text only says that the day has passed.
+	// The Claude ids in code have their day behind an @.
+	"google-vertex": {"Google", "Vertex AI API", "https://docs.cloud.google.com/gemini/platform/models/model-versions", []shutdownRow{
+		{"2027-04-01", "", "text-embedding-005 text-embedding-004 text-multilingual-embedding-002 multimodalembedding@001", false},
+		{"2027-03-31", "gemini-3.8-live", "gemini-live-2.5-flash-native-audio", false},
+		{"2027-03-15", "gemini-3.1-flash-lite-image", "gemini-2.5-flash-image", false},
+		{"2027-01-28", "gemini-4-hydrogen", "gemini-3.7-flash gemini-3.6-flash", false},
+		{"2027-01-22", "", "claude-opus-4-5", false},
+		{"2026-12-08", "Claude Sonnet 4.6", "claude-sonnet-4-5", false},
+		{"2026-10-20", "gemini-3.8-flash or gemini-3.5-flash", "gemini-2.5-pro", false},
+		{"2026-10-20", "gemini-3.8-flash or gemini-3.5-flash-lite", "gemini-2.5-flash", false},
+		{"2026-10-20", "gemini-3.8-flash, gemini-3.5-flash-lite or Gemma 4", "gemini-2.5-flash-lite", false},
+		{"2026-08-23", "", "claude-3-haiku", false},
+		{"2026-07-05", "", "claude-3-5-haiku", false},
+		{"2026-06-30", "veo-3.1-generate-001", "veo-3.0-generate-001 veo-2.0-generate-001", false},
+		{"2026-06-30", "veo-3.1-fast-generate-001", "veo-3.0-fast-generate-001", false},
+		{"2026-06-30", "", "imagen-4.0-generate-001 imagen-4.0-ultra-generate-001 imagen-3.0-generate-002 imagen-3.0-generate-001 imagegeneration@006 imagegeneration@005 imagegeneration@004 imagegeneration@003 imagegeneration@002", false},
+		{"2026-06-01", "gemini-3.5-flash-lite", "gemini-2.0-flash gemini-2.0-flash-lite", false},
+		{"2026-05-11", "", "claude-3-7-sonnet", false},
+		{"2026-02-27", "", "jamba-1.5-large jamba-1.5-mini", false},
+		{"2026-02-19", "", "claude-3-5-sonnet-v2 claude-3-5-sonnet", false},
+		{"2025-09-24", "", "gemini-1.5-pro-002 gemini-1.5-flash-002", false},
+		{"2025-08-01", "", "claude-3-opus", false},
+		{"2025-05-24", "", "gemini-1.5-pro-001 gemini-1.5-flash-001", false},
+		{"2025-05-24", "gemini-embedding-001", "textembedding-gecko@003 textembedding-gecko-multilingual@001", false},
+		{"2025-04-21", "", "gemini-1.0-pro-001 gemini-1.0-pro-002 gemini-1.0-pro-vision-001 text-bison chat-bison code-gecko", false},
+		{"2025-04-21", "gemini-embedding-001", "textembedding-gecko@002 textembedding-gecko@001", false},
+	}},
 }
+
+// bedrockRegions: what the page says about other regions, for the ids where that differs.
+var bedrockRegions = map[string]string{
+	"anthropic.claude-sonnet-4-5-20250929-v1:0": "GovCloud has until 2027-04-27.",
+	"meta.llama3-70b-instruct-v1:0":             "GovCloud has until 2027-05-09.",
+	"meta.llama3-8b-instruct-v1:0":              "GovCloud has until 2027-05-09.",
+	"anthropic.claude-3-haiku-20240307-v1:0":    "It ran until 2026-11-13 in ap-northeast-2, ap-south-1, ap-southeast-1, eu-central-2 and sa-east-1, and until 2026-11-27 in ca-central-1.",
+	"anthropic.claude-3-sonnet-20240229-v1:0":   "That is for ap-south-1, ap-southeast-1, eu-west-2 and sa-east-1. It ran until 2026-11-27 in ca-central-1, and the page has no day for other regions.",
+	"anthropic.claude-3-5-sonnet-20240620-v1:0": "That is for ap-northeast-2, ap-south-1 and ap-southeast-1. The page has no day for other regions.",
+	"anthropic.claude-3-5-sonnet-20241022-v2:0": "That is for ap-northeast-2, ap-south-1 and ap-southeast-1. The page has no day for other regions.",
+	"anthropic.claude-3-7-sonnet-20250219-v1:0": "That is for ap-south-1 and eu-west-2. The page has no day for other regions.",
+}
+
+// azureVersions: an older version of the model that goes before the day in the table.
+var azureVersions = map[string]string{
+	"gpt-4o":                 "Version 2024-05-13 already stops on 2027-01-14.",
+	"gpt-4o-mini-transcribe": "Version 2025-03-20 already stops on 2027-01-20.",
+	"gpt-4o-mini-tts":        "Version 2025-03-20 already stops on 2027-01-20.",
+	"gpt-audio-mini":         "Version 2025-10-06 already stops on 2027-04-06.",
+	"gpt-realtime-mini":      "Version 2025-10-06 already stops on 2027-04-06.",
+}
+
+const vertexPartners = "https://docs.cloud.google.com/gemini/platform/models/deprecations/partner-models"
+
+// cloudWords: Azure's model names that are everyday words in code. Only end-date knows them, a scan never reports one.
+var cloudWords = []string{"whisper", "tts", "tts-hd"}
+
+// clouds sell other makers' models under their own dates.
+var clouds = []string{"azure-openai", "bedrock", "google-vertex"}
+
+var (
+	bedrockGeoRe = regexp.MustCompile(`^(?:us|eu|apac|global|us-gov|au|ca|jp)\.`)
+	bedrockCtxRe = regexp.MustCompile(`(:\d+):\d+k$`) // "...-v1:0:200k", the same model with its context size
+	dayEndRe     = regexp.MustCompile(`-20\d\d-\d\d-\d\d$`)
+)
 
 // rowSource: the page of a row, by its first model, when it isn't the vendor's main one.
 var rowSource = map[string]string{
@@ -432,6 +589,20 @@ func hostedID(host, m string) string {
 			return "" // a bare name is no id at Fireworks
 		}
 		return own
+	case "bedrock": // "bedrock/us.anthropic...", "bedrock/converse/...", an ARN
+		return bedrockCtxRe.ReplaceAllString(bedrockGeoRe.ReplaceAllString(m[strings.LastIndex(m, "/")+1:], ""), "$1")
+	case "azure-openai": // a deployment is often named after the model and its version
+		id := m[strings.LastIndexAny(m, "/:")+1:]
+		if !endedAt(host, id) {
+			id = dayEndRe.ReplaceAllString(id, "")
+		}
+		return id
+	case "google-vertex": // claude-opus-4-5@20251101
+		id := m[strings.LastIndexAny(m, "/:")+1:]
+		if strings.HasPrefix(id, "claude-") {
+			id, _, _ = strings.Cut(id, "@")
+		}
+		return id
 	}
 	return m
 }
@@ -454,6 +625,16 @@ var stoppingModels = func() map[string]string {
 		for _, r := range shutdownVendors[host].rows {
 			for _, id := range strings.Fields(r.models) {
 				m[id] = host
+			}
+		}
+	}
+	for _, host := range []string{"azure-openai", "google-vertex"} { // only what no pattern knows. Bedrock's ids have their own.
+		for _, r := range shutdownVendors[host].rows {
+			for _, id := range strings.Fields(r.models) {
+				known := slices.ContainsFunc(families, func(fm family) bool { return fm.re.MatchString(id) })
+				if !known && catalogModels[id] == "" && !shortNameRe.MatchString(id) && !contains(cloudWords, id) {
+					m[id] = host
+				}
 			}
 		}
 	}
@@ -484,6 +665,22 @@ var now = func() time.Time {
 	return time.Now()
 }
 
+// otherEndpoint: OpenAI's models whose replacement doesn't run where the old one did, so a new name alone gives an error.
+// From the endpoint table on each new model's page and the text-to-speech guide, read 2027-01-01.
+var otherEndpoint = func() map[string]string {
+	m := map[string]string{}
+	for ids, t := range map[string]string{
+		"tts-1 tts-1-hd gpt-4o-mini-tts gpt-4o-mini-tts-2025-03-20 gpt-4o-mini-tts-2025-12-15":                           "It doesn't work on /v1/audio/speech, so changing the name is not enough: you need new code for the Realtime API.",
+		"whisper-1 gpt-4o-transcribe gpt-4o-mini-transcribe gpt-4o-mini-transcribe-2025-12-15 gpt-4o-transcribe-diarize": "Of the two, only gpt-transcribe works on /v1/audio/transcriptions.",
+		"gpt-3.5-turbo-instruct babbage-002 davinci-002":                                                                 "It doesn't work on /v1/completions, so changing the name is not enough: you need new code for the Responses or Chat Completions API.",
+	} {
+		for _, id := range strings.Fields(ids) {
+			m[id] = t
+		}
+	}
+	return m
+}()
+
 // shutdowns lists what the vendor's page says about these model ids, one entry per row of the table.
 func shutdowns(provider string, models []string) []Shutdown {
 	v, read := shutdownVendors[provider], shutdownsRead
@@ -492,11 +689,11 @@ func shutdowns(provider string, models []string) []Shutdown {
 	}
 	var out []Shutdown
 	for _, r := range v.rows {
-		s := Shutdown{Date: r.date, Replacement: r.replacement, Source: v.source, Rerouted: r.rerouted}
+		s := Shutdown{Date: r.date, Replacement: strings.TrimRight(r.replacement, ","), Source: v.source, Rerouted: r.rerouted}
 		for _, m := range models {
 			id := m[strings.LastIndexAny(m, "/:")+1:] // "openai/gpt-4o", "models/gemini-2.5-pro"
 			switch provider {
-			case "together", "groq", "fireworks":
+			case "together", "groq", "fireworks", "bedrock", "azure-openai", "google-vertex":
 				id = hostedID(provider, m)
 			}
 			if contains(strings.Fields(r.models), id) {
@@ -506,15 +703,23 @@ func shutdowns(provider string, models []string) []Shutdown {
 		if s.Models == nil {
 			continue
 		}
-		off, logged := geminiLog[strings.Fields(r.models)[0]]
+		first := strings.Fields(r.models)[0]
+		off, logged := geminiLog[first]
+		logged = logged && provider == "google-gemini" // Vertex AI has some of the same names
 		if logged {
 			s.Source = geminiChangelog
 		}
-		if src := rowSource[strings.Fields(r.models)[0]]; src != "" {
+		if src := rowSource[first]; src != "" && !contains(clouds, provider) {
 			s.Source = src
 		}
-		// Only the date is known: that OpenAI batch still answered on December 20 (openhack issue 80), and Mistral's page was read hours after Codestral's day. DeepSeek only announced it.
-		announced := logged && !off || provider == "openai" && r.date >= "2026-12-11" || provider == "mistral" && r.date == "2026-12-31" || provider == "deepseek"
+		partner := provider == "google-vertex" && (strings.HasPrefix(first, "claude-") || strings.HasPrefix(first, "jamba-"))
+		if partner {
+			s.Source = vertexPartners
+		}
+		// Only the date is known: that OpenAI batch still answered on December 20 (openhack issue 80), and Mistral's page was read hours after Codestral's day. DeepSeek only announced it. Microsoft's page still calls
+		// its past ones "Deprecated", and Google's says "will be shut down" for all partner models but Claude Sonnet 4.5.
+		announced := logged && !off || provider == "openai" && r.date >= "2026-12-11" || provider == "mistral" && r.date == "2026-12-31" || provider == "deepseek" ||
+			provider == "azure-openai" || provider == "google-vertex" && (r.date == "2026-10-20" || partner && first != "claude-sonnet-4-5")
 		what, passed, early := strings.Join(s.Models, ", ")+" on the "+v.api, now().UTC().Format(time.DateOnly) > r.date, provider == "google-gemini" && !announced
 		switch {
 		case provider == "assemblyai":
@@ -539,6 +744,13 @@ func shutdowns(provider string, models []string) []Shutdown {
 			if provider == "mistral" { // its lifecycle page: a call to a retired model fails, or the replacement answers it
 				s.Text += " Old calls may go to that one."
 			}
+			if provider == "openai" {
+				for _, m := range s.Models {
+					if t := otherEndpoint[m[strings.LastIndexAny(m, "/:")+1:]]; t != "" && !strings.Contains(s.Text, t) {
+						s.Text += " " + t
+					}
+				}
+			}
 		}
 		if provider == "elevenlabs" && contains(s.Models, "scribe_v1") {
 			s.Text += " Its models page suggests scribe_v2 instead of the old one."
@@ -548,6 +760,21 @@ func shutdowns(provider string, models []string) []Shutdown {
 		}
 		if provider == "fireworks" {
 			s.Text += " This is only for serverless: dedicated deployments keep working."
+		}
+		switch provider {
+		case "bedrock":
+			for _, m := range s.Models {
+				if t := bedrockRegions[hostedID(provider, m)]; t != "" && !strings.Contains(s.Text, t) {
+					s.Text += " " + t
+				}
+			}
+		case "azure-openai":
+			s.Text += " On Azure this is the name of a deployment, so check which model and version it runs."
+			for _, m := range s.Models {
+				if t := azureVersions[m[strings.LastIndexAny(m, "/:")+1:]]; t != "" && !strings.Contains(s.Text, t) {
+					s.Text += " " + t
+				}
+			}
 		}
 		if provider == "cerebras" && contains(strings.Fields(r.models), "gemma-4-31b") {
 			s.Text += " This is for Shared Inference: Cerebras says it still runs this model on Dedicated Inference."

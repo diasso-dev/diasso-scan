@@ -31,11 +31,11 @@ func TestModelShutdowns(t *testing.T) {
 		{"near miss", py("gpt-4o-2024-08-07"), before, ""},
 		{"near miss 2", py("gpt-4.1-mini-long-context"), before, ""},
 		{"current model", py("gpt-6-luna"), before, ""},
-		{"azure", "from openai import AzureOpenAI\nc = AzureOpenAI(azure_endpoint=\"https://x.openai.azure.com\")\nr = c.chat.completions.create(model=\"gpt-4o\", messages=m)\n", before, ""},
+		{"azure", "from openai import AzureOpenAI\nc = AzureOpenAI(azure_endpoint=\"https://x.openai.azure.com\")\nr = c.chat.completions.create(model=\"gpt-4o\", messages=m)\n", before, "Microsoft stops serving gpt-4o on the Azure OpenAI and Foundry API on 2027-04-14."},
 		{"openrouter", "from openai import OpenAI\nc = OpenAI(base_url=\"https://openrouter.ai/api/v1\")\nr = c.chat.completions.create(model=\"openai/gpt-4o\", messages=m)\n", before, ""},
-		{"bedrock", "import boto3\nb = boto3.client(\"bedrock-runtime\")\nr = b.converse(modelId=\"us.anthropic.claude-opus-4-5-20251101-v1:0\", messages=m)\n", before, ""},
+		{"bedrock", "import boto3\nb = boto3.client(\"bedrock-runtime\")\nr = b.converse(modelId=\"us.anthropic.claude-opus-4-5-20251101-v1:0\", messages=m)\n", before, "Amazon stops serving us.anthropic.claude-opus-4-5-20251101-v1:0 on the Amazon Bedrock API on 2027-05-23."},
 		{"litellm to openai", "import litellm\nr = litellm.completion(model=\"openai/gpt-4o\", messages=m)\n", before, "OpenAI stops serving openai/gpt-4o on the OpenAI API"},
-		{"litellm to azure", "import litellm\nr = litellm.completion(model=\"azure/gpt-4o\", messages=m)\n", before, ""},
+		{"litellm to azure", "import litellm\nr = litellm.completion(model=\"azure/gpt-4o\", messages=m)\n", before, "Microsoft stops serving azure/gpt-4o on the Azure OpenAI and Foundry API on 2027-04-14."},
 		{"anthropic", claude("claude-opus-4-5"), before, "Anthropic stops serving claude-opus-4-5 on the Claude API on 2027-01-22. Anthropic names claude-opus-5-6 or claude-opus-5-5 as the replacement."},
 		{"anthropic alias", claude("claude-opus-4-1"), before, "Anthropic stopped serving claude-opus-4-1 on the Claude API on 2026-08-05."},
 		{"anthropic -latest", claude("claude-3-5-haiku-latest"), before, "Anthropic stopped serving claude-3-5-haiku-latest on the Claude API on 2026-02-19. Anthropic names claude-haiku-4-5-20251001"},
@@ -44,12 +44,17 @@ func TestModelShutdowns(t *testing.T) {
 		{"gemini 1.5", gemini("", "gemini-1.5-flash"), before, "Google stopped serving gemini-1.5-flash on the Gemini API on 2025-09-29. Source: https://ai.google.dev/gemini-api/docs/changelog (read"},
 		{"gemini 1.5, id the changelog does not name", gemini("", "gemini-1.5-pro-002"), before, ""},
 		{"gemini, long form", gemini("", "models/gemini-2.0-flash"), before, "Google stopped serving models/gemini-2.0-flash on the Gemini API on 2026-06-01."},
-		{"claude on vertex", "from anthropic import AnthropicVertex\nc = AnthropicVertex()\nr = c.messages.create(model=\"claude-opus-4-5@20251101\", max_tokens=9, messages=m)\n", before, ""},
+		{"claude on vertex", "from anthropic import AnthropicVertex\nc = AnthropicVertex()\nr = c.messages.create(model=\"claude-opus-4-5@20251101\", max_tokens=9, messages=m)\n", before, "Google stops serving claude-opus-4-5@20251101 on the Vertex AI API on 2027-01-22."},
 		{"gemini, earliest date", gemini("", "gemini-3.1-flash-lite"), before, "Google may stop serving gemini-3.1-flash-lite on the Gemini API from 2027-05-07, the earliest date it gives."},
 		{"gemini, earliest date passed", gemini("", "gemini-3.1-flash-lite"), "2027-06-01", "The earliest date Google gave for stopping gemini-3.1-flash-lite on the Gemini API, 2027-05-07, has passed."},
 		{"gemini, rerouted", gemini("", "gemini-2.5-flash"), before, "From 2026-12-01, Google answers calls to gemini-2.5-flash on the Gemini API with gemini-3.5-flash-lite."},
-		{"vertex", gemini("vertexai=True, project=\"p\"", "gemini-2.5-flash"), before, ""},
+		{"vertex", gemini("vertexai=True, project=\"p\"", "gemini-2.5-flash"), before, "Google said it would stop serving gemini-2.5-flash on the Vertex AI API on 2026-10-20, and that date has passed."},
 		{"realtime", py("gpt-realtime"), before, "OpenAI stops serving gpt-realtime on the OpenAI API on 2027-01-20. OpenAI names gpt-realtime-2.1 as the replacement."},
+		{"speech, the replacement needs other code", "from openai import OpenAI\nc = OpenAI()\nr = c.audio.speech.create(model=\"tts-1\", voice=\"alloy\", input=q)\n", before, "OpenAI names gpt-realtime-2.1-mini as the replacement. It doesn't work on /v1/audio/speech, so changing the name is not enough: you need new code for the Realtime API. Source:"},
+		{"transcription, one of the two works there", "from openai import OpenAI\nc = OpenAI()\nr = c.audio.transcriptions.create(model=\"whisper-1\", file=f)\n", before, "OpenAI names gpt-live-transcribe or gpt-transcribe as the replacement. Of the two, only gpt-transcribe works on /v1/audio/transcriptions. Source:"},
+		{"old completions, the replacement needs other code", "from openai import OpenAI\nc = OpenAI()\nr = c.completions.create(model=\"gpt-3.5-turbo-instruct\", prompt=q)\n", before, "OpenAI names gpt-5.6-terra as the replacement. It doesn't work on /v1/completions, so changing the name is not enough: you need new code for the Responses or Chat Completions API. Source:"},
+		{"chat model with the same replacement", py("gpt-3.5-turbo-1106"), before, "OpenAI names gpt-5.6-terra as the replacement. Source:"},
+		{"realtime mini, only the name changes", py("gpt-realtime-mini"), before, "OpenAI names gpt-realtime-2.1-mini as the replacement. Source:"},
 		{"audio mini", py("gpt-audio-mini"), before, "OpenAI stops serving gpt-audio-mini on the OpenAI API on 2027-01-20. OpenAI names gpt-audio-1.5 as the replacement."},
 		{"realtime, live model", py("gpt-realtime-2.1-mini"), before, ""},
 		{"imagen", gemini("", "imagen-4.0-generate-001"), before, "Google stopped serving imagen-4.0-generate-001 on the Gemini API on 2026-08-17."},
@@ -150,14 +155,14 @@ func TestShutdownTable(t *testing.T) {
 				if id == "fireworks" { // its API only takes the long form
 					lit = "accounts/fireworks/models/" + m
 				}
-				if _, ok := classifyModel(lit); !ok && !shortNameRe.MatchString(m) { // those: TestShortModelNames
+				if _, ok := classifyModel(lit); !ok && !shortNameRe.MatchString(m) && !contains(cloudWords, m) { // the short ones: TestShortModelNames
 					t.Errorf("%s: the scanner never reports %s", id, m)
 				}
 			}
 		}
 		for _, r := range v.rows {
 			for _, m := range strings.Fields(r.replacement) {
-				if seen[m] {
+				if seen[m] && !contains(clouds, id) { // a cloud gives each model its last day at launch, so every replacement has one
 					t.Errorf("%s: replacement %s is stopping too", id, m)
 				}
 			}

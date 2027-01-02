@@ -37,7 +37,7 @@ func TestCohereShutdowns(t *testing.T) {
 		{"stays, newer embed", "app/x.py", sdk + "r = co.embed(texts=t, model=\"embed-english-v3.0\")\n", ""},
 		{"aya 32b stays", "app/x.py", sdk + chat("c4ai-aya-expanse-32b"), ""},
 		{"near miss", "app/x.py", sdk + chat("command-r-v2"), ""},
-		{"bedrock", "app/x.py", "import cohere\nco = cohere.BedrockClientV2(aws_region=\"us-east-1\")\n" + chat("cohere.command-r-v1:0"), ""},
+		{"bedrock", "app/x.py", "import cohere\nco = cohere.BedrockClientV2(aws_region=\"us-east-1\")\n" + chat("cohere.command-r-v1:0"), "Amazon stopped serving cohere.command-r-v1:0 on the Amazon Bedrock API on 2026-08-19."},
 		{"openrouter", "app/x.py", openai("https://openrouter.ai/api/v1") + "r = client.chat.completions.create(model=\"cohere/command-r\", messages=m)\n", ""},
 		{"ollama has a model of that name", "app/x.py", "import ollama\nr = ollama.chat(model=\"command-r\", messages=m)\n", ""},
 		{"ollama, openai client", "app/x.py", openai("http://localhost:11434/v1") + "r = client.chat.completions.create(model=\"command-r-plus\", messages=m)\n", ""},

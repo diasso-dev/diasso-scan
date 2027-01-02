@@ -54,9 +54,10 @@ type provider struct {
 // 47 = v0.5.42,
 // 48 = v0.5.43,
 // 49 = v0.5.44,
-// 50 = v0.5.45
+// 50 = v0.5.45,
+// 51 = v0.5.46
 // (inventories before v0.2.0 carry no version).
-const RulesVersion = 50
+const RulesVersion = 51
 
 // ponytail: a static table, not a plugin system. Adding a vendor = one entry
 // here (+ a model family below if it has proprietary model ids).
@@ -616,7 +617,7 @@ var providers = []provider{
 	// which is the default base URL of every official SDK. Both spellings of the
 	// key are in their samples.
 	{ID: "mindee", Name: "Mindee", Kind: "llm",
-		Py: []string{"mindee"}, NPM: []string{"mindee"}, Env: []string{"MINDEE_API_KEY", "MINDEE_V2_API_KEY"},
+		Py: []string{"mindee"}, Pip: []string{"mindee"}, NPM: []string{"mindee"}, Env: []string{"MINDEE_API_KEY", "MINDEE_V2_API_KEY"},
 		Hosts: []string{`api\.mindee\.net`, `api-v2\.mindee\.net`}},
 }
 
@@ -1014,7 +1015,7 @@ const unk = `(?:-[a-z]{3,10})?`
 var openHosts = []string{"together", "fireworks", "openrouter", "groq", "deepinfra", "baseten", "cerebras", "siliconflow", "novita", "nvidia", "huggingface", "bedrock", "ollama", "vllm"}
 
 var families = []family{
-	{regexp.MustCompile(`^(?:gpt-\d+(?:\.\d+)?o?` + seg + unk + `|gpt-oss-\d+b|gpt-(?:realtime|audio|live)-\d(?:\.\d)?(?:-mini)?|gpt-image-\d(?:\.\d)?(?:-mini)?|chatgpt-4o-latest|o[134](?:-mini|-pro|-preview|-deep-research)(?:-high|-low|-\d{4}-\d{2}-\d{2})?|text-embedding-(?:3-small|3-large|ada-002)|dall-e-[23]|whisper-1|tts-1(?:-hd)?|(?:omni|text)-moderation-(?:latest|stable|\d{4}-\d{2}-\d{2}))$`),
+	{regexp.MustCompile(`^(?:gpt-\d+(?:\.\d+)?o?` + seg + unk + `|gpt-oss-\d+b|gpt-(?:realtime|audio|live)-\d(?:\.\d)?(?:-mini)?|gpt-image-\d(?:\.\d)?(?:-mini|-flare|-sunburst)?|gpt-realtime-(?:translate|whisper)|chatgpt-4o-latest|o[134](?:-mini|-pro|-preview|-deep-research)(?:-high|-low|-\d{4}-\d{2}-\d{2})?|text-embedding-(?:3-small|3-large|ada-002)|dall-e-[23]|whisper-1|tts-1(?:-hd)?|(?:omni|text)-moderation-(?:latest|stable|\d{4}-\d{2}-\d{2}))$`),
 		"openai", []string{"azure-openai", "openrouter", "bedrock", "openai"}, "openai"}, // gpt-oss also runs on Bedrock
 	{regexp.MustCompile(`^claude-(?:\d+(?:\.\d+)*|instant|opus|sonnet|haiku|fable)` + seg + unk + `(?:@(?:\d{8}|default))?$`), "anthropic", []string{"bedrock", "google-vertex", "openrouter", "anthropic"}, "anthropic"},
 	{regexp.MustCompile(`^(?:gemini-(?:\d+(?:\.\d+)*|pro|flash|ultra|nano|embedding|exp)` + seg + unk + `|text-embedding-00\d|text-multilingual-embedding-00\d|imagen-\d(?:\.\d)?` + seg + `)$`), "google", []string{"google-vertex", "openrouter", "google-gemini"}, "google-gemini"},
@@ -1032,12 +1033,14 @@ var families = []family{
 	// Ids only the Together list in shutdown.go knows (stoppingModels, no pattern): other hosts and local code use the same
 	// names, so they are read as models only next to a Together client.
 	{regexp.MustCompile(`^together_ai/$`), "together", []string{"together"}, ""},
-	{regexp.MustCompile(`^groq/$`), "groq", []string{"groq"}, ""},                     // the same for Groq's list
-	{regexp.MustCompile(`^cerebras/$`), "cerebras", []string{"cerebras"}, ""},         // and for Cerebras'
-	{regexp.MustCompile(`^voyage/rerank-$`), "voyage-rerank", []string{"voyage"}, ""}, // and for Voyage's rerankers: "rerank-2" alone names nobody
-	{regexp.MustCompile(`^elevenlabs/$`), "elevenlabs", []string{"elevenlabs"}, ""},   // and for ElevenLabs' list
-	{regexp.MustCompile(`^assemblyai/$`), "assemblyai", []string{"assemblyai"}, ""},   // and for AssemblyAI's
-	{regexp.MustCompile(`^mistral/glm-$`), "mistral-glm", []string{"mistral"}, ""},    // and for the GLM models Mistral hosted
+	{regexp.MustCompile(`^groq/$`), "groq", []string{"groq"}, ""},                            // the same for Groq's list
+	{regexp.MustCompile(`^cerebras/$`), "cerebras", []string{"cerebras"}, ""},                // and for Cerebras'
+	{regexp.MustCompile(`^voyage/rerank-$`), "voyage-rerank", []string{"voyage"}, ""},        // and for Voyage's rerankers: "rerank-2" alone names nobody
+	{regexp.MustCompile(`^elevenlabs/$`), "elevenlabs", []string{"elevenlabs"}, ""},          // and for ElevenLabs' list
+	{regexp.MustCompile(`^assemblyai/$`), "assemblyai", []string{"assemblyai"}, ""},          // and for AssemblyAI's
+	{regexp.MustCompile(`^azure-openai/$`), "azure-openai", []string{"azure-openai"}, ""},    // and for the names only Azure and
+	{regexp.MustCompile(`^google-vertex/$`), "google-vertex", []string{"google-vertex"}, ""}, // Vertex AI have: Phi-4, chat-bison
+	{regexp.MustCompile(`^mistral/glm-$`), "mistral-glm", []string{"mistral"}, ""},           // and for the GLM models Mistral hosted
 }
 
 // bedrockModel: "anthropic.claude-3-haiku-20240307-v1:0" or a cross-region
@@ -1045,7 +1048,7 @@ var families = []family{
 // Newer ids drop the -vN suffix ("zai.glm-4.7-flash", "openai.gpt-oss-120b-1:0");
 // those need a hyphen and a digit, so "openai.types" or "meta.description" is
 // never a model (QA F2). Claude and Nova ids dropped it too ("anthropic.claude-opus-4-7").
-var bedrockModel = regexp.MustCompile(`^(?:(us|eu|apac|global|us-gov|au|ca|jp)\.)?(?:anthropic\.claude-[\w.:-]*\d[\w.:-]*|amazon\.(?:nova|titan)-[\w.:-]*\d[\w.:-]*|(?:anthropic|amazon|meta|cohere|mistral|ai21|deepseek|qwen|openai|writer|stability)\.[\w.:-]+-v\d[\w.:-]*|(?:zai|moonshot|minimax|qwen|deepseek|openai|mistral|meta|google|nvidia)\.[a-z][\w.]*-[\w.:-]*\d[\w.:-]*)$`)
+var bedrockModel = regexp.MustCompile(`^(?:(us|eu|apac|global|us-gov|au|ca|jp)\.)?(?:anthropic\.claude-[\w.:-]*\d[\w.:-]*|amazon\.(?:nova|titan)-[\w.:-]*\d[\w.:-]*|(?:anthropic|amazon|meta|cohere|mistral|ai21|deepseek|qwen|openai|writer|stability|twelvelabs)\.[\w.:-]+-v\d[\w.:-]*|deepseek\.v3\.\d|(?:zai|moonshot|moonshotai|minimax|qwen|deepseek|openai|mistral|meta|google|nvidia)\.[a-z][\w.]*-[\w.:-]*\d[\w.:-]*)$`)
 
 // routePrefix: "<router>/<model>" ids (LiteLLM, OpenRouter, Fireworks). A prefix
 // naming a gateway attributes the model to that gateway; a vendor prefix only

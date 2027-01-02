@@ -8,18 +8,33 @@ import (
 	"time"
 )
 
-// EndDate says what the vendors' pages give for one model id, one line per vendor that lists it.
+// EndDate says what the vendors' pages give for one model id: one line per vendor that lists it, and the clouds' own
+// days behind the last one.
 func EndDate(model string) string {
-	var lines, read []string
+	var lines, cloud, read []string
 	for _, p := range slices.Sorted(maps.Keys(shutdownVendors)) {
-		read = append(read, shutdownVendors[p].company)
+		name := shutdownVendors[p].company
+		if n := map[string]string{"azure-openai": "Microsoft Azure", "bedrock": "Amazon Bedrock", "google-vertex": "Google Vertex AI"}[p]; n != "" {
+			name = n
+		}
+		read = append(read, name)
 		for _, s := range shutdowns(p, []string{model}) {
-			lines = append(lines, s.Text)
+			switch {
+			case contains(clouds, p) && p != "bedrock": // Bedrock's ids are its own, so there's no other day to ask for
+				cloud = append(cloud, s.Text)
+			default:
+				lines = append(lines, s.Text)
+			}
 		}
 	}
-	if lines == nil {
-		return fmt.Sprintf("%s: no end date known. That doesn't mean the name is right or the model is new. Lists read up to %s: %s. Azure OpenAI, Amazon Bedrock and Vertex AI set their own dates, which are not in here.",
+	switch {
+	case lines == nil && cloud == nil:
+		return fmt.Sprintf("%s: no end date known. That doesn't mean the name is right or the model is new. Lists read up to %s: %s.",
 			model, shutdownsRead, strings.Join(read, ", "))
+	case lines == nil:
+		lines = []string{strings.Join(append(cloud, "Only a cloud gives a day for this name. We know none for the maker's own API."), " ")}
+	default:
+		lines[len(lines)-1] = strings.Join(append(lines[len(lines)-1:], cloud...), " ")
 	}
 	return model + ": " + strings.Join(lines, "\n"+model+": ")
 }

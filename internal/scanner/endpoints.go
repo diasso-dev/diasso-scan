@@ -113,7 +113,7 @@ func (l *lineScan) urlSent(u *urlRead) {
 		u.sent = true // fetch(runtimeUrl(region)), with runtimeUrl returning this URL; fetch(HOSTS[name])
 	}
 	if u.canSend && !u.sent && l.kind == "go" && !csFile(l.rel) && u.id != "" && !siteRoot && !webHost(u.host) && !modelListPathRe.MatchString(u.path) && goSent(l.lines, l.i, u.at[0]) {
-		u.sent = true // u, err := url.Parse("https://..."); http.NewRequest("POST", u.String(), body)
+		u.sent = true // u, err := url.Parse("https://..."); a POST request with u.String()
 	}
 	if u.canSend && !u.sent && u.id != "" && !siteRoot && !webHost(u.host) && !modelListPathRe.MatchString(u.path) && csFile(l.rel) && csSent(l.lines, l.i, u.at[0]) {
 		u.sent = true // public string BaseUri { get; set; } = "https://..."; await PostJson(client, "https://...", body)
@@ -277,6 +277,11 @@ func (l *lineScan) stringLiterals() {
 		mf, ok := classifyModel(lit)
 		if !ok {
 			mf, ok = shortModel(lit, l.line[:litAt[li]])
+		}
+		if id, slash := strings.CutPrefix(lit, "/"); !ok && slash && joinedRe.MatchString(l.line[:litAt[li]]) { // provider + "/gpt-4o"
+			if modelFamily(id) != "" {
+				mf, ok = classifyModel(id)
+			}
 		}
 		if ok && l.readsModels() && !l.goneModel(litAt[li]) {
 			mf.File, mf.Line = l.rel, l.ln

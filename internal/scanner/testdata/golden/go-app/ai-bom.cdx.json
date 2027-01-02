@@ -2,7 +2,7 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:ef230bf4-3c38-5f3a-904f-ab20455d8e86",
+  "serialNumber": "urn:uuid:ec65918f-c89a-5fe3-a3cc-93f037c58f2b",
   "version": 1,
   "metadata": {
     "timestamp": "1970-01-01T00:00:00Z",
@@ -28,7 +28,7 @@
     "properties": [
       {
         "name": "diasso:rules-version",
-        "value": "50"
+        "value": "51"
       }
     ]
   },
@@ -267,6 +267,10 @@
           "value": "LLM API (purpose not determined from code)"
         },
         {
+          "name": "diasso:model_shutdown",
+          "value": "gpt-4o 2027-04-14 https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule"
+        },
+        {
           "name": "diasso:evidence",
           "value": "azure.go:5 endpoint: contoso-eu.openai.azure.com"
         },
@@ -303,6 +307,10 @@
         {
           "name": "diasso:region",
           "value": "europe-west4"
+        },
+        {
+          "name": "diasso:model_shutdown",
+          "value": "gemini-2.0-flash 2026-06-01 https://docs.cloud.google.com/gemini/platform/models/model-versions"
         },
         {
           "name": "diasso:evidence",
