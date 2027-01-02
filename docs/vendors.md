@@ -101,6 +101,7 @@ This table is generated from the rule table in `internal/scanner/rules.go`, and 
 | ModelBest (MiniCPM API) | Model, speech and document APIs |
 | ModelScope API-Inference (Alibaba) | Model, speech and document APIs |
 | Moonshot AI (Kimi) | Model, speech and document APIs |
+| Murf | Model, speech and document APIs |
 | Nebius AI Studio | Model, speech and document APIs |
 | NetMind | Model, speech and document APIs |
 | Nomic | Model, speech and document APIs |
