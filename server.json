@@ -2,17 +2,17 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.diasso-dev/diasso-scan",
   "title": "Diasso Scan",
-  "description": "Which AI vendors and models does this repo use? Lists each with its file and line. Runs locally.",
+  "description": "Finds the AI models in your code that get shut off, with the file and line. Lists AI vendors too.",
   "repository": {
     "url": "https://github.com/diasso-dev/diasso-scan",
     "source": "github"
   },
-  "version": "0.5.46",
+  "version": "0.5.47",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "diasso-scan",
-      "version": "0.5.46",
+      "version": "0.5.47",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
@@ -26,7 +26,7 @@
     },
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/diasso-dev/diasso-scan/releases/download/v0.5.46/diasso-scan-0.5.46.mcpb",
+      "identifier": "https://github.com/diasso-dev/diasso-scan/releases/download/v0.5.47/diasso-scan-0.5.47.mcpb",
       "fileSha256": "0000000000000000000000000000000000000000000000000000000000000000",
       "transport": {
         "type": "stdio"

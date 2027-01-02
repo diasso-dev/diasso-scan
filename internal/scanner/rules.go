@@ -55,9 +55,10 @@ type provider struct {
 // 48 = v0.5.43,
 // 49 = v0.5.44,
 // 50 = v0.5.45,
-// 51 = v0.5.46
+// 51 = v0.5.46,
+// 52 = v0.5.47
 // (inventories before v0.2.0 carry no version).
-const RulesVersion = 51
+const RulesVersion = 52
 
 // ponytail: a static table, not a plugin system. Adding a vendor = one entry
 // here (+ a model family below if it has proprietary model ids).
@@ -253,7 +254,7 @@ var providers = []provider{
 	{ID: "taichu", Name: "Zidong Taichu (CASIA model API)", Kind: "llm", Env: []string{"TAICHU_API_KEY"}, Hosts: []string{`ai-maas\.wair\.ac\.cn`}},
 	{ID: "modelscope", Name: "ModelScope API-Inference (Alibaba)", Kind: "llm", Env: []string{"MODELSCOPE_API_KEY"}, Hosts: []string{`api-inference\.modelscope\.(?:cn|ai)`}},
 	{ID: "meta-llama", Name: "Meta Llama API / Meta AI API", Kind: "llm", NPM: []string{"@ai-sdk/meta"}, Env: []string{"LLAMA_API_KEY"}, Hosts: []string{`api\.llama\.com`, `api\.meta\.ai`}},
-	{ID: "xiaomi-mimo", Name: "Xiaomi MiMo", Kind: "llm", Env: []string{"XIAOMI_API_KEY", "MIMO_API_KEY"}, Hosts: []string{`(?:api|token-plan-[a-z]+)\.xiaomimimo\.com`}},
+	{ID: "xiaomi-mimo", Name: "Xiaomi MiMo", Kind: "llm", Env: []string{"XIAOMI_API_KEY", "MIMO_API_KEY"}, Hosts: []string{`(?:api|token-plan-[a-z]+|batch-api-[a-z0-9]+)\.xiaomimimo\.com`}},
 	{ID: "stepfun", Name: "StepFun", Kind: "llm", Env: []string{"STEPFUN_API_KEY"}, Hosts: []string{`api\.stepfun\.(?:ai|com)`}},
 	{ID: "yi", Name: "01.AI (Yi)", Kind: "llm", Hosts: []string{`api\.lingyiwanwu\.com`, `api\.01\.ai`}},
 	{ID: "ibm-watsonx", Name: "IBM watsonx.ai", Kind: "llm", Py: []string{"ibm_watsonx_ai", "langchain_ibm"}, NPM: []string{"@ibm-cloud/watsonx-ai", "@langchain/ibm"}, Go: []string{"github.com/IBM/watsonx-go"},
@@ -373,7 +374,7 @@ var providers = []provider{
 	// Decart's platform takes the prompt and the input media and returns generated
 	// video, so the input leaves the machine. Its SDK reads DECART_API_KEY and
 	// talks to api.decart.ai; docs.platform.decart.ai is documentation only.
-	{ID: "decart", Name: "Decart", Kind: "llm", NPM: []string{"@decartai/sdk"},
+	{ID: "decart", Name: "Decart", Kind: "llm", Py: []string{"decart"}, Pip: []string{"decart"}, NPM: []string{"@decartai/sdk"},
 		Env: []string{"DECART_API_KEY"}, Hosts: []string{`api\.decart\.ai`}},
 	{ID: "parallel", Name: "Parallel (web search API)", Kind: "web", Pip: []string{"parallel-web"}, Py: []string{"langchain_parallel"}, NPM: []string{"@ai-sdk/parallel", "parallel-web", "@parallel-web/ai-sdk-tools", "@parallel-web/langchain"}, Env: []string{"PARALLEL_API_KEY"}, Hosts: []string{`(?:api|mcp)\.parallel\.ai`}},
 	{ID: "you", Name: "You.com Search API", Kind: "web", NPM: []string{"@youdotcom-oss/ai-sdk-plugin"}, Py: []string{"youdotcom", "llama_index.retrievers.you"}, Env: []string{"YDC_API_KEY"}, Hosts: []string{`(?:api\.)?ydc-index\.io`, `(?:chat-)?api\.you\.com`},
@@ -1034,6 +1035,7 @@ var families = []family{
 	{regexp.MustCompile(`^glm-\d+(?:\.\d+)*v?` + seg + unk + `$`), "zhipu", openHosts, "zhipu"},
 	{regexp.MustCompile(`^kimi-k\d+(?:\.\d+)*` + seg + unk + `$`), "moonshot", openHosts, "moonshot"},
 	{regexp.MustCompile(`(?i)^minimax-m\d+(?:\.\d+)*` + seg + unk + `$`), "minimax", openHosts, "minimax"},
+	{regexp.MustCompile(`(?i)^mimo-v\d+(?:\.\d+)*` + seg + unk + `$`), "xiaomi-mimo", openHosts, "xiaomi-mimo"},
 	{regexp.MustCompile(`^qwen[\d.]*-(?:vl-|coder-|omni-|mt-)?(?:max|plus|flash|turbo)` + seg + `$`), "dashscope", openHosts, "dashscope"},
 	{regexp.MustCompile(`(?i)^(?:(?:meta-llama|mistralai|qwen|deepseek-ai)/[\w.-]+|google/gemma[\w.-]*|microsoft/phi[\w.-]*|llama-?[234][\w.-]*-(?:instruct|chat|\d+b)[\w.-]*|mixtral-[\w.-]+|qwen[\w.-]*-(?:instruct|chat|\d+b)[\w.-]*)$`), "open", []string{"groq", "together", "fireworks", "openrouter", "replicate", "huggingface", "bedrock", "ollama", "vllm", "tgi", "llamacpp", "hf-local", "cerebras"}, ""},
 	// Ids only the Together list in shutdown.go knows (stoppingModels, no pattern): other hosts and local code use the same

@@ -20,7 +20,7 @@ One line per model: the date, the replacement the vendor names, and the vendor's
 
 - The date has passed, or is less than three months away: don't use the model. Tell the user the date and the replacement.
 - "No end date known" doesn't mean that the id is right. Check it on the vendor's page if you aren't sure.
-- Azure OpenAI, Amazon Bedrock and Vertex AI set their own dates. They aren't covered.
+- Azure OpenAI, Amazon Bedrock and Vertex AI set their own dates. You get those for calls that go there.
 
 A replacement can need other parameters. Read the vendor's page before you change more than the name.
 

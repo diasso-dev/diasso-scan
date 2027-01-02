@@ -107,6 +107,9 @@ func scanFile(ctx context.Context, rel, kind string, raw []string) (out []Findin
 		s.swarmsAgents()
 		s.agnoModels()
 	}
+	if s.kind == "py" || s.kind == "config" {
+		s.esperanto()
+	}
 	if s.kind == "py" || s.kind == "js" {
 		s.elevenDefaults()
 	}

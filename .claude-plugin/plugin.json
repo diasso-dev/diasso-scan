@@ -1,8 +1,8 @@
 {
   "name": "diasso-scan",
   "displayName": "Diasso Scan",
-  "version": "0.5.46",
-  "description": "Lists the AI vendors and models a repo uses, with the file and line for each. Also drafts an AI subprocessor list and answers to the AI section of a security questionnaire.",
+  "version": "0.5.47",
+  "description": "Finds the AI models in your code that get shut off, with the file and line. Also lists the AI vendors your code calls. Can draft an AI subprocessor list and answers to the AI section of a security questionnaire.",
   "author": {
     "name": "Diasso",
     "url": "https://diasso.dev"
@@ -11,6 +11,7 @@
   "repository": "https://github.com/diasso-dev/diasso-scan",
   "license": "MIT",
   "keywords": [
+    "model-deprecation",
     "ai-vendors",
     "llm",
     "llm-models",

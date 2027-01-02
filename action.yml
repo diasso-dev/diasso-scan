@@ -1,5 +1,5 @@
 name: "Diasso Scan"
-description: "Lists the AI vendors and models your code uses, with the file and line for each. Can fail a pull request that adds a vendor."
+description: "Tells you when an AI model in your code gets shut off, with the file and line. Also lists the AI vendors you call."
 branding:
   icon: "list"
   color: "blue"

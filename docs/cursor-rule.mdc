@@ -1,5 +1,5 @@
 ---
-description: Which AI vendors and models this codebase uses, with file and line, from diasso-scan. Also AI subprocessor lists and the AI section of security questionnaires.
+description: Which AI models in this codebase get shut off and when, and which AI vendors it calls, with file and line, from diasso-scan. Also AI subprocessor lists and the AI section of security questionnaires.
 alwaysApply: false
 ---
 

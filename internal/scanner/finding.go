@@ -50,6 +50,7 @@ type Finding struct {
 	entry     string    // model: the vendor the entry around it names (entry.go)
 	entryURL  bool      // model: entry comes from the entry's address
 	site      bool      // host: a vendor's login, console or docs host (auth.openai.com), not its API
+	espKw     bool      // vendor-call: a ..._provider setting (kept only in a repo that gives Esperanto its vendor from a variable)
 	lcKw      bool      // vendor-call: a model_provider="x" keyword outside an init_chat_model call (kept only in a repo that calls it)
 	cfgClass  bool      // vendor-call: a vendor-named provider class whose address and key come from admin config (#41, #48)
 	lcVal     bool      // model: a quoted code value (an argument, assignment or list item), not a lookup key or prose
@@ -57,6 +58,7 @@ type Finding struct {
 	lite      bool      // call: LiteLLM-style; only its own model id names the vendor, never an import in the file (#63)
 	open      bool      // call: LiteLLM-style, the model comes from a variable and the file names no address for it
 	loaded    bool      // model: named in a call that loads the weights here (from_pretrained, SentenceTransformer)
+	set       bool      // model: a Claude name that isn't on Anthropic's list, and the code sets it as the model (setsModel)
 	setting   bool      // model: the default of a model setting (model: str = "gpt-4o", --model default="gpt-4o")
 	fileOnly  bool      // call shape attributed only within its own file
 	multi     bool      // generic call shared by several vendors: placed within its own file only

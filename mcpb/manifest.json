@@ -3,8 +3,8 @@
   "name": "diasso-scan",
   "display_name": "Diasso Scan",
   "version": "0.0.0",
-  "description": "Lists the AI vendors and models a code repository uses, with the file and line for each. Read-only.",
-  "long_description": "Point it at a repository folder and ask which AI vendors and models the code uses, or where it calls an LLM. It can also list your AI subprocessors and draft the AI section of a security questionnaire. It reads files only: it never runs the code, calls a vendor or opens a network connection. You choose the folders it may read when you install it.",
+  "description": "Finds the AI models in your code that get shut off, with the file and line. Also lists the AI vendors your code calls. Read-only.",
+  "long_description": "Point it at a repository folder and ask if any AI model in the code is about to be shut off. You get the date, the file and line, and the new model if the vendor names one. Or ask which AI vendors the code uses, or where it calls an LLM. It can also list your AI subprocessors and draft the AI section of a security questionnaire. It reads files only: it never runs the code, calls a vendor or opens a network connection. You choose the folders it may read when you install it.",
   "author": {
     "name": "Diasso",
     "url": "https://diasso.dev"
@@ -19,6 +19,7 @@
   "icon": "icon.png",
   "license": "MIT",
   "keywords": [
+    "model deprecation",
     "ai vendors",
     "llm models",
     "ai inventory",

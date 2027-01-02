@@ -347,6 +347,14 @@ var shutdownVendors = map[string]struct {
 		{"2026-05-15", "grok-4.3", "grok-3 grok-4-0709 grok-4-fast-reasoning grok-4-fast-non-reasoning grok-4-1-fast-reasoning grok-4-1-fast-non-reasoning", true},
 		{"2026-05-15", "", "grok-code-fast-1", false},
 	}},
+	// The "Deprecated Time" column: from then on the old name gets an error. A week or more before, calls already went to the
+	// replacement. Left out: the replacement of mimo-v2-pro, -omni and -flash, it stopped on October 21 too.
+	"xiaomi-mimo": {"Xiaomi", "Xiaomi MiMo API", "https://mimo.mi.com/docs/en-US/updates/deprecate", []shutdownRow{
+		{"2026-10-21", "mimo-v2.6-pro", "mimo-v2.5-pro", false},
+		{"2026-10-21", "mimo-v2.6-flash", "mimo-v2.5", false},
+		{"2026-06-30", "mimo-v2.5-tts", "mimo-v2-tts", false},
+		{"2026-06-30", "", "mimo-v2-pro mimo-v2-omni mimo-v2-flash", false},
+	}},
 	// Left out: r1-1776 (August 1, 2025), an open model that others host under the same name, and the other makers' models on
 	// its Agent and Orchestrator APIs.
 	"perplexity": {"Perplexity", "Perplexity API", "https://docs.perplexity.ai/docs/resources/changelog", []shutdownRow{
@@ -545,7 +553,7 @@ var fireworksNoted = map[string]bool{"2026-08-14": true, "2026-06-26": true, "20
 var groqTiers = map[string]bool{"2026-07-17": true, "2026-08-16": true, "2026-09-14": true}
 
 // pageRead: the pages read on another day than shutdownsRead.
-var pageRead = map[string]string{"together": "2026-12-31", "groq": "2026-12-31", "cohere": "2026-12-31", "voyage": "2026-12-31", "cerebras": "2026-12-31", "fireworks": "2027-01-01"}
+var pageRead = map[string]string{"together": "2026-12-31", "groq": "2026-12-31", "cohere": "2026-12-31", "voyage": "2026-12-31", "cerebras": "2026-12-31", "fireworks": "2027-01-01", "xiaomi-mimo": "2027-01-02"}
 
 const geminiChangelog = "https://ai.google.dev/gemini-api/docs/changelog"
 
@@ -681,6 +689,53 @@ var otherEndpoint = func() map[string]string {
 	return m
 }()
 
+// shortClaude: names people write for a Claude model that aren't on Anthropic's list, with a "-" for each dot -> the listed
+// id, the newest one if there are more: claude-sonnet-4, claude-3.5-sonnet. The model behind such a name is the one that stopped.
+var shortClaude = func() map[string]string {
+	m := map[string]string{"claude-2": "claude-2.1", "claude-instant-1": "claude-instant-1.2"}
+	for _, r := range shutdownVendors["anthropic"].rows {
+		for _, id := range strings.Fields(r.models) {
+			key := strings.ReplaceAll(id, ".", "-")
+			m[key] = id // claude-3.5-sonnet-20241022
+			if short := claudeDayRe.ReplaceAllString(key, ""); short != key && id > m[short] {
+				m[short] = id
+			}
+		}
+	}
+	return m
+}()
+
+// shortClaudeID: the listed id a model name stands for when Anthropic's list doesn't have that name, or "".
+func shortClaudeID(m string) string {
+	id := m[strings.LastIndexAny(m, "/:")+1:]
+	if !strings.HasPrefix(id, "claude-") || endedAt("anthropic", id) {
+		return ""
+	}
+	return shortClaude[strings.ReplaceAll(id, ".", "-")]
+}
+
+// datedModels is ms without the short names that the code never sets as the model: "claude-3-opus" in model, a key in a
+// table of sizes and a list of prefixes say nothing about what is called.
+func datedModels(ms []string, set func(string) bool) []string {
+	return slices.DeleteFunc(slices.Clone(ms), func(m string) bool { return shortClaudeID(m) != "" && !set(m) })
+}
+
+// A name set as the model: model="x", 'model' => 'x', MODEL: str = "x", getenv("MODEL", "x"), and the default behind
+// opts.model ?? "x". Not model == "x", and not "x" in model.
+var (
+	shortSetRe      = regexp.MustCompile("(?i)model(?:_?(?:id|name))?[\"'`]?\\s*(?:(?::\\s*[\\w.\\[\\]| ?]+)?=>?|:=?|[(,])\\s*[\"'`]?$")
+	shortDefaultRe  = regexp.MustCompile("(?i)model.*(?:\\?\\?=?|\\?:|\\|\\|=?|\\bor)\\s*$")
+	shortComparedRe = regexp.MustCompile("^(?:[\"'`][^\"'`]*[\"'`])\\s*(?:(?:not\\s+)?in\\b|[=!]=|=>|:)")
+)
+
+// setsModel: col is where the name starts in line.
+func setsModel(line string, col int) bool {
+	before := line[:col]
+	return (shortSetRe.MatchString(before) || shortDefaultRe.MatchString(before)) && !shortComparedRe.MatchString(line[col:])
+}
+
+var claudeDayRe = regexp.MustCompile(`-20\d{6}$`)
+
 // shutdowns lists what the vendor's page says about these model ids, one entry per row of the table.
 func shutdowns(provider string, models []string) []Shutdown {
 	v, read := shutdownVendors[provider], shutdownsRead
@@ -689,6 +744,7 @@ func shutdowns(provider string, models []string) []Shutdown {
 	}
 	var out []Shutdown
 	for _, r := range v.rows {
+		var short, listed []string // names the list doesn't have, and the ids it has for them
 		s := Shutdown{Date: r.date, Replacement: strings.TrimRight(r.replacement, ","), Source: v.source, Rerouted: r.rerouted}
 		for _, m := range models {
 			id := m[strings.LastIndexAny(m, "/:")+1:] // "openai/gpt-4o", "models/gemini-2.5-pro"
@@ -698,6 +754,8 @@ func shutdowns(provider string, models []string) []Shutdown {
 			}
 			if contains(strings.Fields(r.models), id) {
 				s.Models = append(s.Models, m)
+			} else if full := shortClaudeID(m); provider == "anthropic" && full != "" && contains(strings.Fields(r.models), full) {
+				s.Models, short, listed = append(s.Models, m), addU(short, m), addU(listed, full)
 			}
 		}
 		if s.Models == nil {
@@ -751,6 +809,9 @@ func shutdowns(provider string, models []string) []Shutdown {
 					}
 				}
 			}
+		}
+		if short != nil {
+			s.Text += fmt.Sprintf(" Anthropic's list doesn't have the name %s, so this is the day of %s.", strings.Join(short, ", "), strings.Join(listed, ", "))
 		}
 		if provider == "elevenlabs" && contains(s.Models, "scribe_v1") {
 			s.Text += " Its models page suggests scribe_v2 instead of the old one."

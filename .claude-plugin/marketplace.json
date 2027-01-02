@@ -1,6 +1,6 @@
 {
   "name": "diasso",
-  "description": "Diasso Scan: the AI vendors and models a codebase uses",
+  "description": "Diasso Scan: AI models in your code that get shut off, and the AI vendors it calls",
   "owner": {
     "name": "Diasso",
     "url": "https://diasso.dev"
@@ -9,7 +9,7 @@
     {
       "name": "diasso-scan",
       "source": "./",
-      "description": "Lists the AI vendors and models a repo uses, with the file and line for each. Also drafts an AI subprocessor list and answers to the AI section of a security questionnaire. Needs the diasso-scan binary on PATH.",
+      "description": "Finds the AI models in your code that get shut off, with the file and line. Also lists the AI vendors your code calls. Can draft an AI subprocessor list and answers to the AI section of a security questionnaire. Needs the diasso-scan binary on PATH.",
       "relevance": {
         "topic": "AI subprocessors",
         "signals": {

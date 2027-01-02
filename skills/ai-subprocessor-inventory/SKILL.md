@@ -31,7 +31,7 @@ Read `/tmp/diasso-scan/AI-SUBPROCESSORS.md`, `ai-questionnaire-draft.md` and `ai
 
 For an AI bill of materials, add `--cyclonedx`. It writes `ai-bom.cdx.json` in CycloneDX 1.6 next to the other files. The MCP tool `ai_bom` returns the same file as text.
 
-If a model is about to be switched off, the report has the date and what the vendor says to use instead. That covers calls to the OpenAI, Anthropic and Gemini APIs. It has nothing on Azure, Bedrock or Vertex AI dates.
+If a model is about to be switched off, the report has the date and what the vendor says to use instead. Azure OpenAI, Bedrock and Vertex AI set their own dates, and you get those for calls that go there.
 
 The scan shows retention settings that are in the code. For what each vendor keeps by default, see https://diasso.dev/providers/, which links to the vendor's own pages.
 

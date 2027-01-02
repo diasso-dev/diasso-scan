@@ -289,6 +289,7 @@ func (l *lineScan) stringLiterals() {
 			mf.text = l.code && (inLiteral(l.line[:litAt[li]]) || exampleKeyRe.MatchString(valuePrefix(l.line, litAt[li])))
 			mf.lcVal = codeValue(l.kind, l.line, litAt[li], lit)
 			mf.setting = l.kind == "py" && mf.lcVal && modelSettingRe.MatchString(valuePrefix(l.line, litAt[li])) && !kwargLineRe.MatchString(l.line)
+			mf.set = shortClaudeID(lit) != "" && setsModel(l.line, litAt[li])
 			mf.liteProxy = l.proxyModel[l.i] != ""
 			mf.loaded = l.code && strings.Contains(lit, "/") && loadsWeights(l.lines, l.i, litAt[li])
 			l.add(mf)

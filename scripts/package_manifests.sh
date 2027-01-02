@@ -13,7 +13,7 @@ tag=$1 sums=$2 out=$3
 case $tag in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "bad tag: $tag" >&2; exit 2 ;; esac
 v=${tag#v}
 base="https://github.com/diasso-dev/diasso-scan/releases/download/$tag"
-desc="AI vendors and models a codebase calls, with the file and line for each"
+desc="Finds AI models in your code that get shut off, and the AI vendors it calls"
 
 sha() { # sha OS_ARCH EXT: the archive's sha256 from checksums.txt, or fail
   s=$(awk -v f="diasso-scan_${v}_$1.$2" '$2 == f { print $1 }' "$sums")

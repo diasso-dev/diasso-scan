@@ -1104,7 +1104,7 @@ rules:
     languages: [regex]
     severity: INFO
     message: "Xiaomi MiMo API address."
-    pattern-regex: '(?<![\w.-])(?:(?:api|token-plan-[a-z]+)\.xiaomimimo\.com)(?![\w-])'
+    pattern-regex: '(?<![\w.-])(?:(?:api|token-plan-[a-z]+|batch-api-[a-z0-9]+)\.xiaomimimo\.com)(?![\w-])'
     metadata: {category: maintainability, confidence: MEDIUM, vendor: "Xiaomi MiMo", kind: llm}
     paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
   - id: ai-vendor-stepfun-host
@@ -1710,6 +1710,19 @@ rules:
     pattern-regex: '(?<![\w.-])(?:api\.speechify\.ai)(?![\w-])'
     metadata: {category: maintainability, confidence: MEDIUM, vendor: "Speechify", kind: llm}
     paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-murf-python
+    languages: [python]
+    severity: INFO
+    message: "Murf package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:murf)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Murf", kind: llm}
+  - id: ai-vendor-murf-host
+    languages: [regex]
+    severity: INFO
+    message: "Murf API address."
+    pattern-regex: '(?<![\w.-])(?:\bapi\.murf\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Murf", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
   - id: ai-vendor-serper-host
     languages: [regex]
     severity: INFO
@@ -1954,6 +1967,12 @@ rules:
     pattern-regex: '(?<![\w.-])(?:api\.anchorbrowser\.io)(?![\w-])'
     metadata: {category: maintainability, confidence: MEDIUM, vendor: "Anchor Browser", kind: web}
     paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-decart-python
+    languages: [python]
+    severity: INFO
+    message: "Decart package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:decart)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Decart", kind: llm}
   - id: ai-vendor-decart-js
     languages: [js, ts]
     severity: INFO

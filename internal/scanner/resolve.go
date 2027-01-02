@@ -33,10 +33,10 @@ type resolver struct {
 	resold   map[string]string   // "maker/model" id -> the reseller product code asks for it
 
 	// the repo uses LiteLLM, init_chat_model, a "provider/model" splitter, Pydantic AI
-	liteRepo, lcRepo, lcSplit, pydRepo bool
-	liteCall                           bool            // product code calls LiteLLM
-	liteOpen                           bool            // a product LiteLLM call takes its model from a variable
-	mastraFile                         map[string]bool // per file: a repo-wide rule took chatbox's model registry ids
+	liteRepo, lcRepo, lcSplit, pydRepo, espRepo bool
+	liteCall                                    bool            // product code calls LiteLLM
+	liteOpen                                    bool            // a product LiteLLM call takes its model from a variable
+	mastraFile                                  map[string]bool // per file: a repo-wide rule took chatbox's model registry ids
 }
 
 // carriers: SDKs whose client can be pointed at another vendor.
@@ -249,7 +249,7 @@ func (r *resolver) anchors() {
 	for _, f := range r.all {
 		// A host string is not a client: it never places a call or a model.
 		// Nor does a model_provider= keyword: it names one call's vendor, not a client in the file.
-		if f.Provider == "" || f.Kind == "flag" || f.Kind == "model" || f.Kind == "host" || kindOf(f.Provider) == "framework" || f.aiOnly || f.local || f.lcKw {
+		if f.Provider == "" || f.Kind == "flag" || f.Kind == "model" || f.Kind == "host" || kindOf(f.Provider) == "framework" || f.aiOnly || f.local || f.lcKw || f.espKw {
 			continue
 		}
 		if !contains(r.fileSet[f.File], f.Provider) {
@@ -284,6 +284,7 @@ func (r *resolver) libraries() {
 		r.liteCall = r.liteCall || f.Kind == "call" && f.lite && !f.Dev
 		r.liteOpen = r.liteOpen || f.Kind == "call" && f.open && !f.Dev
 		r.lcRepo = r.lcRepo || f.Kind == "call" && !f.Dev && (f.Match == "init_chat_model" || f.Match == "initChatModel")
+		r.espRepo = r.espRepo || f.Kind == "esp-open" && !f.Dev
 		r.lcSplit = r.lcSplit || f.Kind == "lc-split" && !f.Dev
 	}
 }
@@ -390,7 +391,7 @@ func (r *resolver) redirected(f *Finding) string {
 
 // place gives the finding its vendor. It returns false for one that says nothing.
 func (r *resolver) place(f *Finding) bool {
-	if f.lcKw && !r.lcRepo {
+	if f.lcKw && !r.lcRepo || f.espKw && !r.espRepo {
 		return false
 	}
 	switch f.Kind {

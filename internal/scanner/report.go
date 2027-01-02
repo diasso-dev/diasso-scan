@@ -341,6 +341,9 @@ func describe(f Finding) string {
 		if f.lcKw {
 			return "`" + f.Match + "` (LangChain sends to this provider)"
 		}
+		if f.espKw {
+			return "`" + f.Match + "` (Esperanto sends to this provider)"
+		}
 		return "`" + f.Match + "`"
 	case "model":
 		if f.liteRoute {
@@ -1007,6 +1010,9 @@ func WriteChanges(out io.Writer, old, cur *Inventory, ch []Change) error {
 					added = append(added, m[1:])
 				}
 			}
+			added = datedModels(added, func(m string) bool {
+				return slices.ContainsFunc(c.Provider.Shutdowns, func(s Shutdown) bool { return contains(s.Models, m) })
+			})
 			end := shutdownText(shutdowns(c.Provider.ID, added))
 			fmt.Fprintf(&w, "- **Models changed** for %s: %s.%s%s\n", c.Provider.Name, strings.Join(c.Models, ", "),
 				either(slices.ContainsFunc(c.Models, func(m string) bool { return m[0] == '+' && keptModel(m) }), " The new model keeps prompts for about 30 days unless you are approved for zero data retention on it. Check what you told customers.", ""), either(end != "", " "+end, ""))

@@ -1,6 +1,7 @@
 package scanner
 
 import (
+	"maps"
 	"regexp"
 	"slices"
 	"sort"
@@ -93,6 +94,16 @@ func summarize(fs []Finding) []Provider {
 		}
 		if devModels[f.Provider][m] == "" {
 			devModels[f.Provider][m] = f.File
+		}
+	}
+	set, devSet := map[string]bool{}, map[string]bool{} // short Claude names the code sets as the model, see datedModels
+	for _, f := range fs {
+		if f.set || f.Kind == "call" && f.Model != "" {
+			in := set
+			if f.Dev {
+				in = devSet
+			}
+			in[f.Provider+" "+either(f.Kind == "call", f.Model, f.Match)] = true
 		}
 	}
 	devFile := map[string]bool{}
@@ -194,11 +205,12 @@ func summarize(fs []Finding) []Provider {
 			sort.Strings(*s)
 		}
 		if p.Subprocessor {
-			p.Shutdowns = shutdowns(id, p.Models)
+			p.Shutdowns = shutdowns(id, datedModels(p.Models, func(m string) bool { return set[id+" "+m] }))
 			for _, m := range p.Models { // said once, about the product
 				delete(devModels[id], m)
 			}
 		}
+		maps.DeleteFunc(devModels[id], func(m, _ string) bool { return shortClaudeID(m) != "" && !devSet[id+" "+m] })
 		p.Shutdowns = append(p.Shutdowns, devShutdowns(id, devModels[id])...)
 		if id == "openai" {
 			p.Shutdowns = append(p.Shutdowns, translationsEnded(p, fs)...)
