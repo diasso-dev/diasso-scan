@@ -190,6 +190,7 @@ This table is generated from the rule table in `internal/scanner/rules.go`, and 
 | Serper (Google search API) | Web search and scraping APIs |
 | SerpKite (search API) | Web search and scraping APIs |
 | Serply (search API) | Web search and scraping APIs |
+| Skyvern | Web search and scraping APIs |
 | SpecStream (search API) | Web search and scraping APIs |
 | Spider (crawl API) | Web search and scraping APIs |
 | Steel | Web search and scraping APIs |

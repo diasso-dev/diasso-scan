@@ -368,6 +368,7 @@ var providers = []provider{
 		Env: []string{"VALYU_API_KEY"}, Hosts: []string{`(?:api|mcp)\.valyu\.ai`}},
 	{ID: "steel", Name: "Steel", Kind: "web", Py: []string{"steel.Steel", "steel.AsyncSteel"}, Pip: []string{"steel-sdk"}, NPM: []string{"steel-sdk"}, Env: []string{"STEEL_API_KEY"}, Hosts: []string{`api\.steel\.dev`}, Calls: []string{`\bsteel\.(?:Async)?Steel\(`}},
 	{ID: "browser-use", Name: "Browser Use Cloud", Kind: "llm", Py: []string{"browser_use_sdk"}, NPM: []string{"browser-use-sdk"}, Env: []string{"BROWSER_USE_API_KEY"}, Hosts: []string{`api(?:\.eu)?\.browser-use\.com`}},
+	{ID: "skyvern", Name: "Skyvern", Kind: "web", Py: []string{"skyvern"}, NPM: []string{"@skyvern/client"}, Env: []string{"SKYVERN_API_KEY"}, Hosts: []string{`api\.skyvern\.com`}, Note: "Can be self-hosted: a subprocessor only if you use Skyvern Cloud."},
 	{ID: "browserbase", Name: "Browserbase", Kind: "web", NPM: []string{"@browserbasehq/sdk"}, Py: []string{"browserbase"}, Env: []string{"BROWSERBASE_API_KEY"}, Hosts: []string{`api\.browserbase\.com`, `connect\.browserbase\.com`, `api\.stagehand\.browserbase\.com`}},
 	// Anchor Browser runs browsers for AI agents on its own servers, so the task
 	// and the pages it touches leave the machine. Its SDK reads the key from
