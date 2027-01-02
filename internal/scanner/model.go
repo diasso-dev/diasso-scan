@@ -14,12 +14,18 @@ var (
 	shortInCallRe = regexp.MustCompile("(?i)\\b(?:model(?:_?(?:id|name))?|engine)[\"']?\\s*[:=(]\\s*[\"'`](o[13]|ada|babbage|curie|davinci)[\"'`]")
 )
 
+// StepFun has models named step-3 and step-5, and so does every form with five steps.
+var stepRe = regexp.MustCompile(`^step-\d$`)
+
 // shortModel: lit is one of those names and before, the line up to it, ends in a model setting.
 func shortModel(lit, before string) (Finding, bool) {
-	if !shortNameRe.MatchString(lit) || !shortModelRe.MatchString(before) {
+	family := "openai"
+	if stepRe.MatchString(lit) {
+		family = "stepfun"
+	} else if !shortNameRe.MatchString(lit) {
 		return Finding{}, false
 	}
-	return Finding{Kind: "model", Match: lit, Model: lit, family: "openai"}, true
+	return Finding{Kind: "model", Match: lit, Model: lit, family: family}, shortModelRe.MatchString(before)
 }
 
 // modelFamily: the family of a bare model id ("gpt-4o" -> "openai"), or "".

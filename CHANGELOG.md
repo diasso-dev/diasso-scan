@@ -4,6 +4,14 @@ All notable changes to Diasso Scan, called ai-inventory before v0.4.0. Versions 
 
 ## Unreleased
 
+## v0.5.50 (2027-01-02)
+
+- If your C, C++ or Arduino code takes a few steps to get to the AI vendor's address, you see the vendor as called now, with the end dates of its models. Before, we only said the address is in the file. It works when the address is written into a buffer with `snprintf`, set as `.url` in an ESP-IDF config, returned by a function like `getEndpoint()`, or handed to your own helper, also over several lines. Gemini addresses with the model in the middle, like `models/%s:generateContent`, count too.
+- If you use CrewAI or DSPy and your model is the default of a setting in another file, like `default_llm_model: str = "anthropic/claude-sonnet-4-5-20250929"`, you see the vendor, the model and its end date now. Before, we only did this when LiteLLM was in the repo too, and CrewAI doesn't always bring it. If your app also sends to a router like OpenRouter, the model stays a mention, because we can't tell who gets it.
+- If you call StepFun, you see the names of its models now, and which ones are gone. `step-2-mini`, `step-1-8k`, `step-3` and six more have been off since July 8. Its image API went on October 10, so for images a new name doesn't help, and the note says that. Some voice models were due to stop on December 24 and 31. If another company runs the model for you, you don't get this note. `end-date` and the MCP server know these models too.
+- If your app keeps the price of a model it no longer uses, like `'gpt-4o': { input: 2.5, output: 10 }`, that row gives no end date now. Before, `lint` and the weekly check warned about it. In LibreChat that was 40 lines of its price table. If the name is also set somewhere, you still get the date. A row with a label or token limits keeps its date, because that is often the list people choose from. So does a price that is spread over several lines.
+- If your app keeps a list of models that stop, to warn the people who still use one, those rows give no end date now. It works for rows like `Retirement("gpt-4o", JAN_14, "gpt-6-luna")`, and for Kotlin lists like `val RETIRED_MODELS = setOf("gpt-4o")`. Before, `lint` and the weekly check warned about each row. In one Android keyboard app that was 28 of 30 warnings. If the name is also set somewhere, you still get the date.
+
 ## v0.5.49 (2027-01-02)
 
 - C, C++ and Arduino code is read now. Before, we skipped those files and said there were no AI calls. If your ESP32 talks to OpenAI, you see the vendor, the model and its end date, also when the whole request is one long string like `"{\"model\": \"gpt-4o-mini\"}"`. It works with the OpenAI-ESP32 library too. In big C++ projects a scan takes longer than before, for DuckDB 21 seconds and not 7.

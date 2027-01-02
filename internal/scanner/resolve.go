@@ -35,6 +35,7 @@ type resolver struct {
 	// the repo uses LiteLLM, init_chat_model, a "provider/model" splitter, Pydantic AI
 	liteRepo, lcRepo, lcSplit, pydRepo, espRepo bool
 	liteCall                                    bool            // product code calls LiteLLM
+	liteVar                                     bool            // a product LiteLLM, CrewAI or DSPy call gets its model from somewhere else
 	liteOpen                                    bool            // a product LiteLLM call takes its model from a variable
 	mastraFile                                  map[string]bool // per file: a repo-wide rule took chatbox's model registry ids
 }
@@ -284,6 +285,7 @@ func (r *resolver) libraries() {
 		r.pydRepo = r.pydRepo || f.Kind == "import" && !f.Dev && strings.HasPrefix(f.Match, "pydantic_ai")
 		r.liteRepo = r.liteRepo || (f.Kind == "import" || f.Kind == "dependency") && f.Provider == "litellm" && !f.Dev || f.Kind == "lite-pin" && !f.Dev
 		r.liteCall = r.liteCall || f.Kind == "call" && f.lite && !f.Dev
+		r.liteVar = r.liteVar || f.Kind == "call" && f.liteVar && !f.Dev
 		r.liteOpen = r.liteOpen || f.Kind == "call" && f.open && !f.Dev
 		r.lcRepo = r.lcRepo || f.Kind == "call" && !f.Dev && (f.Match == "init_chat_model" || f.Match == "initChatModel")
 		r.espRepo = r.espRepo || f.Kind == "esp-open" && !f.Dev
@@ -433,6 +435,12 @@ func (r *resolver) onlyLite(vendor string) bool {
 	return true
 }
 
+// routerRepo: the product also sends to a router, which takes "maker/model" ids too.
+func (r *resolver) routerRepo() bool {
+	sends := func(id string) bool { return r.repoProd[id] }
+	return slices.ContainsFunc(gateways, sends) || slices.ContainsFunc(resellers, sends)
+}
+
 // onlyHost: no other vendor or local runtime that serves models is in the file.
 func (r *resolver) onlyHost(file, id string) bool {
 	for _, v := range r.fileSet[file] {
@@ -489,10 +497,12 @@ func (r *resolver) placeModel(f *Finding) {
 	// A proxy config needs no litellm import, and its bare ids go to their maker.
 	// An entry with its own address (MoneyPrinterTurbo's default_base_url of a reseller) is no LiteLLM route.
 	ownAddr := f.entryURL && f.entry != liteVendor(f.Match)
-	if pre, rest, _ := strings.Cut(f.Match, "/"); (r.liteRepo && rest != "" || f.liteProxy) && !ownAddr && !f.Dev && !f.text &&
+	// CrewAI and DSPy take the same ids without LiteLLM in the repo. There only the default of a model setting counts.
+	byCall := !r.liteRepo && f.setting && r.liteVar && !r.routerRepo()
+	if pre, rest, _ := strings.Cut(f.Match, "/"); ((r.liteRepo || byCall) && rest != "" || f.liteProxy) && !ownAddr && !f.Dev && !f.text &&
 		(!strings.HasSuffix(pre, "openai") || modelFamily(rest) == "openai" || f.liteProxy && rest == "*") {
 		if id := liteVendor(f.Match); id != "" {
-			f.Provider, f.liteRoute = id, true
+			f.Provider, f.liteRoute, f.byCall = id, true, byCall && !f.liteProxy
 		} else if f.liteProxy && f.family == "" && f.Provider != "" {
 			f.liteRoute = true
 		}

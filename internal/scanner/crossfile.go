@@ -53,7 +53,7 @@ func sentElsewhere(ctx context.Context, held []*Finding, src []srcFile) {
 				lines = codeLines(s.kind, text)
 			}
 			if cFile(s.rel) { // a header's constant in a file that includes it
-				if cIncludes(text, path.Base(f.File)) && cNameSent(lines, name, 2) {
+				if cReaches(s, src, text, lines, f.File, name, call) {
 					f.Kind, f.Region = "endpoint", f.xregion
 				}
 				continue

@@ -127,6 +127,9 @@ func (s Shutdown) at(f Finding) bool {
 	return m != "" && !f.compared && slices.Contains(s.Models, m)
 }
 
+// Compared: the line only checks for this model name and sends nothing.
+func (f Finding) Compared() bool { return f.compared }
+
 // calledModel is the model id this line names.
 func (f Finding) calledModel() string {
 	switch f.Kind {

@@ -6,7 +6,7 @@ descriptor_flavors:
 lint_all_files: true
 install:
   dockerfile:
-    - RUN pip3 install --no-cache-dir --break-system-packages diasso-scan==0.5.49
+    - RUN pip3 install --no-cache-dir --break-system-packages diasso-scan==0.5.50
 linters:
   - linter_name: diasso-scan
     linter_text: |-
@@ -38,7 +38,7 @@ linters:
     native_install:
       method: pip
       packages:
-        - diasso-scan==0.5.49
+        - diasso-scan==0.5.50
       platforms:
         - linux/amd64
         - linux/arm64

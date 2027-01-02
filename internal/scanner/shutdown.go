@@ -372,6 +372,23 @@ var shutdownVendors = map[string]struct {
 		{"2026-06-30", "mimo-v2.5-tts", "mimo-v2-tts", false},
 		{"2026-06-30", "", "mimo-v2-pro mimo-v2-omni mimo-v2-flash", false},
 	}},
+	// The list for api.stepfun.ai. The one for api.stepfun.com has six voice models more (rowSource, stepfunNote). Both pages were
+	// written before the December days. Left out: step-1x-edit, gone on a day it doesn't give, and step-router-v1 and step-5-preview,
+	// which only left the Step Plan. step-1x-medium had step-2x-large as its replacement, and that one went too.
+	"stepfun": {"StepFun", "StepFun API", "https://platform.stepfun.ai/docs/en/guides/model-migration", []shutdownRow{
+		{"2026-12-31", "stepaudio-3-realtime", "stepaudio-3-realtime-preview", false},
+		{"2026-12-31", "stepaudio-3-chat", "stepaudio-3-chat-preview", false},
+		{"2026-12-31", "stepaudio-3-gen", "stepaudio-3-gen-preview", false},
+		{"2026-12-31", "stepaudio-3-music", "stepaudio-3-music-preview", false},
+		{"2026-12-24", "stepaudio-3-realtime", "stepaudio-2.5-realtime", false},
+		{"2026-12-24", "stepaudio-3-realtime", "step-audio-2 step-audio-2-mini step-1o-audio", false},
+		{"2026-12-24", "stepaudio-3-tts", "step-tts-2 step-tts-vivid", false},
+		{"2026-12-24", "stepaudio-2.5-asr", "step-asr-1.1", false},
+		{"2026-10-10", "", "step-2x-large step-image-edit-2", false},
+		{"2026-07-08", "step-3.7-flash", "step-3", false},
+		{"2026-07-08", "step-1o-turbo-vision", "step-1-8k step-1-32k step-1v-8k step-1v-32k step-2-mini step-1o-vision-32k step-2-16k", false},
+		{"2026-07-08", "", "step-1x-medium", false},
+	}},
 	// Left out: r1-1776 (August 1, 2025), an open model that others host under the same name, and the other makers' models on
 	// its Agent and Orchestrator APIs.
 	"perplexity": {"Perplexity", "Perplexity API", "https://docs.perplexity.ai/docs/resources/changelog", []shutdownRow{
@@ -561,7 +578,13 @@ var rowSource = map[string]string{
 	"grok-imagine-image-quality": "https://docs.x.ai/developers/migration/imagine-image-quality-nov-2",
 	"scribe_v1":                  "https://elevenlabs.io/docs/changelog",
 	"kimi-k2.7-code":             "https://platform.kimi.ai/docs/pricing/chat",
+	"step-2x-large":              "https://platform.stepfun.ai/docs/en/announcements/image-model-retirement",
+	"step-audio-2":               stepfunChina,
+	"step-tts-2":                 stepfunChina,
+	"step-asr-1.1":               stepfunChina,
 }
+
+const stepfunChina = "https://platform.stepfun.com/docs/zh/guides/models/deprecations"
 
 // fireworksNoted: the entries that say "is deprecated from serverless" and give no day. The date is the entry's own.
 var fireworksNoted = map[string]bool{"2026-08-14": true, "2026-06-26": true, "2026-06-17": true}
@@ -571,7 +594,7 @@ var fireworksNoted = map[string]bool{"2026-08-14": true, "2026-06-26": true, "20
 var groqTiers = map[string]bool{"2026-07-17": true, "2026-08-16": true, "2026-09-14": true}
 
 // pageRead: the pages read on another day than shutdownsRead.
-var pageRead = map[string]string{"together": "2026-12-31", "groq": "2026-12-31", "cohere": "2026-12-31", "voyage": "2026-12-31", "cerebras": "2026-12-31", "fireworks": "2027-01-01", "xiaomi-mimo": "2027-01-02", "mixedbread": "2027-01-02", "moonshot": "2027-01-02"}
+var pageRead = map[string]string{"together": "2026-12-31", "groq": "2026-12-31", "cohere": "2026-12-31", "voyage": "2026-12-31", "cerebras": "2026-12-31", "fireworks": "2027-01-01", "xiaomi-mimo": "2027-01-02", "mixedbread": "2027-01-02", "moonshot": "2027-01-02", "stepfun": "2027-01-02"}
 
 const geminiChangelog = "https://ai.google.dev/gemini-api/docs/changelog"
 
@@ -794,7 +817,7 @@ func shutdowns(provider string, models []string) []Shutdown {
 		}
 		// Only the date is known: that OpenAI batch still answered on December 20 (openhack issue 80), and Mistral's page was read hours after Codestral's day. DeepSeek only announced it. Microsoft's page still calls
 		// its past ones "Deprecated", and Google's says "will be shut down" for all partner models but Claude Sonnet 4.5.
-		announced := logged && !off || provider == "openai" && r.date >= "2026-12-11" || provider == "mistral" && r.date == "2026-12-31" || provider == "deepseek" || provider == "mixedbread" ||
+		announced := logged && !off || provider == "openai" && r.date >= "2026-12-11" || provider == "mistral" && r.date == "2026-12-31" || provider == "deepseek" || provider == "mixedbread" || provider == "stepfun" && r.date >= "2026-12-24" ||
 			provider == "azure-openai" || provider == "google-vertex" && (r.date == "2026-10-20" || partner && first != "claude-sonnet-4-5")
 		what, passed, early := strings.Join(s.Models, ", ")+" on the "+v.api, now().UTC().Format(time.DateOnly) > r.date, provider == "google-gemini" && !announced
 		switch {
@@ -845,6 +868,9 @@ func shutdowns(provider string, models []string) []Shutdown {
 		if provider == "mixedbread" && first == "mxbai-rerank-v3-listwise" { // answered by v3.1, but the page suggests a newer one
 			s.Text += " Its page says to use mxbai-rerank-v4 instead."
 		}
+		if provider == "stepfun" {
+			s.Text += stepfunNote(s.Source, first)
+		}
 		if provider == "groq" && groqTiers[r.date] {
 			s.Text += " This is for the free and developer tiers: Groq says enterprise customers with a committed-spend contract are not affected."
 		}
@@ -886,6 +912,19 @@ func moonshotText(what, date string, passed bool) string {
 		return fmt.Sprintf("Moonshot AI said it would stop serving %s by the end of %s, and that has passed.", what, month)
 	}
 	return fmt.Sprintf("Moonshot AI stops serving %s by the end of %s.", what, month)
+}
+
+// stepfunNote: what a new model name alone doesn't fix, and which of StepFun's two sites says it.
+func stepfunNote(source, first string) string {
+	switch {
+	case first == "step-2x-large":
+		return " Its image APIs went the same day, so a new name is not enough."
+	case first == "step-1x-medium":
+		return " Its image APIs went on 2026-10-10, so a new name is not enough."
+	case source == stepfunChina:
+		return " This is from its page for api.stepfun.com. The page for api.stepfun.ai doesn't name it."
+	}
+	return ""
 }
 
 // devShutdowns is shutdowns for models called only outside the product. files: model -> the first file that calls it.

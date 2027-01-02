@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"bytes"
 	"encoding/json"
 	"errors"
@@ -146,12 +147,13 @@ func TestScannerV011(t *testing.T) {
 
 	var files atomic.Int64
 	files.Store(42)
-	var b bytes.Buffer
-	stop := progress(&b, 5*time.Millisecond, &files)
-	time.Sleep(30 * time.Millisecond)
+	r, w := io.Pipe()
+	stop := progress(w, 5*time.Millisecond, &files)
+	line, err := bufio.NewReader(r).ReadString('\n') // waits for the line, however busy the machine is
+	r.Close()
 	stop()
-	if !strings.Contains(b.String(), "still scanning, 42 files read") {
-		t.Fatalf("progress: %q", b.String())
+	if !strings.Contains(line, "still scanning, 42 files read") {
+		t.Fatalf("progress: %q %v", line, err)
 	}
 }
 

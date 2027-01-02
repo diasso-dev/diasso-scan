@@ -1,6 +1,7 @@
 package scanner
 
 import (
+	"os"
 	"path"
 	"regexp"
 	"strings"
@@ -45,10 +46,11 @@ func cWorthReading(raw, lines []string) bool {
 var (
 	// cReqRe: the code before an address that is the argument of a request or a connection: http.begin(, client->connect(,
 	// curl_easy_setopt(curl, CURLOPT_URL, , https_post_json(, QUrl(, httplib::SSLClient cli(, cpr::Url{.
-	cReqRe = regexp.MustCompile(`(?:(?:\.|->)\s*(?:begin\w*|connect\w*|setUrl|open|[Gg]et|[Pp]ost|POST|GET|request)\s*\(` +
-		`|\bCURLOPT_URL\s*,|\bcurl_url_set\s*\(` +
-		`|\b(?:\w+_)?(?:https?_)?(?:post|request|fetch)(?:_\w+)?\s*\(|\b\w*(?:[Hh]ttps?|HTTPS?)_?(?:[Pp]ost|[Gg]et|[Rr]equest)\w*\s*\(` +
-		`|\bQ(?:Url|NetworkRequest)(?:\s+\w+)?\s*[({]|\bcpr::Url\s*[({]|\bhttplib::(?:SSL)?Client(?:\s+\w+)?\s*[({])[^;"]*$`)
+	// .url = and .uri = are the configs of esp_http_client and esp_websocket_client, PostSearch("Tavily", a helper.
+	cReqRe = regexp.MustCompile(`(?:(?:\.|->)\s*(?:begin\w*|connect\w*|setUrl|[Oo]pen|[Gg]et|[Pp]ost|POST|GET|request)\s*\(` +
+		`|(?:^|[\s{,]|\w)\.ur[li]\s*=|\bCURLOPT_URL\s*,|\bcurl_url_set\s*\(` +
+		`|\b(?:\w+_)?(?:https?_)?(?:post|request|fetch)(?:_\w+)?\s*\(|\b(?:Post|Fetch)(?:Json|JSON|Search|Chat|Request|Data)?\s*\(|\b\w*(?:[Hh]ttps?|HTTPS?)_?(?:[Pp]ost|[Gg]et|[Rr]equest)\w*\s*\(` +
+		`|\bQ(?:Url|NetworkRequest)(?:\s+\w+)?\s*[({]|\bcpr::Url\s*[({]|\bhttplib::(?:SSL)?Client(?:\s+\w+)?\s*[({])(?:[^;"]|"[^"\\]*"\s*,)*$`)
 	// cDeclRe: the function that sends, where it is written down and not called: String https_post_json(const char* url.
 	cDeclRe   = regexp.MustCompile(`^\s*(?:static\s+|inline\s+|virtual\s+)*[\w:<>]+[\s*&]+[\w:]+\s*\([^;]*(?:\)\s*(?:const\s*)?\{?|,)\s*$`)
 	cNameRe   = regexp.MustCompile(`(?:^\s*#\s*define\s+(\w+)|(?:^|[\s*&])(\w+)\s*(?:\[[^\]]*\]\s*)?=)\s*\(?\s*(?:(?:std::)?\w*[Ss]tring\s*\(|F\s*\()?\s*$`)
@@ -75,10 +77,92 @@ func cSent(lines []string, i int, pre string) bool {
 	if k := max(from, i-3); cReqRe.MatchString(strings.Join(append(append([]string{}, lines[k:i]...), pre), "\n")) {
 		return true
 	}
-	if m := cNameRe.FindStringSubmatch(pre); m != nil {
-		return cNameSent(lines, m[1]+m[2], 2)
+	for _, name := range cGivenTo(lines, i, pre) {
+		if cNameSent(lines, name, 2) {
+			return true
+		}
 	}
 	return false
+}
+
+var (
+	// cFieldRe: what a value is given to, when it isn't a plain constant: c->url = strdup(, url = custom ? custom : .
+	cFieldRe = regexp.MustCompile(`(\w+)\s*=\s*(?:[^;=][^;]*[?:]\s*)?\(?\s*(?:\w*(?:strdup|String|string)\s*\(\s*|(?:std|fmt)::format\s*\(\s*"(?:\{\}|https?://)[^"]*"\s*,\s*)?(?:\w+(?:\.|->))*$`)
+	// cCopyRe: the buffer a value is written into: snprintf(c->url, n, ; strlcpy(url, ; snprintf(url, n, "%s/chat", .
+	cCopyRe = regexp.MustCompile(`\b(?:v?as|v?sn?)printf(?:_P)?\s*\(\s*&?(?:\w+(?:\.|->))*(\w+)\s*,(?:[^";]*"(?:%s|https?://)[^"]*"\s*,)?[^";]*$` +
+		`|\bstrn?l?cpy\s*\(\s*(?:\w+(?:\.|->))*(\w+)\s*,[^";]*$`)
+	// cParamRe: the name is a parameter where the function is written down: const char *url.
+	cParamRe = regexp.MustCompile(`\b(?:char|[Ss]tring|string_view|QUrl)\s*(?:const\s*)?[*&\s]+(?:const\s+)?$`)
+	// cHeadRe: the first line of a function that returns something: const char *url_for(const char *p) {.
+	cHeadRe   = regexp.MustCompile(`^\s*(?:[\w:<>]+[\s*&]+)+(?:\w+::)*(\w+)\s*\([^;{}]*\)\s*(?:const|override|final|noexcept|\s)*(?:\{|$)`)
+	cReturnRe = regexp.MustCompile(`\breturn\s*\(?\s*(?:\w*[Ss]tring\s*\(\s*|F\s*\(\s*)?$`)
+	cNoHeadRe = regexp.MustCompile(`^\s*(?:\}\s*)?(?:else|return|new|case|throw)\b`)
+)
+
+// cGivenTo: the names that the value after pre on line i goes to. A function that returns it is one of them.
+func cGivenTo(lines []string, i int, pre string) (names []string) {
+	if m := cNameRe.FindStringSubmatch(pre); m != nil {
+		names = append(names, m[1]+m[2])
+	} else if m := cFieldRe.FindStringSubmatch(pre); m != nil {
+		names = append(names, m[1])
+	}
+	if all := cCallStart(lines, i, pre); all != pre || strings.Contains(pre, "(") {
+		if m := cCopyRe.FindStringSubmatch(all); m != nil {
+			names = append(names, m[1]+m[2])
+		} else if m := cNameRe.FindStringSubmatch(all); m != nil && m[1] != "" && len(names) == 0 {
+			names = append(names, m[1])
+		}
+	}
+	if fn := cReturnedBy(lines, i, pre); fn != "" {
+		names = append(names, fn)
+	}
+	return names
+}
+
+// cModelsRe: the code after a Gemini address that ends in /models/: the model follows, so it is no list of models.
+var cModelsRe = regexp.MustCompile(`^"\s*(?:\+|\w|\))`)
+
+// cModelList: the address is a list of models, in a C file.
+func cModelList(u *urlRead) bool {
+	return modelListPathRe.MatchString(u.path) && !(u.id == "google-gemini" && cModelsRe.MatchString(u.text[u.at[1]:]))
+}
+
+// cCallStart: pre with the lines before it, while they end inside the brackets of a call.
+func cCallStart(lines []string, i int, pre string) string {
+	for k := i - 1; k >= max(0, i-6); k-- {
+		t := strings.TrimSpace(lines[k])
+		if strings.HasPrefix(t, "#") && strings.HasSuffix(t, "\\") { // #define CHAT_URL \
+			return strings.TrimRight(t, "\\ \t") + " " + pre
+		}
+		if !strings.HasSuffix(t, "(") && !strings.HasSuffix(t, ",") {
+			break
+		}
+		pre = lines[k] + "\n" + pre
+	}
+	return pre
+}
+
+// cReturnedBy: the function that returns the value after pre on line i ("" if none).
+func cReturnedBy(lines []string, i int, pre string) string {
+	if !cReturnRe.MatchString(pre) {
+		return ""
+	}
+	if m := cHeadRe.FindStringSubmatch(pre); m != nil && !cNoHeadRe.MatchString(pre) {
+		return m[1] // String url() { return "https://..."; }
+	}
+	for k, ind := i-1, indentOf(lines[i]); k >= max(0, i-60) && ind > 0; k-- {
+		t := strings.TrimSpace(lines[k])
+		if t == "" || t == "{" || indentOf(lines[k]) >= ind {
+			continue
+		}
+		if ind = indentOf(lines[k]); cNoHeadRe.MatchString(t) {
+			continue
+		}
+		if m := cHeadRe.FindStringSubmatch(lines[k]); m != nil {
+			return m[1]
+		}
+	}
+	return ""
 }
 
 // cNameSent: a request in the file has name as its address.
@@ -87,17 +171,22 @@ func cNameSent(lines []string, name string, steps int) bool {
 		return false
 	}
 	re := regexp.MustCompile(`\b` + regexp.QuoteMeta(name) + `\b`)
-	for _, l := range lines {
+	for i, l := range lines {
 		if !strings.Contains(l, name) || cDeclRe.MatchString(l) {
 			continue
 		}
 		for _, at := range re.FindAllStringIndex(l, -1) {
-			if pre := l[:at[0]]; inLiteral(pre) {
+			pre := l[:at[0]]
+			if inLiteral(pre) || cParamRe.MatchString(pre) {
 				continue
-			} else if cReqRe.MatchString(pre) {
+			}
+			if cReqRe.MatchString(pre) || cReqRe.MatchString(cCallStart(lines, i, pre)) {
 				return true
-			} else if m := cNameRe.FindStringSubmatch(pre); m != nil && m[1]+m[2] != name && cNameSent(lines, m[1]+m[2], steps-1) {
-				return true
+			}
+			for _, to := range cGivenTo(lines, i, pre) {
+				if to != name && cNameSent(lines, to, steps-1) {
+					return true
+				}
 			}
 		}
 	}
@@ -107,6 +196,28 @@ func cNameSent(lines []string, name string, steps int) bool {
 // cIncludes: the C file includes a header with this name.
 func cIncludes(text, header string) bool {
 	return regexp.MustCompile(`(?m)^\s*#\s*include\s*[<"](?:[^">]*/)?` + regexp.QuoteMeta(header) + `[">]`).MatchString(text)
+}
+
+// cReaches: the C file s (its text and its code lines) includes the file that def belongs to, itself or in its own
+// header, and sends what name holds or returns. fn: name is a function, and a class in chat.cpp is included as chat.h.
+func cReaches(s srcFile, src []srcFile, text string, lines []string, def, name string, fn bool) bool {
+	if !cNameSent(lines, name, 2) {
+		return false
+	}
+	base := path.Base(def)
+	if !fn {
+		return cIncludes(text, base)
+	}
+	stem := strings.TrimSuffix(base, path.Ext(base))
+	own := strings.TrimSuffix(s.rel, path.Ext(s.rel))
+	for _, h := range src { // its own header, only if the scan reads it: a link can lead out of the repo
+		if h.rel != s.rel && cFile(h.rel) && strings.TrimSuffix(h.rel, path.Ext(h.rel)) == own {
+			if data, err := os.ReadFile(h.p); err == nil {
+				text += "\n" + string(decodeText(data))
+			}
+		}
+	}
+	return cIncludes(text, stem+".h") || cIncludes(text, stem+".hpp") || cIncludes(text, stem+".hh")
 }
 
 // cName: the name that the address after pre is given to: const char* HOST = "...", #define HOST "...".

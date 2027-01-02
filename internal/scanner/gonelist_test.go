@@ -58,6 +58,38 @@ func TestModelsInARetiredListAreNotCalled(t *testing.T) {
 	}
 }
 
+// The same list with a row per model, Retirement("gpt-4o", JAN_14, "gpt-6-luna", setOf("gpt-4o-2024-08-06")), as an app
+// keeps it to warn who still has that model chosen. And Kotlin's own lists.
+func TestModelsInARetirementRowAreNotCalled(t *testing.T) {
+	const url = "\nconst val URL = \"https://api.openai.com/v1/responses\"\n"
+	const pyTop = "from openai import OpenAI\nclient = OpenAI()\n"
+	const pyCall = "\ndef ask(m):\n    return client.chat.completions.create(model=pick(m), messages=[])\n"
+	kt := func(src string) map[string]string { return one("app/src/main/kotlin/Models.kt", src+url) }
+	for name, c := range map[string]struct {
+		files map[string]string
+		want  []string
+	}{
+		"kotlin rows":             {kt("private val retirements: Map<String, List<Retirement>> = mapOf(\n    \"openai\" to listOf(\n        Retirement(\"gpt-4o\", JAN_14, \"gpt-6-luna\", setOf(\"gpt-4o-2024-08-06\")),\n        Retirement(\"gpt-4.1\", JAN_14, \"gpt-6-luna\"),\n    ),\n)\n"), nil},
+		"kotlin row over lines":   {kt("val gone = listOf(\n    ModelRetirement(\n        id = \"gpt-4o\",\n        on = JAN_14,\n    ),\n)\n"), nil},
+		"kotlin rows on one line": {kt("val gone = listOf(RetiredModel(\"gpt-4o\"), RetiredModel(\"gpt-4.1\"))\n"), nil},
+		"kotlin set":              {kt("private val RETIRED_MODELS = setOf(\"gpt-4o\", \"gpt-4.1\")\n"), nil},
+		"kotlin typed map":        {kt("internal val deprecatedModels: Map<String, String> = mapOf(\n    \"gpt-4o\" to \"gpt-6-luna\",\n)\n"), nil},
+		"python rows":             {one("app/models.py", pyTop+"GONE = [\n    Deprecation(\"gpt-4o\", date(2027, 1, 14)),\n]\n"+pyCall), nil},
+
+		"a row of live models next to it": {kt("val all = listOf(\n    ModelSpec(\"gpt-4.1\"),\n    Retirement(\"gpt-4o\", JAN_14),\n)\n"), []string{"gpt-4.1"}},
+		"live model after a row":          {kt("val all = listOf(Retirement(\"gpt-4o\", JAN_14), ModelSpec(\"gpt-4.1\"))\n"), []string{"gpt-4.1"}},
+		"live model between two rows":     {kt("val all = listOf(Retirement(\"gpt-4o\", JAN_14), ModelSpec(\"gpt-4.1\"), Retirement(\"gpt-4o-mini\", JAN_14))\n"), []string{"gpt-4.1"}},
+		"kotlin set of live models":       {kt("private val MODELS = setOf(\"gpt-4o\")\n"), []string{"gpt-4o"}},
+		"an old client that still calls":  {kt("val reply = DeprecatedModel(\"gpt-4o\").ask(text)\n"), []string{"gpt-4o"}},
+		"a client with such a name":       {kt("val client = RetirementPlannerClient(\"gpt-4o\")\n"), []string{"gpt-4o"}},
+		"row never closed":                {kt("val all = listOf(\n    Retirement(\"gpt-4o\",\n"), []string{"gpt-4o"}},
+	} {
+		if got := endingModels(t, c.files); !slices.Equal(got, c.want) {
+			t.Errorf("%s: models with an end date = %q, want %q", name, got, c.want)
+		}
+	}
+}
+
 // Rust: a request struct whose address is built with format!, like { url: format!("https://.../{model}:generateContent") },
 // is a call, as it is with a plain string. Before, a dead Gemini model in such an app got no date.
 func TestRustFormatInAnAddressField(t *testing.T) {

@@ -27,8 +27,8 @@ type fileScan struct {
 	// where a host counts as sent (decideSendable)
 	jsonFile, canSend, jsonBase, camundaREST, locale, dataOnly bool
 
-	gone     map[int][2]int // lists of models the app no longer sends (goneModels)
-	n8nLines map[int]bool   // n8n workflow export: the lines where the line rules still read model ids (n8nNodes)
+	gone     map[int][][2]int // lists of models the app no longer sends (goneModels)
+	n8nLines map[int]bool     // n8n workflow export: the lines where the line rules still read model ids (n8nNodes)
 
 	section string // pyproject.toml: only dependency tables/arrays count
 	inDeps  bool

@@ -57,6 +57,8 @@ type Finding struct {
 	lcVal     bool      // model: a quoted code value (an argument, assignment or list item), not a lookup key or prose
 	named     bool      // call: a literal in the call itself names the vendor ("anthropic:claude-...")
 	lite      bool      // call: LiteLLM-style; only its own model id names the vendor, never an import in the file (#63)
+	byCall    bool      // model: liteRoute in a repo without LiteLLM, through CrewAI or DSPy
+	liteVar   bool      // call: LiteLLM-style, neither the model nor the vendor stands in it
 	open      bool      // call: LiteLLM-style, the model comes from a variable and the file names no address for it
 	loaded    bool      // model: named in a call that loads the weights here (from_pretrained, SentenceTransformer)
 	set       bool      // model: a Claude name that isn't on Anthropic's list, and the code sets it as the model (setsModel)

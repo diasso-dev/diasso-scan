@@ -346,6 +346,9 @@ func describe(f Finding) string {
 		}
 		return "`" + f.Match + "`"
 	case "model":
+		if f.byCall {
+			return "model `" + f.Match + "` (the default of a setting, your LLM library sends to this provider)"
+		}
 		if f.liteRoute {
 			return "model `" + f.Match + "` (LiteLLM sends to this provider)"
 		}

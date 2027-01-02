@@ -37,7 +37,7 @@ AI_DIASSO_SCAN_ARGUMENTS: "--ignore old,examples/*"
 ```yaml
 repos:
   - repo: https://github.com/diasso-dev/diasso-scan
-    rev: v0.5.49
+    rev: v0.5.50
     hooks:
       - id: diasso-scan-lint
 ```

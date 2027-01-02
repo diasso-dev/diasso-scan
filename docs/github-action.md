@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: diasso-dev/diasso-scan@v0.5.49
+      - uses: diasso-dev/diasso-scan@v0.5.50
         with:
           fail-on-added: "true"   # optional: fail a PR that adds a vendor
 ```
@@ -91,7 +91,7 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@v7
-      - uses: diasso-dev/diasso-scan@v0.5.49
+      - uses: diasso-dev/diasso-scan@v0.5.50
         id: scan
         with:
           sarif: "true"
@@ -115,7 +115,7 @@ Set `comment: "true"` and the Action also puts the new vendors in a PR comment. 
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: diasso-dev/diasso-scan@v0.5.49
+      - uses: diasso-dev/diasso-scan@v0.5.50
         with:
           comment: "true"
 ```

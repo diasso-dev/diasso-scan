@@ -57,9 +57,10 @@ type provider struct {
 // 50 = v0.5.45,
 // 51 = v0.5.46,
 // 52 = v0.5.47,
-// 53 = v0.5.49
+// 53 = v0.5.49,
+// 54 = v0.5.50
 // (inventories before v0.2.0 carry no version).
-const RulesVersion = 53
+const RulesVersion = 54
 
 // ponytail: a static table, not a plugin system. Adding a vendor = one entry
 // here (+ a model family below if it has proprietary model ids).
@@ -1051,6 +1052,8 @@ var families = []family{
 	{regexp.MustCompile(`(?i)^(?:(?:meta-llama|mistralai|qwen|deepseek-ai)/[\w.-]+|google/gemma[\w.-]*|microsoft/phi[\w.-]*|llama-?[234][\w.-]*-(?:instruct|chat|\d+b)[\w.-]*|mixtral-[\w.-]+|qwen[\w.-]*-(?:instruct|chat|\d+b)[\w.-]*)$`), "open", []string{"groq", "together", "fireworks", "openrouter", "replicate", "huggingface", "bedrock", "ollama", "vllm", "tgi", "llamacpp", "hf-local", "cerebras"}, ""},
 	// Mixedbread's weights are open and run anywhere, so a name counts only next to its client.
 	{regexp.MustCompile(`^(?:mixedbread-ai/)?(?:deepset-)?mxbai-(?:embed|rerank|wholembed)-(?:[a-z0-9]+-){0,2}v\d+(?:\.\d+)?(?:-listwise)?(?:-large-exp-preview)?$`), "mixedbread", []string{"mixedbread"}, ""},
+	// StepFun's weights are open too, and "step-1" can be any step of a form: only next to its client. step-3 and step-5 alone: shortModel.
+	{regexp.MustCompile(`^(?:stepaudio-\d(?:\.\d)?-[a-z]{3,8}(?:-(?:preview|stream|max))?|step-(?:\d-(?:\d+k|mini|preview)|\dv-\d+k|\d\.\d-flash(?:-\d{4})?|\do-(?:audio|vision-\d+k|turbo-vision)|\dx-(?:medium|large|edit)|image-edit-\d|router-v\d|audio-r?\d(?:\.\d)?(?:-mini)?|(?:tts|asr)-(?:\d(?:\.\d)?|mini|vivid)))$`), "stepfun", []string{"stepfun"}, ""},
 	// Ids only the Together list in shutdown.go knows (stoppingModels, no pattern): other hosts and local code use the same
 	// names, so they are read as models only next to a Together client.
 	{regexp.MustCompile(`^together_ai/$`), "together", []string{"together"}, ""},
@@ -1332,7 +1335,7 @@ var pydPrefixRe = regexp.MustCompile(`^([a-z-]+):\{\w*(?i:model)\w*\}$`)
 // model: str = "x", MODEL = "x", llm_model: str = Field(default="x"),
 // os.getenv("MODEL", "x"), add_argument("--model", default="x"). Not a keyword
 // argument (count(text, model="x")) and not an embedding or speech model.
-var modelSettingRe = regexp.MustCompile(`(?i)(?:^\s*(?:self\.)?(?:(?:default|llm|chat|ai|main|agent|completion|litellm)_)*model(?:_name|_id)?\s*(?::\s*[^=]+)?=\s*(?:\w+\(\s*(?:default\s*=\s*)?|os\.(?:getenv|environ\.get)\(\s*["']\w+["']\s*,\s*)?|(?:add_argument|option)\(\s*["']--(?:llm-)?model(?:-name)?["'].*\bdefault\s*=\s*)$`)
+var modelSettingRe = regexp.MustCompile(`(?i)(?:^\s*(?:self\.)?(?:(?:default|llm|chat|ai|main|manager|agent|completion|litellm)_)*model(?:_name|_id)?\s*(?::\s*[^=]+)?=\s*(?:\w+\(\s*(?:default\s*=\s*)?|os\.(?:getenv|environ\.get)\(\s*["']\w+["']\s*,\s*)?|(?:add_argument|option)\(\s*["']--(?:llm-)?model(?:-name)?["'].*\bdefault\s*=\s*)$`)
 
 // kwargLineRe: an argument on a line of its own in a call, model="x", (a setting ends the line or has a type).
 var kwargLineRe = regexp.MustCompile(`^\s*\w+\s*=\s*["'][^"']*["']\s*[,)]`)

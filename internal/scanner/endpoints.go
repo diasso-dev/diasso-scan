@@ -118,7 +118,7 @@ func (l *lineScan) urlSent(u *urlRead) {
 	if u.canSend && !u.sent && u.id != "" && !siteRoot && !webHost(u.host) && !modelListPathRe.MatchString(u.path) && csFile(l.rel) && csSent(l.lines, l.i, u.at[0]) {
 		u.sent = true // public string BaseUri { get; set; } = "https://..."; await PostJson(client, "https://...", body)
 	}
-	if u.canSend && !u.sent && u.id != "" && !siteRoot && !webHost(u.host) && !modelListPathRe.MatchString(u.path) && cFile(l.rel) && cSent(l.lines, l.i, u.pre) {
+	if u.canSend && !u.sent && u.id != "" && !siteRoot && !webHost(u.host) && cFile(l.rel) && !cModelList(u) && cSent(l.lines, l.i, u.pre) {
 		u.sent = true // http.begin("https://..."); curl_easy_setopt(curl, CURLOPT_URL, CHAT_URL)
 	}
 	if u.canSend && !u.sent {
@@ -202,11 +202,14 @@ func (l *lineScan) urlKind(u *urlRead, e *Finding) {
 	if !u.sent && u.name == "" || modelCatalogFileRe.MatchString(u.path) || !strings.HasPrefix(u.id, "endpoint:") && u.id != "google-gemini" && u.id != "replicate" && modelListPathRe.MatchString(u.path) && assignEndRe.MatchString(u.pre) && !keyNear(l.lines, l.i) {
 		e.Kind = "host"
 	}
-	if e.Kind == "host" && u.canSend && l.code && !webHost(u.host) && !strings.HasPrefix(u.id, "endpoint:") && !modelListPathRe.MatchString(u.path) && !modelCatalogFileRe.MatchString(u.path) {
-		if fn := returnedBy(l.lines, l.i, u.pre); fn != "" {
+	if e.Kind == "host" && u.canSend && l.code && !webHost(u.host) && !strings.HasPrefix(u.id, "endpoint:") && (!modelListPathRe.MatchString(u.path) || cFile(l.rel) && !cModelList(u)) && !modelCatalogFileRe.MatchString(u.path) {
+		if fn := returnedBy(l.lines, l.i, u.pre); fn != "" && !cFile(l.rel) {
 			e.xname, e.xregion = fn+"(", u.region
 		} else if cFile(l.rel) {
 			e.xname, e.xregion = cName(u.pre), u.region
+			if fn := cReturnedBy(l.lines, l.i, u.pre); fn != "" {
+				e.xname = fn + "("
+			}
 		} else if jvmFile(l.rel) {
 			e.xenum, e.xregion = enumAddress(l.lines, l.i, strings.Index(l.line, u.text[u.at[0]:u.at[1]])), u.region
 		} else if m := phpFormRe.FindStringSubmatch(u.pre); m != nil && path.Ext(l.rel) == ".php" {

@@ -155,7 +155,7 @@ func TestShutdownTable(t *testing.T) {
 				if id == "fireworks" { // its API only takes the long form
 					lit = "accounts/fireworks/models/" + m
 				}
-				if _, ok := classifyModel(lit); !ok && !shortNameRe.MatchString(m) && !contains(cloudWords, m) { // the short ones: TestShortModelNames
+				if _, ok := classifyModel(lit); !ok && !shortNameRe.MatchString(m) && !stepRe.MatchString(m) && !contains(cloudWords, m) { // the short ones: TestShortModelNames, TestStepFunShutdowns
 					t.Errorf("%s: the scanner never reports %s", id, m)
 				}
 			}

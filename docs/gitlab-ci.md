@@ -6,7 +6,7 @@ It's in the [GitLab CI/CD Catalog](https://gitlab.com/explore/catalog/diasso-dev
 
 ```yaml
 include:
-  - component: gitlab.com/diasso-dev1/diasso-scan-ci/diasso-scan@0.5.49
+  - component: gitlab.com/diasso-dev1/diasso-scan-ci/diasso-scan@0.5.50
     inputs:
       fail-on-added: true   # optional: fail an MR or a branch that adds a vendor
 ```
@@ -15,7 +15,7 @@ Self-managed GitLab can't see that catalog, so use `remote:` there. It pulls the
 
 ```yaml
 include:
-  - remote: https://raw.githubusercontent.com/diasso-dev/diasso-scan/v0.5.49/templates/diasso-scan.yml
+  - remote: https://raw.githubusercontent.com/diasso-dev/diasso-scan/v0.5.50/templates/diasso-scan.yml
     inputs:
       fail-on-added: true   # optional: fail an MR or a branch that adds a vendor
 ```
@@ -41,7 +41,7 @@ Now it compares with the MR's own target branch. If your other jobs only run in 
 
 | Input | Default | What it does |
 |---|---|---|
-| `version` | `0.5.49` | diasso-scan release to run. |
+| `version` | `0.5.50` | diasso-scan release to run. |
 | `path` | `.` | Folder to scan, relative to the checkout. |
 | `baseline` | none | Repo path of a committed `ai-subprocessors.json`. Without it, the job scans the target branch and compares with that. |
 | `fail-on-added` | `false` | Fail the job when the MR or branch adds a vendor. |

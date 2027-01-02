@@ -52,7 +52,8 @@ func (l *lineScan) genericCall(g genericCall, loc []int) {
 	l.callModel(g, &c, w)
 	if g.lite {
 		c.liteTarget(w)
-		c.open = c.Model == "" && c.cands == nil && !slices.ContainsFunc(l.lines, baseArgRe.MatchString)
+		c.liteVar = c.Model == "" && c.cands == nil
+		c.open = c.liteVar && !slices.ContainsFunc(l.lines, baseArgRe.MatchString)
 	}
 	l.add(c)
 }
