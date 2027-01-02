@@ -44,6 +44,7 @@ This table is generated from the rule table in `internal/scanner/rules.go`, and 
 | Composio | Model, speech and document APIs |
 | Cursor (Background Agents API) | Model, speech and document APIs |
 | Databricks model serving | Model, speech and document APIs |
+| Decart | Model, speech and document APIs |
 | Deepgram | Model, speech and document APIs |
 | DeepInfra | Model, speech and document APIs |
 | DeepL | Model, speech and document APIs |
