@@ -363,6 +363,8 @@ var providers = []provider{
 	{ID: "kagi", Name: "Kagi Search API", Kind: "web", Go: []string{"github.com/kagisearch/kagi-openapi-golang"}, Py: []string{"kagiapi"}, Env: []string{"KAGI_API_KEY"}, Hosts: []string{`kagi\.com`}},
 	{ID: "linkup", Name: "Linkup (search API)", Kind: "web", Py: []string{"linkup", "langchain_linkup", "llama_index.tools.linkup_research"}, Pip: []string{"linkup-sdk"}, NPM: []string{"linkup-sdk", "linkup-ai-sdk"},
 		Env: []string{"LINKUP_API_KEY"}, Hosts: []string{`api\.linkup\.so`}},
+	{ID: "valyu", Name: "Valyu (search API)", Kind: "web", Py: []string{"valyu", "langchain_valyu"}, NPM: []string{"valyu-js", "@valyu/ai-sdk"},
+		Env: []string{"VALYU_API_KEY"}, Hosts: []string{`(?:api|mcp)\.valyu\.ai`}},
 	{ID: "steel", Name: "Steel", Kind: "web", Py: []string{"steel.Steel", "steel.AsyncSteel"}, Pip: []string{"steel-sdk"}, NPM: []string{"steel-sdk"}, Env: []string{"STEEL_API_KEY"}, Hosts: []string{`api\.steel\.dev`}, Calls: []string{`\bsteel\.(?:Async)?Steel\(`}},
 	{ID: "browser-use", Name: "Browser Use Cloud", Kind: "llm", Py: []string{"browser_use_sdk"}, NPM: []string{"browser-use-sdk"}, Env: []string{"BROWSER_USE_API_KEY"}, Hosts: []string{`api(?:\.eu)?\.browser-use\.com`}},
 	{ID: "browserbase", Name: "Browserbase", Kind: "web", NPM: []string{"@browserbasehq/sdk"}, Py: []string{"browserbase"}, Env: []string{"BROWSERBASE_API_KEY"}, Hosts: []string{`api\.browserbase\.com`, `connect\.browserbase\.com`, `api\.stagehand\.browserbase\.com`}},
