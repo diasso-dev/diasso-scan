@@ -369,6 +369,11 @@ var providers = []provider{
 	// ANCHORBROWSER_API_KEY, and ANCHOR_API_KEY also works (SDK README).
 	{ID: "anchor-browser", Name: "Anchor Browser", Kind: "web", NPM: []string{"anchorbrowser"}, Py: []string{"anchorbrowser"},
 		Env: []string{"ANCHORBROWSER_API_KEY", "ANCHOR_API_KEY"}, Hosts: []string{`api\.anchorbrowser\.io`}},
+	// Decart's platform takes the prompt and the input media and returns generated
+	// video, so the input leaves the machine. Its SDK reads DECART_API_KEY and
+	// talks to api.decart.ai; docs.platform.decart.ai is documentation only.
+	{ID: "decart", Name: "Decart", Kind: "llm", NPM: []string{"@decartai/sdk"},
+		Env: []string{"DECART_API_KEY"}, Hosts: []string{`api\.decart\.ai`}},
 	{ID: "parallel", Name: "Parallel (web search API)", Kind: "web", Pip: []string{"parallel-web"}, Py: []string{"langchain_parallel"}, NPM: []string{"@ai-sdk/parallel", "parallel-web", "@parallel-web/ai-sdk-tools", "@parallel-web/langchain"}, Env: []string{"PARALLEL_API_KEY"}, Hosts: []string{`(?:api|mcp)\.parallel\.ai`}},
 	{ID: "you", Name: "You.com Search API", Kind: "web", NPM: []string{"@youdotcom-oss/ai-sdk-plugin"}, Py: []string{"youdotcom", "llama_index.retrievers.you"}, Env: []string{"YDC_API_KEY"}, Hosts: []string{`(?:api\.)?ydc-index\.io`, `(?:chat-)?api\.you\.com`},
 		Calls: []string{`\bYouSearch(?:APIWrapper|Tool)\(`}},

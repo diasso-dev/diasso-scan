@@ -1954,6 +1954,19 @@ rules:
     pattern-regex: '(?<![\w.-])(?:api\.anchorbrowser\.io)(?![\w-])'
     metadata: {category: maintainability, confidence: MEDIUM, vendor: "Anchor Browser", kind: web}
     paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-decart-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Decart package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:@decartai/sdk)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Decart", kind: llm}
+  - id: ai-vendor-decart-host
+    languages: [regex]
+    severity: INFO
+    message: "Decart API address."
+    pattern-regex: '(?<![\w.-])(?:api\.decart\.ai)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Decart", kind: llm}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
   - id: ai-vendor-parallel-python
     languages: [python]
     severity: INFO
