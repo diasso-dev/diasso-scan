@@ -196,6 +196,7 @@ This table is generated from the rule table in `internal/scanner/rules.go`, and 
 | Tencent Cloud Web Search API (Yuanbao) | Web search and scraping APIs |
 | TinyFish (search and fetch API) | Web search and scraping APIs |
 | Traversaal Ares (search API) | Web search and scraping APIs |
+| Valyu (search API) | Web search and scraping APIs |
 | You.com Search API | Web search and scraping APIs |
 | Daytona (agent sandboxes) | Agent sandboxes and hosting |
 | E2B (agent sandboxes) | Agent sandboxes and hosting |
