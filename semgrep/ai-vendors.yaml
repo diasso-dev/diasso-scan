@@ -1935,6 +1935,25 @@ rules:
     pattern-regex: '(?<![\w.-])(?:api\.browserbase\.com|connect\.browserbase\.com|api\.stagehand\.browserbase\.com)(?![\w-])'
     metadata: {category: maintainability, confidence: MEDIUM, vendor: "Browserbase", kind: web}
     paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
+  - id: ai-vendor-anchor-browser-python
+    languages: [python]
+    severity: INFO
+    message: "Anchor Browser package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?m)^[ \t]*(?:from|import)[ \t]+(?:anchorbrowser)(?![\w])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Anchor Browser", kind: web}
+  - id: ai-vendor-anchor-browser-js
+    languages: [js, ts]
+    severity: INFO
+    message: "Anchor Browser package. If the client gets another base URL, the data goes to that company."
+    pattern-regex: '(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["''](?:anchorbrowser)(?:/[^"'']*)?["'']'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Anchor Browser", kind: web}
+  - id: ai-vendor-anchor-browser-host
+    languages: [regex]
+    severity: INFO
+    message: "Anchor Browser API address."
+    pattern-regex: '(?<![\w.-])(?:api\.anchorbrowser\.io)(?![\w-])'
+    metadata: {category: maintainability, confidence: MEDIUM, vendor: "Anchor Browser", kind: web}
+    paths: {include: ['*.py', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs', '*.go', '*.java', '*.kt', '*.rb', '*.php', '*.cs', '*.rs', '*.swift']}
   - id: ai-vendor-parallel-python
     languages: [python]
     severity: INFO

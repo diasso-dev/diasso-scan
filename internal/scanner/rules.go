@@ -363,6 +363,11 @@ var providers = []provider{
 	{ID: "steel", Name: "Steel", Kind: "web", Py: []string{"steel.Steel", "steel.AsyncSteel"}, Pip: []string{"steel-sdk"}, NPM: []string{"steel-sdk"}, Env: []string{"STEEL_API_KEY"}, Hosts: []string{`api\.steel\.dev`}, Calls: []string{`\bsteel\.(?:Async)?Steel\(`}},
 	{ID: "browser-use", Name: "Browser Use Cloud", Kind: "llm", Py: []string{"browser_use_sdk"}, NPM: []string{"browser-use-sdk"}, Env: []string{"BROWSER_USE_API_KEY"}, Hosts: []string{`api(?:\.eu)?\.browser-use\.com`}},
 	{ID: "browserbase", Name: "Browserbase", Kind: "web", NPM: []string{"@browserbasehq/sdk"}, Py: []string{"browserbase"}, Env: []string{"BROWSERBASE_API_KEY"}, Hosts: []string{`api\.browserbase\.com`, `connect\.browserbase\.com`, `api\.stagehand\.browserbase\.com`}},
+	// Anchor Browser runs browsers for AI agents on its own servers, so the task
+	// and the pages it touches leave the machine. Its SDK reads the key from
+	// ANCHORBROWSER_API_KEY, and ANCHOR_API_KEY also works (SDK README).
+	{ID: "anchor-browser", Name: "Anchor Browser", Kind: "web", NPM: []string{"anchorbrowser"}, Py: []string{"anchorbrowser"},
+		Env: []string{"ANCHORBROWSER_API_KEY", "ANCHOR_API_KEY"}, Hosts: []string{`api\.anchorbrowser\.io`}},
 	{ID: "parallel", Name: "Parallel (web search API)", Kind: "web", Pip: []string{"parallel-web"}, Py: []string{"langchain_parallel"}, NPM: []string{"@ai-sdk/parallel", "parallel-web", "@parallel-web/ai-sdk-tools", "@parallel-web/langchain"}, Env: []string{"PARALLEL_API_KEY"}, Hosts: []string{`(?:api|mcp)\.parallel\.ai`}},
 	{ID: "you", Name: "You.com Search API", Kind: "web", NPM: []string{"@youdotcom-oss/ai-sdk-plugin"}, Py: []string{"youdotcom", "llama_index.retrievers.you"}, Env: []string{"YDC_API_KEY"}, Hosts: []string{`(?:api\.)?ydc-index\.io`, `(?:chat-)?api\.you\.com`},
 		Calls: []string{`\bYouSearch(?:APIWrapper|Tool)\(`}},

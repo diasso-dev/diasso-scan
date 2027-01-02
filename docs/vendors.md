@@ -156,6 +156,7 @@ This table is generated from the rule table in `internal/scanner/rules.go`, and 
 | Zep Cloud (agent memory) | Model, speech and document APIs |
 | Zhipu AI / Z.ai (GLM) | Model, speech and document APIs |
 | Zidong Taichu (CASIA model API) | Model, speech and document APIs |
+| Anchor Browser | Web search and scraping APIs |
 | AnySearch (search API) | Web search and scraping APIs |
 | Apify | Web search and scraping APIs |
 | Bing Search API (Microsoft) | Web search and scraping APIs |
