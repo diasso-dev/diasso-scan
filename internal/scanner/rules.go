@@ -153,6 +153,7 @@ var providers = []provider{
 		NPM: []string{"@openrouter/ai-sdk-provider", "@langchain/openrouter", "@openrouter/sdk"}, Go: []string{"charm.land/fantasy/providers/openrouter", "github.com/OpenRouterTeam/go-sdk"}, Env: []string{"OPENROUTER_API_KEY"}, Hosts: []string{`openrouter\.ai`},
 		Note: "Gateway: forwards prompts to the upstream model vendor it routes to."},
 	{ID: "vapi", Name: "Vapi", Kind: "llm", NPM: []string{"@vapi-ai/server-sdk"}, Env: []string{"VAPI_API_KEY"}, Hosts: []string{`api\.vapi\.ai`}},
+	{ID: "ultravox", Name: "Ultravox", Kind: "llm", Py: []string{"ultravox_client"}, Pip: []string{"ultravox-client"}, NPM: []string{"ultravox-client"}, Env: []string{"ULTRAVOX_API_KEY"}, Hosts: []string{`api\.ultravox\.ai`}},
 	{ID: "portkey", Name: "Portkey", Kind: "llm", Py: []string{"portkey_ai"}, Pip: []string{"portkey-ai"}, NPM: []string{"portkey-ai", "@portkey-ai/vercel-provider"},
 		Env: []string{"PORTKEY_API_KEY"}, Hosts: []string{`api\.portkey\.ai`}, Calls: []string{`\b(?:Async)?Portkey\(`},
 		Note: "Gateway: forwards prompts to the upstream model vendor it routes to."},
