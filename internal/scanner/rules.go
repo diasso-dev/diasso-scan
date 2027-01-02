@@ -324,6 +324,7 @@ var providers = []provider{
 	{ID: "elevenlabs", Name: "ElevenLabs", Kind: "llm", Go: []string{"github.com/elevenlabs/elevenlabs-go"}, Py: []string{"elevenlabs", "llama_index.tools.elevenlabs"}, NPM: []string{"elevenlabs", "@elevenlabs/elevenlabs-js", "@ai-sdk/elevenlabs", "@elevenlabs/client"},
 		Env: []string{"ELEVENLABS_API_KEY", "ELEVEN_API_KEY"}, Hosts: []string{`api\.(?:(eu|us)\.residency\.)?elevenlabs\.io`}, Calls: []string{`\b(?:Async)?ElevenLabs\(`}},
 	{ID: "speechify", Name: "Speechify", Kind: "llm", Py: []string{"speechify"}, Pip: []string{"speechify-api"}, NPM: []string{"@speechify/api"}, Env: []string{"SPEECHIFY_API_KEY"}, Hosts: []string{`api\.speechify\.ai`}},
+	{ID: "resemble", Name: "Resemble AI", Kind: "llm", Py: []string{"resemble"}, NPM: []string{"@resemble/node"}, Env: []string{"RESEMBLE_API_KEY"}, Hosts: []string{`stream\.resemble\.ai`}, Web: []string{`app\.resemble\.ai`}},
 	{ID: "murf", Name: "Murf", Kind: "llm", Py: []string{"murf"}, Env: []string{"MURF_API_KEY"}, Hosts: []string{`\bapi\.murf\.ai`}},
 	// Web search and page-reading APIs an AI feature calls as tools: they receive
 	// model-written queries and page addresses (dry-run 2: Khoj research mode).

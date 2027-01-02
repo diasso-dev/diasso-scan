@@ -120,6 +120,7 @@ This table is generated from the rule table in `internal/scanner/rules.go`, and 
 | Reducto | Model, speech and document APIs |
 | Replicate | Model, speech and document APIs |
 | Requesty (gateway) | Model, speech and document APIs |
+| Resemble AI | Model, speech and document APIs |
 | Retell AI | Model, speech and document APIs |
 | Roboflow | Model, speech and document APIs |
 | RunPod | Model, speech and document APIs |
