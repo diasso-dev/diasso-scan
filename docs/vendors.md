@@ -165,6 +165,7 @@ This table is generated from the rule table in `internal/scanner/rules.go`, and 
 | Bing Search API (Microsoft) | Web search and scraping APIs |
 | Bocha (search API) | Web search and scraping APIs |
 | Brave Search API | Web search and scraping APIs |
+| Bright Data | Web search and scraping APIs |
 | Browserbase | Web search and scraping APIs |
 | Context.dev (search API) | Web search and scraping APIs |
 | Crawl4AI Cloud (crawl API) | Web search and scraping APIs |
